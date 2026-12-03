@@ -34,12 +34,12 @@ const paginas = {
 ${TITULAR}
 <p>Establecimiento de turismo rural inscrito en el Registro de Empresas y Actividades Turísticas de Galicia con el número <b class="nw">TR-CO-000081</b>.</p>
 <h2>Uso de la web</h2>
-<p>Esta web informa sobre Casa de Casal y enseña cómo será la reserva directa. Quien la usa se compromete a hacerlo de buena fe y conforme a la ley.</p>
-<p>Por ahora, el motor de reservas de esta web es una demostración: las fechas ocupadas son de ejemplo, los precios son los «desde» publicados por la casa y no se envía, guarda ni cobra nada.</p>
+<p>Esta web informa sobre Casa de Casal y permite reservar directamente. Quien la usa se compromete a hacerlo de buena fe y conforme a la ley.</p>
+<p>Las reservas y los pagos se hacen en el buscador de Mr Plan (RuralGest), que se abre dentro de esta web con sus propias condiciones. Las de la estancia (anticipo y cancelación) están en {{enlace:condiciones-de-reserva|Condiciones de reserva}}.</p>
 <h2>Propiedad intelectual</h2>
 <p>Los textos, el logotipo y las fotografías son del titular o se usan con su permiso. No se pueden reproducir sin autorización.</p>
-<p>Los tiempos en coche se han calculado con datos de <a href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap</a> (licencia ODbL) y el servicio OSRM. El tiempo del Pico Sacro viene de <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</p>
-<p>El Pico en 3D usa el modelo digital del terreno MDT05 y la ortofoto PNOA, © <a href="https://www.ign.es">Instituto Geográfico Nacional</a> (CC BY 4.0).</p>
+<p>Los tiempos en coche se han calculado con datos de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap<span class="vh"> (se abre en otra pestaña)</span></a> (licencia ODbL) y el servicio OSRM. El tiempo del Pico Sacro viene de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo<span class="vh"> (se abre en otra pestaña)</span></a> (CC BY 4.0).</p>
+<p>El Pico en 3D usa el modelo digital del terreno MDT05 y la ortofoto PNOA, © <a href="https://www.ign.es" target="_blank" rel="noopener">Instituto Geográfico Nacional<span class="vh"> (se abre en otra pestaña)</span></a> (CC BY 4.0).</p>
 <h2>Responsabilidad</h2>
 <p>Las distancias, los tiempos de viaje y la hora a la que sale el sol son aproximados. Los enlaces a otras webs (Google Maps, WhatsApp) llevan a servicios de terceros con sus propias condiciones.</p>
 <h2>Ley aplicable</h2>
@@ -54,18 +54,19 @@ ${TITULAR}
 ${TITULAR}
 <h2>Qué datos tratamos y para qué</h2>
 <p>Solo los que nos mandas al hacer una consulta o una reserva (por WhatsApp, teléfono o correo): nombre, móvil, correo, fechas, número de personas y lo que quieras contarnos. Los usamos para contestarte y, si reservas, para gestionar tu estancia.</p>
-<p>El motor de reservas de esta web es, por ahora, una demostración: lo que escribas en él no sale de tu navegador ni se guarda.</p>
+<p>Si reservas en la web, tus datos (nombre, correo, móvil, fechas y el pago) los escribes en el buscador de Mr Plan, de RuralGest, que los recibe y los guarda por cuenta de Casa de Casal para gestionar la reserva y el cobro. Esta web no los lee ni los guarda. El pago con tarjeta lo confirma tu banco.</p>
 <h2>Base legal y plazos</h2>
 <p>La base es tu consentimiento al escribirnos y, si reservas, la ejecución del contrato de alojamiento. Conservamos los datos el tiempo necesario para atender la consulta y, en las reservas, los plazos que exige la ley (incluido el registro de viajeros).</p>
 <h2>Con quién se comparten</h2>
-<p>Con nadie, salvo obligación legal. Si nos escribes por WhatsApp, ese servicio trata el mensaje según sus propias políticas.</p>
+<p>Con RuralGest (Mr Plan), que guarda los datos de las reservas por nuestra cuenta, y con tu banco o la entidad que procese el pago. Si abres el buscador de reservas, YouTube (Google) recibe tu dirección IP y pone sus cookies (más en Cookies). Con nadie más, salvo obligación legal. Si nos escribes por WhatsApp, ese servicio trata el mensaje según sus propias políticas.</p>
 <h2>Tus derechos</h2>
-<p>Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación o la portabilidad de tus datos en <a href="mailto:info@casadecasal.com">info@casadecasal.com</a>. Si crees que no se han respetado, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es">aepd.es</a>).</p>
+<p>Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación o la portabilidad de tus datos en <a href="mailto:info@casadecasal.com">info@casadecasal.com</a>. Si crees que no se han respetado, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es<span class="vh"> (se abre en otra pestaña)</span></a>).</p>
 <h2>Lo que guarda esta web en tu navegador</h2>
-<p>Dos marcas técnicas, sin ningún dato personal:</p>
+<p>Tres marcas técnicas, sin ningún dato personal:</p>
 <ul>
   <li><code>casal-cookies</code>, en el almacenamiento local, para recordar que ya has visto el aviso de cookies.</li>
   <li><code>cdc-cortina</code>, en el almacenamiento de la sesión, para no repetir la entrada de la portada cada vez que vuelves a ella. Se borra sola al cerrar el navegador.</li>
+  <li><code>cdc-mrplan</code> (almacenamiento de la sesión): recuerda que has pedido abrir el buscador de reservas, para no volver a preguntártelo en la misma visita. Es técnica y se borra sola al cerrar el navegador.</li>
 </ul>
 <p>Más detalles en <a href="{{raiz}}cookies/">cookies</a>.</p>`,
   },
@@ -79,6 +80,7 @@ ${TITULAR}
 <ul>
   <li><b>casal-cookies</b> (almacenamiento local): recuerda que has visto el aviso, para no enseñártelo en cada visita. Es técnica y no caduca sola; puedes borrarla desde tu navegador.</li>
   <li><b>cdc-cortina</b> (almacenamiento de la sesión): recuerda que ya has visto la entrada de la portada, para no repetirla cada vez que vuelves a ella. Es técnica y se borra sola al cerrar el navegador.</li>
+  <li><b>cdc-mrplan</b> (almacenamiento de la sesión): recuerda que has pedido abrir el buscador de reservas, para no volver a preguntártelo en la misma visita. Es técnica y se borra sola al cerrar el navegador.</li>
 </ul>
 <h2>Servicios de terceros</h2>
 <ul>
@@ -86,6 +88,7 @@ ${TITULAR}
   <li><b>Google Maps</b>: el mapa de «Cómo llegar» solo se carga si pulsas «Ver el mapa». A partir de ese momento, Google puede instalar sus cookies.</li>
   <li><b>Open-Meteo</b>: al llegar a la sección del Pico Sacro, la web pide a Open-Meteo el tiempo de ahora en la cumbre. Recibe tu dirección IP y no instala cookies.</li>
   <li><b>Librerías</b> (GSAP, Lenis y Three.js para el Pico en 3D): se descargan de cdnjs y jsDelivr, que reciben tu dirección IP. No instalan cookies. El relieve y la foto aérea del IGN van en esta misma web.</li>
+  <li><b>Mr Plan</b> (el buscador de reservas, de RuralGest): solo se carga si pulsas «Ver disponibilidad y precio», «Buscar estas fechas», «Abrir el buscador» o «Ver tu reserva», y en la misma visita ya no vuelve a preguntar. Carga sus programas desde mrplan.es y ruralgest.net, las letras de Google Fonts y la API de YouTube (Google), que instala cookies para medir visitas y personalizar publicidad: VISITOR_INFO1_LIVE, VISITOR_PRIVACY_METADATA, __Secure-YNID y __Secure-ROLLOUT_TOKEN, de seis meses, e YSC, que se borra al cerrar el navegador. Google puede tratar esos datos fuera de la Unión Europea. Mr Plan guarda en tu navegador TBudget_versionMotor, iDB_MrPlan_activo y lsf_HerenciaFechas (las fechas que buscaste y tu cesta). Si no las quieres, reserva por teléfono o WhatsApp. Para retirar tu permiso, pulsa «Preferencias de cookies» en el pie; para borrar las cookies de YouTube que ya estén puestas, bórralas desde la configuración de tu navegador (cookies del sitio youtube.com).</li>
 </ul>
 <p>Puedes volver a ver el aviso desde «Preferencias de cookies», en el pie de cada página.</p>`,
   },
@@ -98,6 +101,7 @@ ${TITULAR}
 <h2>Situación de cumplimiento</h2>
 <p class="aviso">PENDIENTE: completar tras la revisión de accesibilidad previa a la publicación.</p>
 <p>La web se ha construido para poder usarse entera con el teclado y con lector de pantalla: contrastes de al menos 4,5:1, foco visible, textos alternativos en las fotos, formularios con etiquetas y animaciones que se desactivan si tu sistema pide reducir el movimiento. Las fotos de la portada se cambian también con las flechas del teclado, y el dibujo de la casa se recorre con el tabulador.</p>
+<p>El buscador de reservas es un servicio de Mr Plan y su accesibilidad no depende de esta web. Si te cuesta usarlo, reserva por teléfono o WhatsApp al 698 148 323.</p>
 <h2>Contacto</h2>
 <p>Si encuentras una barrera, escribe a <a href="mailto:info@casadecasal.com">info@casadecasal.com</a> o llama al <a href="tel:+34698148323">698 148 323</a>. Te responderemos y te daremos la información en un formato accesible.</p>`,
   },

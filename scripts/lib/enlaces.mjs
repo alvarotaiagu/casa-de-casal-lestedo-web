@@ -8,8 +8,10 @@
    La construcción falla si:
      - el slug no está en mapa-url.json, o es un 301 o un pendiente (hay que
        enlazar al destino, no a la redirección);
-     - en la fuente cruda de paginas/*.src.html hay un href="{{raiz}}<slug>/…"
-       a una entrada con spec exactamente 002 o 003: va por {{enlace:…}}.
+     - en la fuente cruda de paginas/*.src.html (o de una fuente de fichero de
+       la raíz, como confirmacion.src.html, 003 PD-4.1) hay un
+       href="{{raiz}}<slug>/…" a una entrada con spec exactamente 002 o 003:
+       va por {{enlace:…}}.
        La portada, los parciales y lo que generan las directivas quedan
        fuera de esta regla: ya deciden con estaConstruida. */
 import path from 'node:path';

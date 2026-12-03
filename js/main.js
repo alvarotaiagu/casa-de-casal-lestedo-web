@@ -14,8 +14,6 @@
   const raiz = document.documentElement;
   // datos de temporada (datos/casa.json): la construcción los pone en la página (spec 001 §3.3, PD-8)
   const CASA = (() => { try { return JSON.parse($('#datos-casa').textContent); } catch (e) { return null; } })();
-  const precioDesde = (tipo) => (CASA && tipo ? CASA.precios.desde[tipo] : null);
-  const fEntero = new Intl.NumberFormat(idioma, { useGrouping: 'always' });   // punto de miles también con cuatro cifras, como en su web
 
   // el resize de la barra del móvil (mismo ancho, poca altura) no rehace NADA
   let anchoVista = innerWidth, altoVista = innerHeight;
@@ -41,45 +39,83 @@
     botones: $$('.estancias__btn'),
   }) : null;
 
-  /* ============ 2. bajo el tejado: lo que hay detrás de cada ventana ============
+  /* ============ 2. bajo el tejado: el plano y los dos lados de la casa grande ============
      Los datos son los de datos/habitaciones.json, que la construcción pone en
-     la página (PD-8). El panel de La Torre ya viene pintado en el HTML (sin
-     JavaScript se ve ese); al tocar otra ventana se pinta el suyo con el
-     mismo marcado que scripts/lib/habitaciones.mjs. Los textos del JSON no
-     pasan por t() (los traduce la 004 en el propio JSON). */
+     la página (PD-8). El panel de las cuatro habitaciones del lado A ya viene pintado en el HTML (sin
+     JavaScript se ve ese); al tocar otra parte del plano o de los lados se
+     pinta el suyo con el mismo marcado que scripts/lib/habitaciones.mjs. Los
+     textos del JSON no pasan por t() (los traduce la 004 en el propio JSON). */
   (function seccion() {
     const caja = $('.seccion'), panel = $('#seccion-panel');
     if (!caja) return;
-    // el tejado del dibujo se traza al llegar, haya o no datos para el panel
-    if (motion) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { caja.classList.add('es-trazada'); o.disconnect(); } }, { threshold: 0.3 }).observe(caja);
-    else caja.classList.add('es-trazada');
+
+    // los dos lados: pestañas (flechas, Inicio y Fin); sin JavaScript se ven los dos, uno debajo del otro
+    const pests = $$('.lados__pest', caja);
+    const abrirLado = (p, foco) => {
+      pests.forEach((q) => {
+        const si = q === p;
+        q.setAttribute('aria-selected', si ? 'true' : 'false');
+        q.tabIndex = si ? 0 : -1;
+        const lado = document.getElementById(q.getAttribute('aria-controls'));
+        if (lado) lado.toggleAttribute('data-abierto', si);
+      });
+      if (foco) p.focus({ preventScroll: true });
+    };
+    pests.forEach((p, i) => {
+      p.addEventListener('click', () => abrirLado(p));
+      p.addEventListener('keydown', (e) => {
+        const n = pests.length;
+        const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[e.key];
+        if (j === undefined) return;
+        e.preventDefault();
+        abrirLado(pests[(j + n) % n], true);
+      });
+    });
+    // A y B del plano abren su lado y llevan a él
+    $$('.seccion__lado', caja).forEach((g) => {
+      const ir = () => { const p = document.getElementById(g.dataset.pest); if (!p) return; abrirLado(p, true); irA('#fachadas'); };
+      g.addEventListener('click', ir);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } });
+    });
+
     const H = (() => { try { return JSON.parse($('#datos-habitaciones').textContent); } catch (e) { return null; } })();
     if (!panel || !H) return;
     const zonas = $$('.zona', caja);
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const ruta = (x, w) => `${R}img/fotos/${x.foto}-${w}.jpg`;
     const pintarPanel = (k) => {
       const z = H.zonas[k];
-      const [a0, a1] = z.anchos, foto = (w) => `${R}img/fotos/${z.foto}-${w}.jpg`;
-      let s = `<div class="seccion__ficha" data-zona="${esc(k)}"><img id="sp-foto" src="${foto(a0)}" srcset="${foto(a0)} ${a0}w, ${foto(a1)} ${a1}w" sizes="(max-width: 899px) 92vw, 34vw" alt="" width="${a0}" height="${z.alto}" loading="lazy">`
-        + `<p class="eti" id="sp-planta">${esc(z.planta)}</p><h3 id="sp-nombre">${esc(z.titulo)}</h3>`;
-      // una zona sin habitaciones ni frase no abre un panel vacío (spec 001 §9)
+      let s = `<div class="seccion__ficha" data-zona="${esc(k)}">`;
+      if (z.foto) { const [a0, a1] = z.anchos; s += `<img id="sp-foto" src="${ruta(z, a0)}" srcset="${ruta(z, a0)} ${a0}w, ${ruta(z, a1)} ${a1}w" sizes="(max-width: 899px) 92vw, 34vw" alt="" width="${a0}" height="${z.alto}" loading="lazy">`; }
+      s += `<p class="eti" id="sp-planta">${esc(z.planta)}</p><h3 id="sp-nombre">${esc(z.titulo)}</h3>`;
+      // una zona sin habitaciones, frase ni foto no abre un panel vacío (spec 001 §9)
       if (z.frase.trim()) s += `<p id="sp-texto">${esc(z.frase)}</p>`;
-      else if (!z.habitaciones.length) s += `<p id="sp-texto">${t('Pronto, con sus fotos')}</p>`;
+      else if (!z.habitaciones.length && !z.foto) s += `<p id="sp-texto">${t('Pronto, con sus fotos')}</p>`;
       if (z.habitaciones.length) {
-        s += `<ul class="seccion__habs">${z.habitaciones.map((x) => `<li><b>${esc(x.nombre)}</b>${x.cama ? `<span>${esc(x.cama)}</span>` : ''}${x.frase ? `<span>${esc(x.frase)}</span>` : ''}</li>`).join('')}</ul>`;
+        // con fotos, en rejilla: la foto, el número de la puerta y el nombre
+        const conFotos = z.habitaciones.some((x) => x.foto);
+        s += `<ul class="seccion__habs${conFotos ? ' seccion__habs--fotos' : ''}">${z.habitaciones.map((x) => {
+          const foto = x.foto ? `<img src="${ruta(x, x.anchos[0])}" srcset="${ruta(x, x.anchos[0])} ${x.anchos[0]}w, ${ruta(x, x.anchos[1])} ${x.anchos[1]}w" sizes="(max-width: 899px) 45vw, 16vw" alt="" width="${x.anchos[0]}" height="${x.alto}" loading="lazy">` : '';
+          return `<li>${foto}${x.numero ? `<span class="seccion__n">${x.numero}</span>` : ''}<b>${esc(x.nombre)}</b>${x.cama ? `<span>${esc(x.cama)}</span>` : ''}${x.frase ? `<span>${esc(x.frase)}</span>` : ''}</li>`;
+        }).join('')}</ul>`;
       }
-      // un «Ver fechas» por tipo, con su «desde» de datos/casa.json
-      // sin el «desde» de casa.json no hay precio ni botón (nada de «0 €»)
-      const tipos = [...new Set(z.habitaciones.map((x) => x.tipo))].filter((tp) => precioDesde(tp) != null);
+      // un «Ver fechas de {nombre}» por cada tipo de la zona que esté en habitaciones.json, sin precio (spec 003 §3.7)
+      const tipos = [...new Set(z.habitaciones.map((x) => x.tipo))].filter((tp) => H.tipos && H.tipos[tp]);
       if (tipos.length || z.boton) {
-        s += `<div class="seccion__acc">${tipos.map((tp) => `<p class="seccion__precio">${t('<b>{precio} €</b> desde, por noche', { precio: fEntero.format(precioDesde(tp)) })}</p>`
-          + `<button type="button" class="btn btn--oro" data-tipo="${esc(tp)}">${t('Ver fechas de {nombre}', { nombre: esc(H.tipos[tp]) })}</button>`).join('')}`
+        s += `<div class="seccion__acc">${tipos.map((tp) => `<button type="button" class="btn btn--oro" data-tipo="${esc(tp)}">${t('Ver fechas de {nombre}', { nombre: esc(H.tipos[tp].nombre) })}</button>`).join('')}`
           + `${z.boton ? `<button type="button" class="btn btn--oro" data-ir="${esc(z.boton.ir)}">${esc(z.boton.texto)}</button>` : ''}</div>`;
       }
       panel.innerHTML = s + '</div>';
     };
-    const marcar = (g) => zonas.forEach((z) => z.classList.toggle('activa', z === g));
-    const elegir = (g) => { marcar(g); if (H.zonas[g.dataset.k]) pintarPanel(g.dataset.k); };
+    // la misma zona puede salir en el plano y en un lado (la terraza común): se encienden las dos
+    const marcar = (k) => zonas.forEach((z) => z.classList.toggle('activa', z.dataset.k === k));
+    // en el móvil el panel va entre el plano y los lados: si al tocar no se ve, se acerca
+    const acercar = () => {
+      if (innerWidth >= 900) return;
+      const r = panel.getBoundingClientRect();
+      if (r.bottom < 120 || r.top > innerHeight * 0.7) irA(panel);
+    };
+    const elegir = (g) => { marcar(g.dataset.k); if (H.zonas[g.dataset.k]) { pintarPanel(g.dataset.k); acercar(); } };
     zonas.forEach((g) => {
       g.addEventListener('click', () => elegir(g));
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(g); } });
@@ -92,8 +128,7 @@
     });
     // la zona que trae pintada el HTML, encendida
     const ficha = $('.seccion__ficha', panel);
-    const g0 = ficha && $(`[data-k="${ficha.dataset.zona}"]`, caja);
-    if (g0) marcar(g0);
+    if (ficha) marcar(ficha.dataset.zona);
   })();
   function reservarTipo(id) {
     if (window.CASALmotor) window.CASALmotor.elegirTipo(id);
@@ -260,7 +295,8 @@
           if (ultimaNube) t3.nubes(...ultimaNube);
           const mando3d = $('#pico-mando3d'), girar = $('#pico-girar'), pista = $('#pico-pista');
           mando3d.hidden = false; $('#pico-fuente3d').hidden = false;
-          const pistas = (si) => (si ? (fino ? t('Arrastra para girar; la rueda acerca y aleja.') : t('Un dedo gira, dos dedos acercan.')) : (fino ? t('Arrastra para girar el monte.') : t('Pulsa «Girar el monte» para moverlo con el dedo.')));
+          girar.hidden = fino;   // con ratón el monte ya gira sin pulsar nada: el botón solo existe para el dedo (sin él, el dedo hace scroll)
+          const pistas = (si) => (si ? t('Un dedo gira, dos dedos acercan.') : (fino ? t('Arrastra para girar el monte.') : t('Pulsa «Girar el monte» para moverlo con el dedo.')));
           pista.textContent = pistas(false);
           girar.addEventListener('click', () => { const si = girar.getAttribute('aria-pressed') !== 'true'; girar.setAttribute('aria-pressed', String(si)); girar.textContent = si ? t('Listo') : t('Girar el monte'); t3.activar(si); pista.textContent = pistas(si); });
           $('#pico-volver').addEventListener('click', () => t3.volver());
@@ -271,7 +307,7 @@
             vista.classList.toggle('con-3d', !dibujo);
             modo.setAttribute('aria-pressed', String(dibujo));
             modo.textContent = dibujo ? t('Ver en 3D') : t('Ver el dibujo');
-            girar.hidden = volverB.hidden = fuente3d.hidden = dibujo;
+            girar.hidden = fino || dibujo; volverB.hidden = fuente3d.hidden = dibujo;
             if (dibujo && girar.getAttribute('aria-pressed') === 'true') girar.click();
             pista.textContent = dibujo ? t('El dibujo: el camino del sol de hoy, de este a oeste.') : pistas(false);
             if (!dibujo) t3.actualizar(new Date());
@@ -300,12 +336,12 @@
     };
     // [desde, hasta (exclusivo)]; si cruza el año, hasta pasa de 12
     const tramo = ({ desde, hasta }) => { const a = mesDecimal(desde), b = mesDecimal(hasta, true); return [a, b <= a ? b + 12 : b]; };
-    const T = CASA.temporadas, E = CASA.precios.entera;
-    const desdeMin = Math.min(...Object.values(CASA.precios.desde));
+    const T = CASA.temporadas;
     // [nombre, desde (mes 0-11, con decimales), hasta (exclusivo), color, grupo]
     const V = [
       [t('Habitaciones con desayuno'), ...tramo(T.habitaciones), '#cfa865', 'casa'],
-      [t('La casa entera, hasta {plazas}', { plazas: E.plazas }), ...tramo(T.entera), '#f3eee4', 'casa'],
+      // sin precios: la casa entera se pide (spec 003 §3.7)
+      [t('La casa entera, bajo petición'), ...tramo(T.entera), '#f3eee4', 'casa'],
       [t('Piscina de agua salada'), ...tramo(CASA.piscina), '#7fb0a5', 'finca'],
       [t('Camelias'), 11, 16, '#c23b55', 'finca'],
       [t('Hortensias'), 5, 9, '#7d9ad6', 'finca'],
@@ -335,8 +371,8 @@
       sub.textContent = habs ? t('Habitaciones') : t('Casa entera');
       $('#anyo-mes').textContent = MESES[m];
       $('#anyo-modo').textContent = habs
-        ? t('Habitaciones con desayuno, desde {precio} € la noche', { precio: fEntero.format(desdeMin) })
-        : t('La casa grande entera, hasta {plazas} personas: {una} € una noche, {dos} € dos', { plazas: E.plazas, una: fEntero.format(E.una), dos: fEntero.format(E.dos) });
+        ? t('Habitaciones con desayuno')
+        : t('La casa grande entera, hasta {plazas} personas, bajo petición', { plazas: T.entera.plazas });
       const ul = $('#anyo-finca'); ul.textContent = '';
       V.filter((v) => v[4] === 'finca' && activo(v, m)).forEach((v) => {
         const li = document.createElement('li'); const i = document.createElement('i'); i.style.setProperty('--c', v[3]);

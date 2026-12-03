@@ -1,0 +1,61 @@
+<!--pagina {"titulo":"Tus rincones favoritos · Casa de Casal","descripcion":"Cuatro hectáreas de finca privada con jardines de camelias, estanque y cascadas, un salón con galería, un comedor tranquilo y terrazas con sombra.","eti":"La casa y la finca","h1":"Tus rincones *favoritos*","foto":"portada-estanque","foto_alt":"El jardín con una camelia en flor, el estanque y la casa de piedra con su galería al fondo"}-->
+<!DOCTYPE html>
+<html lang="es" data-raiz="{{raiz}}" class="cortina-fuera">
+<head>
+<!-- @incluye head -->
+</head>
+<body>
+
+<!-- @incluye cabecera -->
+
+<main id="principal">
+
+<!-- @incluye portadilla -->
+
+<!-- ============ la finca y sus estancias, con una foto por estancia (spec 002 §3.4) ============ -->
+<section class="texto clara" id="la-finca">
+  <div class="env">
+    <p class="entrada">A tu disposición cuatro hectáreas de terreno ideales para ti que buscas privacidad y silencio.</p>
+    <p>Finca privada, grandes jardines con camelias, estanque y cascadas que recuerdan la esencia de los <b>pazos gallegos</b>.</p>
+    <p>El <i>salón con galería</i> es un precioso rincón para disfrutar de un aperitivo mientras contemplas el increíble paisaje.</p>
+    <div class="finca__mosaico">
+      <figure class="foto foto--ancha gable" data-revela><img data-foto="portada-galeria" alt="Rincón de la galería acristalada con una bandeja de zumo, fresas y bizcocho, una orquídea blanca y el verde del valle detrás" sizes="(max-width: 899px) 100vw, 460px" loading="lazy"></figure>
+      <figure class="foto gable" data-revela><img data-foto="estanque" alt="El estanque de la finca, con su borde de piedra, palmeras y bojes" sizes="(max-width: 899px) 100vw, 230px" loading="lazy"></figure>
+    </div>
+    <p>Nuestro <i>comedor</i> es un lugar tranquilo y espacioso en donde podrás degustar deliciosas recetas caseras.</p>
+    <p>El <i>salón de la planta baja</i>, de estilo más rústico, es el espacio perfecto para pasar un rato divertido con juegos de mesa y televisión.</p>
+    <div class="finca__mosaico">
+      <figure class="foto foto--ancha gable" data-revela><img data-foto="salon-planta-baja" alt="El salón de la planta baja, con vigas de madera, mesa con mantel de ganchillo, sofá de madera y la televisión en la pared" sizes="(max-width: 899px) 100vw, 460px" loading="lazy"></figure>
+      <figure class="foto gable" data-revela><img data-foto="comedor" alt="El comedor, con techo de vigas de madera, mesas de madera con flores, aparadores y vitrinas al fondo" sizes="(max-width: 899px) 100vw, 230px" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ las terrazas (P-04): su párrafo y el bloque de lo que falta (spec 002 §3.4, §6, §9) ============ -->
+<section class="texto clara" id="terrazas" aria-labelledby="terrazas-tit">
+  <div class="env">
+    <h2 class="tit" id="terrazas-tit">Las <em>terrazas</em></h2>
+    <p>En el exterior encontrarás varias <i>terrazas</i> con sombra. Puedes convertirlas en un lugar especial en donde tomar el desayuno.</p>
+    <div class="finca__mosaico finca__mosaico--par">
+      <figure class="foto gable" data-revela><img data-foto="terraza-compartida" alt="Terraza cubierta con techo de madera y farolillos, una mesa azul claro con sillas de mimbre, estantes con plantas y el jardín detrás" sizes="(max-width: 899px) 50vw, 345px" loading="lazy"></figure>
+      <figure class="foto gable" data-revela><img data-foto="terraza-detalle" alt="Una vela encendida y una maceta de flores rosas sobre la mesa de la terraza" sizes="(max-width: 899px) 50vw, 345px" loading="lazy"></figure>
+    </div>
+    <div class="pendiente" data-pendiente="P-04"><p>[Pendiente: texto de las terrazas nuevas]</p></div>
+  </div>
+</section>
+
+<!--sigue-leyendo-->
+
+<!-- @incluye te-quedas -->
+
+</main>
+
+<!-- @incluye pie -->
+
+<!-- @incluye barra -->
+
+<!-- @incluye cookies -->
+
+<!-- @incluye scripts -->
+</body>
+</html>

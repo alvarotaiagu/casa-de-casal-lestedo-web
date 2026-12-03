@@ -331,7 +331,10 @@
     const si = $('#ck-si'), no = $('#ck-no'), abrir = $('#abrir-cookies');
     if (si) si.addEventListener('click', () => cerrarCk('si'));
     if (no) no.addEventListener('click', () => cerrarCk('no'));
-    if (abrir) abrir.addEventListener('click', () => { ck.hidden = false; verMando(); if (si) si.focus(); });
+    // «Preferencias de cookies» retira también el permiso para Mr Plan (003 §3.9): borra la
+    // marca de la sesión de mrplan.js, y el buscador vuelve a pedir pulsar
+    const retirarMrplan = () => { try { sessionStorage.removeItem('cdc-mrplan'); } catch (e) { /* sin sessionStorage no hay marca */ } };
+    if (abrir) abrir.addEventListener('click', () => { retirarMrplan(); ck.hidden = false; verMando(); if (si) si.focus(); });
     if (!$('#cortina')) mostrarCookies();
     // la red de seguridad del <head> retira la cortina a los 6,5 s si main.js no llega
     else setTimeout(() => { if (raiz.classList.contains('cortina-fuera')) mostrarCookies(); }, 6600);

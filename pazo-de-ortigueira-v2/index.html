@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es" data-raiz="../" class="cortina-fuera">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Pazo de Ortigueira · Casa de Casal</title>
+<meta name="description" content="El Pazo de Ortigueira, cerca de Casa de Casal: gigantescas magnolias, un bosque de bambú y el paseo de los olivos. Si las hadas existen, viven aquí.">
+<meta name="theme-color" content="#121a24">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Pazo de Ortigueira · Casa de Casal">
+<meta property="og:description" content="El Pazo de Ortigueira, cerca de Casa de Casal: gigantescas magnolias, un bosque de bambú y el paseo de los olivos. Si las hadas existen, viven aquí.">
+<meta property="og:image" content="../img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- script bloqueante: clases antes del primer pintado -->
+<script>
+(function (d) {
+  var h = d.documentElement;
+  h.classList.add('js');
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('revision')) {
+      h.classList.add('revision');
+      if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+    }
+  } catch (e) {}
+  // la cortina de la portada, una vez por sesión y nunca si se llega con ancla
+  // (spec 001 §3.1.7): sin ella antes del primer pintado. Si sessionStorage
+  // falla, sale como siempre. main.js guarda la marca al terminar la cortina.
+  try {
+    if (location.hash.length > 1 || sessionStorage.getItem('cdc-cortina')) h.classList.add('cortina-fuera');
+  } catch (e) {}
+  // red de seguridad por si main.js no llega: la cortina se va sola
+  window.__redCortina = setTimeout(function () { h.classList.add('cortina-fuera'); }, 6500);
+})(document);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../css/estilos.css?v=1cb15f8e">
+<link rel="icon" href="../marca/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../marca/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.json">
+<noscript><style>.cortina{display:none!important}</style></noscript>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TouristAttraction","name":"Pazo de Ortigueira","description":"El Pazo de Ortigueira, cerca de Casa de Casal: gigantescas magnolias, un bosque de bambú y el paseo de los olivos. Si las hadas existen, viven aquí.","geo":{"@type":"GeoCoordinates","latitude":42.77114,"longitude":-8.42596}}</script>
+<script type="application/json" id="datos-casa">{"piscina":{"desde":"06-01","hasta":"09-20"},"temporadas":{"habitaciones":{"desde":"04-01","hasta":"10-31","nota":"Habitaciones con desayuno"},"entera":{"desde":"11-01","hasta":"03-31","nota":"La casa grande entera, bajo petición","plazas":22}},"reservas":{"solo_anyo_en_curso":true,"abre_online":null,"cerrada":["12-24","12-25","12-31"],"noches_max":90},"notas":{"booking":{"nota":9.6,"recuento":302,"mirado":"2026-10-16"},"google":{"nota":4.9,"recuento":315,"mirado":"2026-10-16"},"tripadvisor":{"nota":4.7,"recuento":79,"mirado":"2026-10-16"}}}</script>
+</head>
+<body>
+
+<a class="saltar" href="#principal">Saltar al contenido</a>
+
+<!-- ============ cabecera: el tejado se dora al leer ============ -->
+<header class="cab" id="cab">
+  <div class="cab__in">
+    <a class="cab__marca" href="../#principal" aria-label="Casa de Casal, a la portada">
+      <img class="cab__logo cab__logo--blanco" src="../marca/logo-blanco-300.png" alt="" width="300" height="162">
+      <img class="cab__logo cab__logo--oro" src="../marca/logo-oro-300.png" alt="" width="300" height="162">
+    </a>
+    <span class="cab__lectura" aria-hidden="true"><img src="../marca/tejado-oro-120.png" alt="" width="120" height="117"><img class="lleno" src="../marca/tejado-oro-120.png" alt="" width="120" height="117"></span>
+    <nav class="cab__nav" aria-label="Secciones">
+      <a href="../#casa">La casa</a>
+      <a href="../tu-habitacion/">Habitaciones</a>
+      <a href="../#finca">La finca</a>
+      <a href="../pico-sacro-v2/">El Pico</a>
+      <a href="../entorno/">Entorno</a>
+      <a href="../#llegar">Cómo llegar</a>
+    </nav>
+    <a class="btn btn--oro cab__cta" href="../#reserva">Reservar</a>
+    <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="vh">Menú</span><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" aria-hidden="true">
+  <!-- la lista se desplaza; el teléfono queda fijo al pie del panel (spec 002 §3.5) -->
+  <div class="menu-movil__lista" data-lenis-prevent>
+    <nav aria-label="Secciones">
+      <a href="../#casa">La casa</a>
+      <a href="../tu-habitacion/">Habitaciones</a>
+      <a href="../#finca">La finca</a>
+      <a href="../pico-sacro-v2/">El Pico</a>
+      <a href="../entorno/">Entorno</a>
+      <a href="../#llegar">Cómo llegar</a>
+      <a href="../#reserva">Reservar</a>
+    </nav>
+    <div class="menu-movil__grupos">
+      <p class="menu-movil__eti" id="menu-grupo-casa">La casa</p>
+      <ul aria-labelledby="menu-grupo-casa">
+        <li><a href="../casa-pequena-do-casal/">Casa Pequena</a></li>
+        <li><a href="../desayunos-artesanos/">Desayunos</a></li>
+        <li><a href="../manjares-gallegos/">Manjares gallegos</a></li>
+        <li><a href="../tus-rincones-favoritos/">Rincones favoritos</a></li>
+        <li><a href="../piscina-de-agua-salada/">Piscina</a></li>
+        <li><a href="../viajar-con-ninos/">Con niños</a></li>
+        <li><a href="../servicios/">Servicios</a></li>
+        <li><a href="../que-necesitas/">¿Qué necesitas?</a></li>
+        <li><a href="../experiencias/">Experiencias</a></li>
+        <li><a href="../nuestro-camino/">Nuestra historia</a></li>
+        <li><a href="../contactar/">Contacto</a></li>
+      </ul>
+      <p class="menu-movil__eti" id="menu-grupo-entorno">Alrededores</p>
+      <ul aria-labelledby="menu-grupo-entorno">
+        <li><a href="../via-de-la-plata-v2/">Vía de la Plata</a></li>
+        <li><a href="../ruta-molinos-vedra-v2/">Molinos de Vedra</a></li>
+        <li><a href="../fervenza-del-rio-toxa-v2/">Fervenza del Toxa</a></li>
+        <li><a href="../pazo-de-oca-v2/">Pazo de Oca</a></li>
+        <li><a href="../pazo-de-ortigueira-v2/" aria-current="page">Pazo de Ortigueira</a></li>
+        <li><a href="../monasterio-de-carboeiro-v2/">Monasterio de Carboeiro</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="menu-movil__tel"><a href="tel:+34698148323">698 148 323</a> · teléfono y WhatsApp</p>
+</div>
+
+<main id="principal">
+
+<!-- ============ portadilla de una página interior (spec 001 §3.1.10) ============
+     Lee del comentario de datos de la página («pagina»): eti, h1 (con
+     *cursiva*), foto (nombre de img/fotos/fotos.json) y foto_alt. -->
+<section class="portadilla oscura" aria-labelledby="portadilla-tit">
+  <div class="env portadilla__in">
+    <div class="portadilla__txt">
+      <p class="eti">Pazo de Ortigueira</p>
+      <h1 class="tit" id="portadilla-tit" data-partir>El bosque <em>encantado</em></h1>
+    </div>
+    <figure class="portadilla__foto gable"><picture data-foto="ortigueira-cascadas"><source type="image/avif" srcset="../img/fotos/ortigueira-cascadas-480.avif 480w, ../img/fotos/ortigueira-cascadas-800.avif 800w, ../img/fotos/ortigueira-cascadas-1080.avif 1080w" sizes="(max-width: 899px) 100vw, 50vw"><source type="image/webp" srcset="../img/fotos/ortigueira-cascadas-480.webp 480w, ../img/fotos/ortigueira-cascadas-800.webp 800w, ../img/fotos/ortigueira-cascadas-1080.webp 1080w" sizes="(max-width: 899px) 100vw, 50vw"><img src="../img/fotos/ortigueira-cascadas-800.jpg" srcset="../img/fotos/ortigueira-cascadas-480.jpg 480w, ../img/fotos/ortigueira-cascadas-800.jpg 800w, ../img/fotos/ortigueira-cascadas-1080.jpg 1080w" sizes="(max-width: 899px) 100vw, 50vw" width="1080" height="1080" alt="Cascada en escalones entre helechos y árboles en los jardines del Pazo de Ortigueira" fetchpriority="high" loading="eager" decoding="async"></picture></figure>
+  </div>
+</section>
+
+<!-- ============ su texto (spec 002 §3.1, §3.4; regla de dueños) ============ -->
+<section class="texto clara" id="los-jardines">
+  <div class="env">
+    <p class="eti">Santa Cruz de Rivadulla, Vedra</p>
+    <p class="entrada">Su labor les hizo ser merecedores en el 2020 del premio «Garden of Excellence», otorgado por la International Camellia Society.</p>
+    <p>En el 2015 el paseo de los olivos recibió el premio AEMO al mejor olivo monumental de España.</p>
+    <p>Sus impresionantes jardines contienen multitud de plantas como gigantescas magnolias, helecho australiano, un bosque de bambú y muchas sorpresas que te hechizan desde el primer momento.</p>
+    <blockquote class="cita cita--grande" data-revela><p>Si las hadas existen, sin duda viven aquí.</p></blockquote>
+  </div>
+</section>
+
+<section class="texto clara" id="historia" aria-labelledby="historia-tit">
+  <div class="env">
+    <h2 class="tit" id="historia-tit"><em>Historia</em></h2>
+    <p>Su historia comienza en el S.XVI cuando el canónigo de la catedral de Santiago, Juan Ibáñez de Mondragón compró las tierras para edificar el pazo.</p>
+    <p>Juan Ibáñez y su sobrino, que era cardenal, edificaron la mayor parte de los edificios y diseñaron los jardines.</p>
+    <p>Durante varios siglos produjeron su propio aceite. Tenían incluso molino y prensa.</p>
+    <p>Los olivos siguen en el mismo emplazamiento en la actualidad y conforman uno de los lugares más visitados del pazo, el paseo de los olivos.</p>
+    <div class="finca__mosaico">
+      <figure class="foto foto--ancha gable" data-revela><picture data-foto="ortigueira-olivos"><source type="image/avif" srcset="../img/fotos/ortigueira-olivos-480.avif 480w, ../img/fotos/ortigueira-olivos-800.avif 800w, ../img/fotos/ortigueira-olivos-1080.avif 1080w" sizes="(max-width: 899px) 100vw, 460px"><source type="image/webp" srcset="../img/fotos/ortigueira-olivos-480.webp 480w, ../img/fotos/ortigueira-olivos-800.webp 800w, ../img/fotos/ortigueira-olivos-1080.webp 1080w" sizes="(max-width: 899px) 100vw, 460px"><img src="../img/fotos/ortigueira-olivos-800.jpg" srcset="../img/fotos/ortigueira-olivos-480.jpg 480w, ../img/fotos/ortigueira-olivos-800.jpg 800w, ../img/fotos/ortigueira-olivos-1080.jpg 1080w" sizes="(max-width: 899px) 100vw, 460px" width="1080" height="1080" alt="El paseo de los olivos: un camino de tierra bajo olivos viejos de troncos retorcidos" loading="lazy" decoding="async"></picture></figure>
+      <figure class="foto gable" data-revela><picture data-foto="ortigueira-molino"><source type="image/avif" srcset="../img/fotos/ortigueira-molino-480.avif 480w, ../img/fotos/ortigueira-molino-800.avif 800w, ../img/fotos/ortigueira-molino-1080.avif 1080w" sizes="(max-width: 899px) 100vw, 230px"><source type="image/webp" srcset="../img/fotos/ortigueira-molino-480.webp 480w, ../img/fotos/ortigueira-molino-800.webp 800w, ../img/fotos/ortigueira-molino-1080.webp 1080w" sizes="(max-width: 899px) 100vw, 230px"><img src="../img/fotos/ortigueira-molino-800.jpg" srcset="../img/fotos/ortigueira-molino-480.jpg 480w, ../img/fotos/ortigueira-molino-800.jpg 800w, ../img/fotos/ortigueira-molino-1080.jpg 1080w" sizes="(max-width: 899px) 100vw, 230px" width="1080" height="1080" alt="Un viejo molino de piedra entre plantas en flor y bambú, en los jardines del pazo" loading="lazy" decoding="async"></picture></figure>
+    </div>
+    <p>También producían su propio vino ayudados por sus cuatro lagares y bodega. En una de las mesas de piedra de sus jardines Jovellanos firmó la Memoria en Defensa de la Junta Central, el 2 de mayo de 1811.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="con-ninos" aria-labelledby="con-ninos-tit">
+  <div class="env">
+    <h2 class="tit" id="con-ninos-tit">Pazo de Ortigueira <em>con niños</em></h2>
+    <p>Si bien no tienen actividades específicas para niños, es un lugar que seguro que les gusta.</p>
+    <p>No sólo por tener mucho espacio para correr, sino también por los diversos rincones que encontrarán.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="como-llegar" aria-labelledby="como-llegar-tit">
+  <div class="env">
+    <h2 class="tit" id="como-llegar-tit">Cómo llegar al <em>pazo de Ortigueira</em></h2>
+    <p>Para llegar simplemente hay que seguir desde la N-525 los indicadores como si fueras a coger la autopista AP-53 para ir a Ourense.</p>
+    <p>Tras el segundo desvío ya llegas a unos jardines atravesados por un riachuelo.</p>
+    <p>En la margen izquierda de la carretera hay un muro alto, que forma parte del cierre de la finca del Pazo.</p>
+    <p>En ese lado es donde se encuentra la entrada principal. Se aparca al lado de la carretera que pasa por delante.</p>
+    <p>A 8 minutos en coche de Casa de Casal.</p>
+    <p><a class="enlace" href="https://www.google.com/maps/search/?api=1&amp;query=42.77114,-8.42596" target="_blank" rel="noopener">Abrir en Google Maps</a><span class="vh"> (se abre en otra pestaña)</span></p>
+    <p>Lo primero que se puede ver es la vivienda del Pazo a la derecha y las antiguas cuadras, aún con vacas, a la izquierda.</p>
+    <p>Que el aspecto abandonado de éstas no te haga cambiar de idea sobre si visitar el pazo.</p>
+    <p>Ahí has de timbrar para que te lleven a la entrada de los jardines.</p>
+    <p>La pequeña puerta de acceso es como la de entrada en «Alicia en el País de las Maravillas».</p>
+    <p>Ni te imaginas toda la belleza que esconde en su interior. Sin duda uno de mis lugares favoritos de Galicia.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="donde-comer" aria-labelledby="donde-comer-tit">
+  <div class="env">
+    <h2 class="tit" id="donde-comer-tit">¿Dónde comer cerca del <em>Pazo de Ortigueira</em>?</h2>
+    <p>En el pueblo de Santa Cruz de Rivadulla no hay restaurante, sólo un bar. Para comer es necesario desplazarse hasta Puente Ulla.</p>
+    <p>Éste es un pueblo pequeñito con estructura de villa medieval que se asienta al lado de cuatro puentes: el más antiguo del SXVIII, el que forma parte de la N-525, el del paso da Cova utilizado por el tren que va a Ourense y el más actual, el del AVE.</p>
+    <p>En Puente Ulla hay restaurantes con menú del día, el restaurante Ríos y otros como el restaurante Villa Verde con una carta basada en productos de la zona.</p>
+  </div>
+</section>
+
+<!-- ============ «Horarios y precios, en su web oficial» (spec 002 §3.1.5; comprobada a mano: origen.md) ============ -->
+<section class="texto clara" id="visitas" aria-labelledby="visitas-tit">
+  <div class="env">
+    <h2 class="tit" id="visitas-tit">Horario <em>de visitas</em></h2>
+    <p>Al contrario de lo que sucede con el <a href="../pazo-de-oca-v2/">Pazo de Oca</a>, aquí sólo se pueden visitar los jardines.</p>
+    <p><a class="enlace" href="https://pazoderivadulla.com/" target="_blank" rel="noopener">Horarios y precios, en su web oficial</a><span class="vh"> (se abre en otra pestaña)</span></p>
+  </div>
+</section>
+
+<nav class="sigue-leyendo" aria-labelledby="sigue-leyendo-tit">
+  <div class="env">
+    <h2 class="eti" id="sigue-leyendo-tit">Sigue leyendo</h2>
+    <ul class="sigue-leyendo__lista">
+      <li><a class="sigue-leyendo__enlace" href="../monasterio-de-carboeiro-v2/"><picture data-foto="carboeiro-fachada"><source type="image/avif" srcset="../img/fotos/carboeiro-fachada-480.avif 480w, ../img/fotos/carboeiro-fachada-800.avif 800w, ../img/fotos/carboeiro-fachada-1080.avif 1080w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../img/fotos/carboeiro-fachada-480.webp 480w, ../img/fotos/carboeiro-fachada-800.webp 800w, ../img/fotos/carboeiro-fachada-1080.webp 1080w" sizes="(max-width: 699px) 112px, 380px"><img src="../img/fotos/carboeiro-fachada-800.jpg" srcset="../img/fotos/carboeiro-fachada-480.jpg 480w, ../img/fotos/carboeiro-fachada-800.jpg 800w, ../img/fotos/carboeiro-fachada-1080.jpg 1080w" sizes="(max-width: 699px) 112px, 380px" width="1080" height="1080" alt="" loading="lazy" decoding="async"></picture><span>Monasterio de Carboeiro</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../entorno/"><picture data-foto="portada-pico"><source type="image/avif" srcset="../img/fotos/portada-pico-480.avif 480w, ../img/fotos/portada-pico-800.avif 800w, ../img/fotos/portada-pico-1200.avif 1200w, ../img/fotos/portada-pico-1280.avif 1280w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../img/fotos/portada-pico-480.webp 480w, ../img/fotos/portada-pico-800.webp 800w, ../img/fotos/portada-pico-1200.webp 1200w, ../img/fotos/portada-pico-1280.webp 1280w" sizes="(max-width: 699px) 112px, 380px"><img src="../img/fotos/portada-pico-800.jpg" srcset="../img/fotos/portada-pico-480.jpg 480w, ../img/fotos/portada-pico-800.jpg 800w, ../img/fotos/portada-pico-1200.jpg 1200w, ../img/fotos/portada-pico-1280.jpg 1280w" sizes="(max-width: 699px) 112px, 380px" width="1280" height="853" alt="" loading="lazy" decoding="async"></picture><span>Entorno</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../pico-sacro-v2/"><picture data-foto="portada-pico"><source type="image/avif" srcset="../img/fotos/portada-pico-480.avif 480w, ../img/fotos/portada-pico-800.avif 800w, ../img/fotos/portada-pico-1200.avif 1200w, ../img/fotos/portada-pico-1280.avif 1280w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../img/fotos/portada-pico-480.webp 480w, ../img/fotos/portada-pico-800.webp 800w, ../img/fotos/portada-pico-1200.webp 1200w, ../img/fotos/portada-pico-1280.webp 1280w" sizes="(max-width: 699px) 112px, 380px"><img src="../img/fotos/portada-pico-800.jpg" srcset="../img/fotos/portada-pico-480.jpg 480w, ../img/fotos/portada-pico-800.jpg 800w, ../img/fotos/portada-pico-1200.jpg 1200w, ../img/fotos/portada-pico-1280.jpg 1280w" sizes="(max-width: 699px) 112px, 380px" width="1280" height="853" alt="" loading="lazy" decoding="async"></picture><span>El Pico</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ franja final de una página interior: ¿te quedas? (spec 001 §3.1.10) ============ -->
+<section class="te-quedas clara" aria-labelledby="te-quedas-tit">
+  <div class="env te-quedas__in">
+    <h2 class="tit" id="te-quedas-tit">¿Te <em>quedas</em>?</h2>
+    <p class="suave">Llama o escribe por WhatsApp al <a class="enlace" href="tel:+34698148323">698 148 323</a>. Se habla inglés y francés.</p>
+    <a class="btn btn--oro" href="../#reserva">Ver disponibilidad</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ pie: el tejado se posa sobre la C ============ -->
+<footer class="pie" id="pie">
+  <div class="env">
+    <div class="pie__marca">
+      <div class="pie__logo" role="img" aria-label="Casa de Casal">
+        <img class="pie__entero" src="../marca/logo-oro-sin-tejado-840.png" alt="" width="840" height="454" loading="lazy">
+        <img class="pie__tejado" src="../marca/tejado-oro-290.png" alt="" width="290" height="282" loading="lazy">
+      </div>
+      <p>Casa de labranza en una finca de cuatro hectáreas, al pie del Pico Sacro.</p>
+    </div>
+    <div class="pie__cols">
+      <div>
+        <h2>Dónde estamos</h2>
+        <address>Rúa Pedro Ballesteros, 17<br>15881 Lestedo, Boqueixón (A Coruña)</address>
+        <p>Registro de turismo TR-CO-000081</p>
+      </div>
+      <div>
+        <h2>Contacto</h2>
+        <ul>
+          <li><a href="tel:+34698148323">698 148 323</a> · teléfono y WhatsApp</li>
+          <li><a href="mailto:info@casadecasal.com">info@casadecasal.com</a></li>
+        </ul>
+      </div>
+      <div class="pie__web">
+        <div class="pie__grupos">
+          <div class="pie__grupo">
+            <h2>La casa</h2>
+            <ul>
+              <li><a href="../tu-habitacion/">Habitaciones</a></li>
+              <li><a href="../casa-pequena-do-casal/">Casa Pequena</a></li>
+              <li><a href="../desayunos-artesanos/">Desayunos</a></li>
+              <li><a href="../manjares-gallegos/">Manjares gallegos</a></li>
+              <li><a href="../tus-rincones-favoritos/">Rincones favoritos</a></li>
+              <li><a href="../piscina-de-agua-salada/">Piscina</a></li>
+              <li><a href="../viajar-con-ninos/">Con niños</a></li>
+              <li><a href="../servicios/">Servicios</a></li>
+              <li><a href="../que-necesitas/">¿Qué necesitas?</a></li>
+              <li><a href="../experiencias/">Experiencias</a></li>
+              <li><a href="../nuestro-camino/">Nuestra historia</a></li>
+              <li><a href="../contactar/">Contacto</a></li>
+            </ul>
+          </div>
+          <div class="pie__grupo">
+            <h2>Alrededores</h2>
+            <ul>
+              <li><a href="../entorno/">Entorno</a></li>
+              <li><a href="../pico-sacro-v2/">El Pico</a></li>
+              <li><a href="../via-de-la-plata-v2/">Vía de la Plata</a></li>
+              <li><a href="../ruta-molinos-vedra-v2/">Molinos de Vedra</a></li>
+              <li><a href="../fervenza-del-rio-toxa-v2/">Fervenza del Toxa</a></li>
+              <li><a href="../pazo-de-oca-v2/">Pazo de Oca</a></li>
+              <li><a href="../pazo-de-ortigueira-v2/" aria-current="page">Pazo de Ortigueira</a></li>
+              <li><a href="../monasterio-de-carboeiro-v2/">Monasterio de Carboeiro</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="pie__reservar"><a href="../#reserva">Reservar</a></p>
+      </div>
+    </div>
+    <div class="pie__legal">
+      <span>© <span id="anno">2026</span> Casa de Casal</span>
+      <a href="../aviso-legal/">Aviso legal</a>
+      <a href="../privacidad/">Privacidad</a>
+      <a href="../cookies/">Cookies</a>
+      <a href="../accesibilidad/">Accesibilidad</a>
+      <a href="../condiciones-de-reserva/">Condiciones de reserva</a>
+      <button type="button" id="abrir-cookies">Preferencias de cookies</button>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra" aria-hidden="true">
+  <a class="btn btn--hueco" href="tel:+34698148323" tabindex="-1">Llamar</a>
+  <a class="btn btn--oro" href="../#reserva" tabindex="-1">Reservar</a>
+</div>
+
+<div class="cookies" id="cookies" role="region" aria-label="Aviso de cookies" hidden>
+  <p>Esta web no usa cookies propias de análisis ni de publicidad. Guarda en tu navegador que has visto este aviso; el mapa de Google, el tiempo del Pico y el buscador de reservas (que carga YouTube y sus cookies) solo se cargan si los pides o al llegar a su sección. <a href="../cookies/">Más información</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--oro" type="button" id="ck-si">Entendido</button>
+    <button class="btn btn--hueco" type="button" id="ck-no">Solo lo necesario</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+<script src="../js/comun.js?v=ca296795" defer></script>
+</body>
+</html>

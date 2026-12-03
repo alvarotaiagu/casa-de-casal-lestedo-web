@@ -1,0 +1,47 @@
+<!--pagina {"titulo":"Tu reserva · Casa de Casal","descripcion":"Revisa tu reserva en Casa de Casal, escribe tus datos y paga el anticipo del 25 % en el buscador de reservas de Mr Plan.","noindex":true,"sinLenis":true}-->
+<!DOCTYPE html>
+<html lang="es" data-raiz="{{raiz}}" class="cortina-fuera">
+<head>
+<!-- @incluye head -->
+</head>
+<body>
+
+<!-- La vuelta de Mr Plan (spec 003 §3.4): un fichero en la raíz, no una carpeta (D-001), con noindex
+     siempre (también después de la 005) y fuera del sitemap. Ninguna página enlaza a ella: la dirección
+     la calcula js/mrplan.js (url_confirmacion). Sin portadilla, sin «Sigue leyendo» y sin «¿Te quedas?». -->
+
+<!-- @incluye cabecera -->
+
+<main id="principal">
+
+<section class="reservar reservar--cabecera oscura" aria-labelledby="reserva-tit">
+  <div class="env">
+    <header class="sec-cab">
+      <h1 class="tit" id="reserva-tit" data-partir>Tu <em>reserva</em></h1>
+      <!-- primera capa de información sobre datos personales (RGPD art. 13), donde se escriben los datos -->
+      <p class="suave">Revisa tu reserva, escribe tus datos y paga el anticipo. Tus datos los trata Casa de Casal para gestionar la reserva y el cobro, con Mr Plan; más en {{enlace:privacidad|Privacidad}}. Si algo no va bien, llámanos o escríbenos por WhatsApp al <a class="enlace" href="tel:+34698148323">698 148 323</a>.</p>
+    </header>
+  </div>
+</section>
+
+<section class="reservar clara" id="cesta" aria-label="Tu reserva y el pago">
+  <div class="env">
+    <!-- js/mrplan.js pone delante la nota y el botón, y dentro la cesta y el pago de Mr Plan; la web no lee ni escucha nada de lo que hay dentro (§8) -->
+    <div id="mrplan-cesta" class="elp_Contenido TBudgetV2Inc_Confirmacion_evnt"></div>
+    <noscript><p class="suave">Para ver tu reserva hace falta JavaScript. Llámanos o escríbenos por <a class="enlace" href="tel:+34698148323">teléfono</a> o <a class="enlace" href="https://wa.me/34698148323" target="_blank" rel="noopener">WhatsApp<span class="vh"> (se abre en otra pestaña)</span></a> al 698 148 323.</p></noscript>
+    <!--datos:mrplan-->
+  </div>
+</section>
+
+</main>
+
+<!-- @incluye pie -->
+
+<!-- @incluye barra -->
+
+<!-- @incluye cookies -->
+
+<!-- @incluye scripts -->
+<script src="{{raiz}}js/mrplan.js" defer></script>
+</body>
+</html>

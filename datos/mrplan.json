@@ -1,0 +1,29 @@
+{
+  "_nota": "Datos del widget de Mr Plan de su web (D-001, spec 003 §3.1). Cambian solo si Patricia cambia de cuenta en Mr Plan.",
+  "buscador": {
+    "script": "https://www.mrplan.es/experiencias/modulos/TWidget/lib/TWidgetInc.php",
+    "id": "TEwsBuscadorB-1-1-5678-",
+    "resultados": "TEwsResultCoreSearch-1-1-5678-",
+    "atributos": {
+      "BudgetV": "2", "mini_preview_V": "2",
+      "TEws_Hash": "e4ce7d24c703325ad1b0c3217ea13967b8789635",
+      "TEws_onSearch": "", "TEws_version": "10", "TEws_tipo_widget": "2",
+      "BV7_tipo_inicio": "0", "BV7_cambio_inicio": "0", "TEws_quitar_cabecera": "0",
+      "TEws_iniciar_cerrado": "0", "TEws_bus_texto": "0", "TEws_sel_dispo": "0",
+      "TEws_form_contacto": "0", "TEws_result_in_esl": "0", "TEws_result_in_ext": "0",
+      "TEws_cerrar_buscar": "0", "TEws_ver_resto_casas": "0",
+      "TEws_id_elemento": "5678", "TEws_tipo_elemento": "1", "TEws_activar_mas_menos": "1",
+      "TEws_posicion": "original", "TEws_formato": "2", "TEws_formato_ficha": "10",
+      "TEws_CoreSearch_V": "7", "TEws_id_categoria": "0", "TEws_modo": "RES",
+      "TEws_n_adultos": "2", "TEws_n_ninos": "0", "TEws_radio": "0",
+      "TEsw_filtro_exp": "", "TEws_filtro_casa": "",
+      "TEws_id_destino": "1", "TEws_id_puntoventa": "3538"
+    }
+  },
+  "confirmacion": {
+    "script": "https://www.mrplan.es/scr/modulos/budget/lib/TBudgetV2Inc.php?activehead=1"
+  },
+  "idiomas": { "es": 0, "en": 1, "fr": 3 },
+  "noches_por_defecto": 2,
+  "espera_ms": 15000
+}

@@ -1,61 +1,119 @@
 /* LCP y peso en un móvil de gama media (Pixel 7 emulado, 4G lento, CPU ×4).
-   Uso: node scripts/rendimiento.mjs   (3 pasadas; GSAP y Lenis desde copia local) */
+   Uso: node scripts/rendimiento.mjs [ruta …]   (3 pasadas por página; GSAP y Lenis desde copia local)
+   Sin rutas mide las de RUTAS: la portada (spec 001 CA-22 bis), las dos
+   interiores de la spec 002 (CA-23) y /reserva-aqui/ antes de pulsar (spec
+   003 CA-25). Sale con 1 si una pasada no cumple:
+   LCP > 2,5 s; una petición a Mr Plan, RuralGest o YouTube (003 CA-25: sin
+   pulsar no se carga nada de Mr Plan; aquí nunca sale a la red, se corta);
+   en la portada, una foto del carrusel de estancias que no es la
+   primera antes del load; en una interior, una foto que no sea la de su
+   portadilla y no vaya loading="lazy" antes del load (una lazy que Chrome
+   adelanta dentro de su margen no cuenta, C-24), o la portadilla sin
+   fetchpriority="high". Nunca a la vez que verificar.mjs (../CLAUDE.md). */
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { RE_MRPLAN } from './lib/mrplan.mjs';
 
 const require = createRequire('C:/Users/alvar/Desktop/WEBS NEGOCIOS/alvarotaiagu.github.io/');
 const { chromium } = require('playwright');
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const RUTAS = ['/', '/casa-pequena-do-casal/', '/pazo-de-oca-v2/', '/reserva-aqui/'];
+// Mr Plan y lo que carga (spec 003 §3.1, plan PD-8): desde un script nunca sale a la red; si se pide, se corta y es un fallo
+const LCP_MAX = 2500;
+// «index.html», «/index.html» o «entorno/» valen igual que «/» y «/entorno/»
+const normal = (r) => { const x = '/' + r.replace(/\\/g, '/').replace(/^\/+/, ''); return x.replace(/(^|\/)index\.html$/, '$1'); };
+const rutas = (process.argv.slice(2).length ? process.argv.slice(2) : RUTAS).map(normal);
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif' };
+// una carpeta sirve su index.html, como Pages
+const fichero = (ruta) => path.join(RAIZ, ...(ruta.endsWith('/') ? ruta + 'index.html' : ruta).split('/').filter(Boolean));
 const srv = http.createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
-  const f = path.join(RAIZ, p);
-  if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('no'); return; }
+  let f;
+  try { f = fichero(decodeURIComponent(req.url.split('?')[0])); } catch (e) { f = ''; }
+  if (!(f === RAIZ || f.startsWith(RAIZ + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('no'); return; }
   res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-await new Promise((r) => srv.listen(8783, r));
 const CACHE = path.join(os.tmpdir(), 'neixon-cdn');
-// las fotos del carrusel de estancias, tal como salen en la portada (CA-22 bis)
-const ESTANCIAS = [...fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8').matchAll(/<figure class="estancias__foto[^"]*"[^>]*><picture data-foto="([^"]+)"/g)].map((m) => m[1]);
-if (!ESTANCIAS.length) throw new Error('No encuentro las fotos de estancias en index.html (¿falta node construir.mjs?)');
+/* Qué fotos puede pedir cada página antes del load: en la portada, del
+   carrusel de estancias solo la primera (CA-22 bis de la 001); en una
+   interior, solo la de su portadilla (CA-23 de la 002). */
+const vigiladas = {};
+for (const ruta of rutas) {
+  const f = fichero(ruta);
+  if (!fs.existsSync(f)) throw new Error(`No existe ${path.relative(RAIZ, f)} (¿falta node construir.mjs?)`);
+  const html = fs.readFileSync(f, 'utf8');
+  if (ruta === '/') {
+    const estancias = [...html.matchAll(/<figure class="estancias__foto[^"]*"[^>]*><picture data-foto="([^"]+)"/g)].map((m) => m[1]);
+    if (!estancias.length) throw new Error('No encuentro las fotos de estancias en index.html');
+    vigiladas[ruta] = { portada: true, vigila: estancias, vale: [estancias[0]] };
+  } else {
+    const portadilla = /<figure class="portadilla__foto[^"]*"><picture data-foto="([^"]+)"/.exec(html);
+    if (!portadilla) throw new Error(`No encuentro la foto de la portadilla en ${ruta}`);
+    vigiladas[ruta] = { portada: false, vigila: null, vale: [portadilla[1]] };
+  }
+}
+await new Promise((r) => srv.listen(8783, r));
+const malas = [];
 const b = await chromium.launch();   // un navegador, cerrado en el finally (../CLAUDE.md)
 try {
-for (let n = 1; n <= 3; n++) {
-  const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
-  await ctx.route(/(gsap\.min|ScrollTrigger\.min|lenis\.min)\.js$/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(CACHE, r.request().url().split('/').pop())) }));
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
-  const page = await ctx.newPage();
-  const cdp = await ctx.newCDPSession(page);
-  await cdp.send('Network.enable');
-  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await page.addInitScript(() => {
-    try { localStorage.setItem('casal-cookies', 'si'); } catch (e) {}
-    window.__lcp = null; window.__long = [];
-    new PerformanceObserver((l) => { const e = l.getEntries().pop(); window.__lcp = { t: e.startTime, url: e.url || e.element?.tagName }; }).observe({ type: 'largest-contentful-paint', buffered: true });
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: true });
-  });
-  let bytes = 0, reqs = 0;
-  cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; reqs++; });
-  const t0 = Date.now();
-  await page.goto('http://localhost:8783/index.html');
-  await page.waitForFunction(() => document.documentElement.classList.contains('cortina-fuera'), null, { timeout: 30000 });
-  const fuera = Date.now() - t0;
-  await page.waitForTimeout(800);
-  // CA-22 bis: del carrusel de estancias solo se pide la primera foto antes de que cargue la página
-  const r = await page.evaluate((nombres) => {
-    const nav = performance.getEntriesByType('navigation')[0];
-    const estancias = performance.getEntriesByType('resource').filter((e) => e.startTime < (nav.loadEventEnd || performance.now()) && nombres.some((x) => e.name.includes('/img/fotos/' + x + '-'))).map((e) => e.name.split('/').pop());
-    return { lcp: window.__lcp, long: window.__long, estancias };
-  }, ESTANCIAS);
-  console.log(`pasada ${n}: LCP ${Math.round(r.lcp.t)} ms (${String(r.lcp.url).split('/').pop()}) · portal fuera ${fuera} ms · ${reqs} peticiones, ${(bytes / 1024).toFixed(0)} KB · tareas largas ${JSON.stringify(r.long)} · estancias antes de load: ${r.estancias.join(', ') || 'ninguna'}`);
-  await ctx.close();
+for (const ruta of rutas) {
+  const { portada, vigila, vale } = vigiladas[ruta];
+  console.log(`\n${ruta}`);
+  for (let n = 1; n <= 3; n++) {
+    const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
+    await ctx.route(/(gsap\.min|ScrollTrigger\.min|lenis\.min)\.js$/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(CACHE, r.request().url().split('/').pop())) }));
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    const aMrPlan = [];
+    await ctx.route((u) => RE_MRPLAN.test(u.hostname), (r) => { aMrPlan.push(r.request().url()); return r.abort(); });
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.addInitScript(() => {
+      try { localStorage.setItem('casal-cookies', 'si'); } catch (e) {}
+      window.__lcp = null; window.__long = [];
+      new PerformanceObserver((l) => { const e = l.getEntries().pop(); window.__lcp = { t: e.startTime, url: e.url || e.element?.tagName }; }).observe({ type: 'largest-contentful-paint', buffered: true });
+      new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: true });
+    });
+    let bytes = 0, reqs = 0;
+    cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; reqs++; });
+    const t0 = Date.now();
+    await page.goto('http://localhost:8783' + ruta);
+    await page.waitForFunction(() => document.documentElement.classList.contains('cortina-fuera'), null, { timeout: 30000 });
+    const fuera = Date.now() - t0;
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(800);
+    const r = await page.evaluate(() => {
+      const nav = performance.getEntriesByType('navigation')[0];
+      // las fotos de img/fotos/ que empezaron a pedirse antes de acabar el load, con
+      // su <img>: si va en diferido (loading="lazy") y a cuántos px del borde de abajo de la pantalla
+      const fotos = performance.getEntriesByType('resource').filter((e) => e.startTime < (nav.loadEventEnd || performance.now()) && /\/img\/fotos\//.test(e.name)).map((e) => {
+        const archivo = e.name.split('/').pop().split('?')[0];
+        const img = [...document.images].find((i) => (i.currentSrc || i.src).split('?')[0].endsWith('/' + archivo));
+        return { archivo, prio: img ? img.getAttribute('fetchpriority') : null, diferida: img ? img.loading === 'lazy' : null, bajo: img ? Math.round(img.getBoundingClientRect().top - innerHeight) : null };
+      });
+      return { lcp: window.__lcp, long: window.__long, fotos };
+    });
+    const nombre = (x) => x.archivo.replace(/-\d+\.(avif|webp|jpg)$/, '');
+    // C-24 (a): en una interior, una foto lazy que Chrome adelanta no es fallo; una no lazy de más, sí
+    const deMas = r.fotos.filter((x) => (vigila ? vigila.includes(nombre(x)) : true) && !vale.includes(nombre(x)) && (portada || !x.diferida));
+    const sinPrio = portada ? [] : r.fotos.filter((x) => vale.includes(nombre(x)) && x.prio !== 'high');
+    const lcp = r.lcp ? Math.round(r.lcp.t) : null;
+    const bien = lcp !== null && lcp <= LCP_MAX && deMas.length === 0 && sinPrio.length === 0 && aMrPlan.length === 0;
+    const verFoto = (x) => x.archivo + (vale.includes(nombre(x)) ? '' : ` (${x.diferida ? 'lazy' : 'NO lazy'}, ${x.bajo === null ? '?' : x.bajo > 0 ? x.bajo + ' px bajo la pantalla' : 'a la vista'})`);
+    if (!bien) malas.push(`${ruta} pasada ${n}: LCP ${lcp} ms${deMas.length ? ', fotos de más antes del load: ' + deMas.map(verFoto).join(', ') : ''}${sinPrio.length ? ', portadilla sin fetchpriority alto' : ''}${aMrPlan.length ? ', peticiones a Mr Plan sin pulsar: ' + aMrPlan.join(', ') : ''}`);
+    const fotosTxt = portada ? `estancias antes de load: ${r.fotos.filter((x) => vigila.includes(nombre(x))).map((x) => x.archivo).join(', ') || 'ninguna'}` : `fotos antes de load: ${r.fotos.map(verFoto).join(', ') || 'ninguna'}`;
+    console.log(`pasada ${n}: LCP ${lcp} ms (${r.lcp ? String(r.lcp.url).split('/').pop() : '—'})${portada ? ` · portal fuera ${fuera} ms` : ''} · ${reqs} peticiones, ${(bytes / 1024).toFixed(0)} KB · tareas largas ${JSON.stringify(r.long)} · ${fotosTxt} · Mr Plan: ${aMrPlan.length}${bien ? '' : '  ← NO CUMPLE'}`);
+    await ctx.close();
+  }
 }
 } finally {
   await b.close(); srv.close();
 }
+if (malas.length) { console.log(`\nNo cumple (LCP ≤ ${LCP_MAX} ms, solo las fotos que tocan antes del load y nada de Mr Plan):\n` + malas.map((m) => ' - ' + m).join('\n')); process.exit(1); }
+console.log(`\nBien: LCP ≤ ${LCP_MAX} ms en las ${rutas.length * 3} pasadas, solo las fotos que tocan antes del load y ninguna petición a Mr Plan.`);

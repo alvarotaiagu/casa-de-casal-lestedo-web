@@ -177,14 +177,14 @@
    800,
    1200,
    1600,
-   1920
+   2200
   ],
-  "ancho": 1920,
-  "alto": 1080,
-  "origen": "web/Riquisimo-desayuno-buffet-de-Casa-de-Casal.jpg",
-  "ancho_origen": 1920,
-  "alto_origen": 1080,
-  "huella": "a24e734d280e"
+  "ancho": 2200,
+  "alto": 1467,
+  "origen": "patricia/2026-11-18-comedor.jpg",
+  "ancho_origen": 3000,
+  "alto_origen": 2000,
+  "huella": "3e34c27c23d9"
  },
  {
   "nombre": "desayuno",
@@ -445,6 +445,38 @@
   "huella": "1505eda3f7e1"
  },
  {
+  "nombre": "salon-planta-baja",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   1920
+  ],
+  "ancho": 1920,
+  "alto": 1080,
+  "origen": "web/052-Large.jpg",
+  "ancho_origen": 1920,
+  "alto_origen": 1080,
+  "huella": "5b177308b23b"
+ },
+ {
+  "nombre": "ninos-microondas",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   1920
+  ],
+  "ancho": 1920,
+  "alto": 1080,
+  "origen": "web/002.jpg",
+  "ancho_origen": 1920,
+  "alto_origen": 1080,
+  "huella": "816329d15bdf"
+ },
+ {
   "nombre": "pico-capilla",
   "anchos": [
    480,
@@ -505,14 +537,16 @@
   "anchos": [
    480,
    800,
-   900
+   1200,
+   1600,
+   2200
   ],
-  "ancho": 900,
-  "alto": 900,
-  "origen": "booking/469077787.jpg",
-  "ancho_origen": 900,
-  "alto_origen": 900,
-  "huella": "7730ef36af98"
+  "ancho": 2200,
+  "alto": 1650,
+  "origen": "patricia/2026-11-18-hab-25-pico-sacro.jpg",
+  "ancho_origen": 2300,
+  "alto_origen": 1725,
+  "huella": "42cbbe9e75f5"
  },
  {
   "nombre": "hab-confort",
@@ -536,14 +570,137 @@
    480,
    800,
    1200,
-   1280
+   1600,
+   2200
   ],
-  "ancho": 1280,
-  "alto": 720,
-  "origen": "booking/139169289.jpg",
-  "ancho_origen": 1280,
-  "alto_origen": 720,
-  "huella": "86d02b4266e3"
+  "ancho": 2200,
+  "alto": 2200,
+  "origen": "patricia/2026-11-18-hab-13-os-mouros.jpg",
+  "ancho_origen": 2992,
+  "alto_origen": 2992,
+  "huella": "3969f7d4d594"
+ },
+ {
+  "nombre": "hab-torre-camas",
+  "anchos": [
+   480,
+   800,
+   900
+  ],
+  "ancho": 900,
+  "alto": 600,
+  "origen": "patricia/2026-11-18-hab-22-la-torre.jpg",
+  "ancho_origen": 900,
+  "alto_origen": 600,
+  "huella": "f8a9733e9df3"
+ },
+ {
+  "nombre": "hab-gigante",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 1650,
+  "origen": "patricia/2026-11-18-hab-26-el-gigante.jpg",
+  "ancho_origen": 2500,
+  "alto_origen": 1875,
+  "huella": "d0aefb00ed7a"
+ },
+ {
+  "nombre": "desayuno-pizarra",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 1467,
+  "origen": "patricia/2026-11-18-desayuno-pizarra.jpg",
+  "ancho_origen": 3000,
+  "alto_origen": 2000,
+  "huella": "b5889fa417f0"
+ },
+ {
+  "nombre": "aparcamiento",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 2200,
+  "origen": "patricia/2026-11-18-aparcamiento.jpg",
+  "ancho_origen": 3024,
+  "alto_origen": 3024,
+  "huella": "aa3c6f91e622"
+ },
+ {
+  "nombre": "terraza-compartida",
+  "anchos": [
+   480,
+   800,
+   1220
+  ],
+  "ancho": 1220,
+  "alto": 1872,
+  "origen": "patricia/2026-11-18-terraza-compartida.jpg",
+  "ancho_origen": 1220,
+  "alto_origen": 1872,
+  "huella": "95e38bf6c8dd"
+ },
+ {
+  "nombre": "terraza-detalle",
+  "anchos": [
+   480,
+   800,
+   1220
+  ],
+  "ancho": 1220,
+  "alto": 1888,
+  "origen": "patricia/2026-11-18-terraza-detalle.jpg",
+  "ancho_origen": 1220,
+  "alto_origen": 1888,
+  "huella": "f56fcd44d09d"
+ },
+ {
+  "nombre": "visita-nordes",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 2933,
+  "origen": "patricia/2026-11-18-visita-nordes.jpg",
+  "ancho_origen": 3024,
+  "alto_origen": 4032,
+  "huella": "d56ce429aa67"
+ },
+ {
+  "nombre": "visita-pepe-albela",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 2933,
+  "origen": "patricia/2026-11-18-visita-pepe-albela.jpg",
+  "ancho_origen": 3024,
+  "alto_origen": 4032,
+  "huella": "327090ca242c"
  },
  {
   "nombre": "hab-mouros",
@@ -624,5 +781,338 @@
   "ancho_origen": 2560,
   "alto_origen": 1707,
   "huella": "171c068df3cd"
+ },
+ {
+  "nombre": "servicios-casa",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   1682
+  ],
+  "ancho": 1682,
+  "alto": 1080,
+  "origen": "web/CASA-CAMINO-TURISMO-RURAL.jpg",
+  "ancho_origen": 1682,
+  "alto_origen": 1080,
+  "huella": "77f7cb003494"
+ },
+ {
+  "nombre": "biblioteca",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   1920
+  ],
+  "ancho": 1920,
+  "alto": 1080,
+  "origen": "web/064-Large.jpg",
+  "ancho_origen": 1920,
+  "alto_origen": 1080,
+  "huella": "86c80e6c7f27"
+ },
+ {
+  "nombre": "sorprender",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   1920
+  ],
+  "ancho": 1920,
+  "alto": 1080,
+  "origen": "web/Detalle-romantico-en-habitacion-A-Coruxa.jpg",
+  "ancho_origen": 1920,
+  "alto_origen": 1080,
+  "huella": "4d1784499485"
+ },
+ {
+  "nombre": "bebidas-calientes",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 1650,
+  "origen": "web/Servicio-gratuito-de-te-e-infusiones-scaled.jpg",
+  "ancho_origen": 2560,
+  "alto_origen": 1920,
+  "huella": "1e7a434d5085"
+ },
+ {
+  "nombre": "terraza-pico",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1280
+  ],
+  "ancho": 1280,
+  "alto": 720,
+  "origen": "booking/72591739.jpg",
+  "ancho_origen": 1280,
+  "alto_origen": 720,
+  "huella": "6d01a8f8c03f"
+ },
+ {
+  "nombre": "camino-casa",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "ancho": 1600,
+  "alto": 1200,
+  "origen": "web/20180613_163209.jpg",
+  "ancho_origen": 1600,
+  "alto_origen": 1200,
+  "huella": "ed65cb491735"
+ },
+ {
+  "nombre": "aparador",
+  "anchos": [
+   480,
+   800,
+   1197
+  ],
+  "ancho": 1197,
+  "alto": 900,
+  "origen": "booking/139170138.jpg",
+  "ancho_origen": 1197,
+  "alto_origen": 900,
+  "huella": "2a6a7f514ecd"
+ },
+ {
+  "nombre": "molinos-vedra",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Molinos-ruta-Vedra.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "00ae15752f61",
+  "p28": true
+ },
+ {
+  "nombre": "molinos-canal",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Ruta-Molinos-Vedra.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "4f118bd56415",
+  "p28": true
+ },
+ {
+  "nombre": "molinos-sendero",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Sendero-ruta-molinos-vedra.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "2e1dc2028406",
+  "p28": true
+ },
+ {
+  "nombre": "toxa-fervenza",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 760,
+  "origen": "web/Fervenza-Rio-Toxa-rotated.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 760,
+  "huella": "9ac83c8cb0f0",
+  "p28": true
+ },
+ {
+  "nombre": "toxa-picnic",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Cascadas-en-Merza-rotated.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "458c35091d98",
+  "p28": true
+ },
+ {
+  "nombre": "toxa-sendero",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Tramo-sendero-a-Fervenza-Toxa-rotated.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "b353daa509e8",
+  "p28": true
+ },
+ {
+  "nombre": "oca-estanques",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Estanques-Pazo-Oca-A-Estrada.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "945a5bb88bbc",
+  "p28": true
+ },
+ {
+  "nombre": "oca-capilla",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Capilla-Pazo-Oca.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "4248dc1d547c",
+  "p28": true
+ },
+ {
+  "nombre": "oca-laberinto",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Laberinto-Pazo-Oca.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "3766815f4921",
+  "p28": true
+ },
+ {
+  "nombre": "ortigueira-cascadas",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Cascadas-Pazo-Ortigueira.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "5321919a6381",
+  "p28": true
+ },
+ {
+  "nombre": "ortigueira-olivos",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Paseo-de-los-Olivos-Pazo-Ortigueira.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "77f4b37b9651",
+  "p28": true
+ },
+ {
+  "nombre": "ortigueira-molino",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Molino-jardines-Pazo-Ortigueira.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "4fc24414a34c",
+  "p28": true
+ },
+ {
+  "nombre": "carboeiro-fachada",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Entrada-visitantes-Mosteiro-Carboeiro.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "2c239c2a5802",
+  "p28": true
+ },
+ {
+  "nombre": "carboeiro-nave",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Altar-mayor-Carboeiro.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "ae2c8f0e22d5",
+  "p28": true
+ },
+ {
+  "nombre": "carboeiro-senda",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Ruta-senderismo-Mosteiro-Carboeiro.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "e361a6258678",
+  "p28": true
  }
 ]

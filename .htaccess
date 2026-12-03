@@ -20,3 +20,6 @@ RedirectMatch 301 ^/entorno/ruta-de-senderismo-fervenza-rio-toxa/?$ /fervenza-de
 RedirectMatch 301 ^/entorno/pico-sacro/?$ /pico-sacro-v2/
 RedirectMatch 301 ^/etapas-via-plata-camino-sanabres/?$ /via-de-la-plata-v2/
 RedirectMatch 301 ^/faqs/?$ /que-necesitas/
+RedirectMatch 301 ^/politica-de-cancelacion-de-reservas/?$ /condiciones-de-reserva/
+RedirectMatch 301 ^/reservas\.html/?$ /reserva-aqui/
+RedirectMatch 301 ^/casapequena/reservas\.html/?$ /reserva-aqui/

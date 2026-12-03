@@ -1,0 +1,64 @@
+<!--pagina {"titulo":"Reserva aquí · Casa de Casal","descripcion":"Reserva directa en Casa de Casal: elige fechas y habitación y paga el 25 % de anticipo con tarjeta, transferencia o Bizum.","eti":"Reservar","h1":"Reserva *aquí*","foto":"fachada","foto_alt":"La fachada de piedra de Casa de Casal, con su galería de madera y la puerta de entrada","sinLenis":true}-->
+<!DOCTYPE html>
+<html lang="es" data-raiz="{{raiz}}" class="cortina-fuera">
+<head>
+<!-- @incluye head -->
+</head>
+<body>
+
+<!-- @incluye cabecera -->
+
+<main id="principal">
+
+<!-- @incluye portadilla -->
+
+<!-- ============ el buscador de Mr Plan (spec 003 §3.3): se carga al pulsar, con la nota delante ============ -->
+<section class="reservar clara" id="buscador" aria-labelledby="buscador-tit">
+  <div class="env">
+    <header class="sec-cab">
+      <h2 class="tit" id="buscador-tit" data-partir>El <em>buscador</em></h2>
+      <p class="suave">Elige fechas, habitación y personas. El anticipo del 25 % se paga en el mismo paso.</p>
+    </header>
+    <!-- js/mrplan.js pone delante las fechas, la nota y el botón, y dentro el widget de Mr Plan; la web no lee ni escucha nada de lo que hay dentro (§8) -->
+    <div class="mrplan" id="mrplan"></div>
+    <noscript><p class="suave">El buscador necesita JavaScript. Reserva por <a class="enlace" href="tel:+34698148323">teléfono</a> o <a class="enlace" href="https://wa.me/34698148323" target="_blank" rel="noopener">WhatsApp<span class="vh"> (se abre en otra pestaña)</span></a> al 698 148 323.</p></noscript>
+    <!--datos:mrplan-->
+    <!--datos:tipos-->
+  </div>
+</section>
+
+<!-- ============ cómo se paga: las mismas condiciones que la portada ============ -->
+<section class="reservar oscura" id="como-se-paga" aria-labelledby="paga-tit">
+  <div class="env">
+    <header class="sec-cab">
+      <h2 class="tit" id="paga-tit" data-partir>Cómo se <em>paga</em></h2>
+    </header>
+    <!-- @incluye condiciones -->
+    <p class="reservar__mas">{{enlace:condiciones-de-reserva|Todas las condiciones}}</p>
+  </div>
+</section>
+
+<!-- ============ la casa entera, de noviembre a marzo (se pide por teléfono) ============ -->
+<section class="reservar clara" id="casa-entera" aria-labelledby="entera-tit">
+  <div class="env">
+    <header class="sec-cab">
+      <h2 class="tit" id="entera-tit" data-partir>La casa entera, <em>{{casa.temporadas.entera.larga}}</em></h2>
+      <p class="suave">Para grupos de hasta {{casa.entera.plazas}}: todas las habitaciones, los salones, el comedor para treinta y la finca. Se pide por teléfono o WhatsApp.</p>
+    </header>
+    <p class="reservar__contacto"><a class="btn btn--oro" href="tel:+34698148323">Llamar al 698 148 323</a> <a class="btn btn--hueco-osc" href="https://wa.me/34698148323" target="_blank" rel="noopener">Escribir por WhatsApp<span class="vh"> (se abre en otra pestaña)</span></a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- @incluye pie -->
+
+<!-- @incluye barra -->
+
+<!-- @incluye cookies -->
+
+<!-- @incluye scripts -->
+<script src="{{raiz}}js/fechas.js" defer></script>
+<script src="{{raiz}}js/mrplan.js" defer></script>
+</body>
+</html>

@@ -1,32 +1,34 @@
 /* Datos de temporada (spec 001 §3.3, D-017, plan PD-8).
    datos/casa.json es la única fuente de las fechas de la piscina, las
-   temporadas, las notas de las reseñas y los precios «desde» (provisionales,
-   P-21). Esta librería:
+   temporadas (con las plazas de la casa entera), las reglas de reservas
+   que cuenta el calendario (spec 003 §4) y las notas de las reseñas. La web
+   no publica precios propios: los da Mr Plan (spec 003 §3.7). Esta
+   librería:
      - valida el fichero (fechas «MM-DD» reales; en la piscina, `hasta`
-       después de `desde`); si no, falla la construcción;
+       después de `desde`; las plazas y `reservas` de la 003 §4); si no,
+       falla la construcción;
      - rellena los huecos {{casa.…}} de las fuentes, con Intl en el idioma de
        la página (<html lang>);
      - escribe el <script type="application/json" id="datos-casa"> que lee el JS;
-     - busca en las fuentes y en js/*.js fechas de la piscina o precios escritos
-       a mano (tienen que salir de aquí).
+     - busca en las fuentes y en js/*.js fechas de la piscina o plazas escritas
+       a mano (tienen que salir de aquí) y cualquier importe en euros (003 PD-5).
    Huecos:
      {{casa.piscina.corta}}        «1 jun – 20 sep»
      {{casa.piscina.larga}}        «del 1 de junio al 20 de septiembre»
-     {{casa.precio.<tipo>}}        «70» (clasica, confort, torre, terraza, familiar)
-     {{casa.precio.minimo}}        el más bajo de los cinco
-     {{casa.entera.una}}, {{casa.entera.dos}}, {{casa.entera.noche_mas}}   «675», «1.190», «595»
-     {{casa.entera.plazas}}        «22»
+     {{casa.temporadas.habitaciones.larga}}  «de abril a octubre» (003 §3.2)
+     {{casa.temporadas.entera.larga}}        «de noviembre a marzo»
+     {{casa.entera.plazas}}        «22» (de temporadas.entera.plazas, 003 §4)
      {{casa.notas.<fuente>.nota}}  «4,9» (booking, google, tripadvisor)
      {{casa.notas.<fuente>.recuento}}  «315»
    Un hueco que no existe se queda como está y lo caza la validación de
-   «hueco sin resolver». */
+   «hueco sin resolver»; los de los precios de antes ({{casa.precio…}},
+   {{casa.entera.una|dos|noche_mas}}) dan su propio error (003 PD-5). */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ_REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FICHERO = ['datos', 'casa.json'];
-const TIPOS = ['clasica', 'confort', 'torre', 'terraza', 'familiar'];
 const FUENTES_NOTAS = ['booking', 'google', 'tripadvisor'];
 
 /* ---------- validar ---------- */
@@ -38,7 +40,14 @@ function fechaValida(s) {
   const mes = +m[1], dia = +m[2];
   return mes >= 1 && mes <= 12 && dia >= 1 && dia <= diasDelMes(mes);
 }
-const esPrecio = (n) => Number.isInteger(n) && n > 0;
+const esEnteroPositivo = (n) => Number.isInteger(n) && n > 0;
+/* «AAAA-MM-DD» que es un día de verdad (ni 2027-02-30 ni 2026-13-01). */
+function diaReal(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof s === 'string' ? s : '');
+  if (!m) return false;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+}
 /* «MM-DD» del día siguiente (el 12-31 pasa al 01-01). */
 function diaSiguiente(s) {
   const d = new Date(Date.UTC(2001, +s.slice(0, 2) - 1, +s.slice(3) + 1));
@@ -65,6 +74,17 @@ export function validarCasa(casa) {
       && (diaSiguiente(th.hasta) !== te.desde || diaSiguiente(te.hasta) !== th.desde)) {
     errores.push(`temporadas: habitaciones (${th.desde} a ${th.hasta}) y entera (${te.desde} a ${te.hasta}) tienen que repartirse el año, sin huecos ni días repetidos`);
   }
+  if (te && !esEnteroPositivo(te.plazas)) errores.push(`temporadas.entera.plazas «${te.plazas}» no es un número entero positivo`);
+  // reservas (spec 003 §4): lo configura Patricia en Mr Plan; la web solo lo cuenta
+  const r = casa && casa.reservas;
+  if (!r || typeof r !== 'object') errores.push('falta «reservas» (spec 003 §4)');
+  else {
+    if (typeof r.solo_anyo_en_curso !== 'boolean') errores.push('reservas.solo_anyo_en_curso tiene que ser true o false');
+    if (r.abre_online !== null && !diaReal(r.abre_online)) errores.push(`reservas.abre_online «${r.abre_online}» tiene que ser null o una fecha AAAA-MM-DD que exista`);
+    if (!Array.isArray(r.cerrada)) errores.push('reservas.cerrada tiene que ser una lista de fechas MM-DD');
+    else for (const c of r.cerrada) if (!fechaValida(c)) errores.push(`reservas.cerrada: «${c}» no es una fecha MM-DD`);
+    if (!Number.isInteger(r.noches_max) || r.noches_max < 1) errores.push(`reservas.noches_max «${r.noches_max}» tiene que ser un número entero de 1 o más`);
+  }
   for (const f of FUENTES_NOTAS) {
     const n = casa && casa.notas && casa.notas[f];
     if (!n) { errores.push(`falta notas.${f}`); continue; }
@@ -72,12 +92,8 @@ export function validarCasa(casa) {
     if (!Number.isInteger(n.recuento) || n.recuento < 0) errores.push(`notas.${f}.recuento no es un número entero`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(n.mirado || '')) errores.push(`notas.${f}.mirado no es una fecha AAAA-MM-DD`);
   }
-  const pr = casa && casa.precios;
-  if (!pr) errores.push('falta «precios»');
-  else {
-    for (const t of TIPOS) if (!esPrecio(pr.desde && pr.desde[t])) errores.push(`precios.desde.${t} no es un precio entero`);
-    for (const k of ['una', 'dos', 'noche_mas', 'plazas']) if (!esPrecio(pr.entera && pr.entera[k])) errores.push(`precios.entera.${k} no es un número entero`);
-  }
+  // spec 003 §3.7: la web no publica precios propios (los da Mr Plan); irían a datos-casa en cada página
+  if (casa && Object.hasOwn(casa, 'precios')) errores.push('«precios» ya no va aquí: la web no publica precios, los da Mr Plan (spec 003 §3.7)');
   return errores.map((e) => 'datos/casa.json: ' + e);
 }
 
@@ -111,6 +127,18 @@ export function piscinaLarga(casa, lang = 'es') {
   return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }).formatRange(deMMDD(desde), deMMDD(hasta));
 }
 
+/* «de abril a octubre»: el mes de `desde` y el de `hasta` de una temporada
+   (spec 003 §3.2). La misma regla que mesesLargos() de js/fechas.js, para
+   que la página y el JS digan lo mismo (CA-30): los meses con Intl en el
+   idioma de la página y la frase «de {desde} a {hasta}», que en el JS va por
+   t() y aquí la traduce el diccionario de la 004. En minúscula: nunca va al
+   principio de una frase. */
+export function mesesLargos(temporada, lang = 'es') {
+  const f = new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' });
+  const mes = (mmdd) => f.format(Date.UTC(2001, Number(mmdd.slice(0, 2)) - 1, 15)).toLocaleLowerCase(lang);
+  return `de ${mes(temporada.desde)} a ${mes(temporada.hasta)}`;
+}
+
 /* Los huecos y su texto, para un idioma. */
 export function huecos(casa, lang = 'es') {
   const entero = new Intl.NumberFormat(lang, { useGrouping: 'always' });   // punto de miles también con cuatro cifras, como en su web
@@ -118,10 +146,10 @@ export function huecos(casa, lang = 'es') {
   const h = {
     'piscina.corta': piscinaCorta(casa, lang),
     'piscina.larga': piscinaLarga(casa, lang),
-    'precio.minimo': entero.format(Math.min(...TIPOS.map((t) => casa.precios.desde[t]))),
+    'temporadas.habitaciones.larga': mesesLargos(casa.temporadas.habitaciones, lang),
+    'temporadas.entera.larga': mesesLargos(casa.temporadas.entera, lang),
+    'entera.plazas': entero.format(casa.temporadas.entera.plazas),   // 003 §4
   };
-  for (const t of TIPOS) h[`precio.${t}`] = entero.format(casa.precios.desde[t]);
-  for (const [k, v] of Object.entries(casa.precios.entera)) h[`entera.${k}`] = entero.format(v);
   for (const f of FUENTES_NOTAS) {
     h[`notas.${f}.nota`] = nota.format(casa.notas[f].nota);
     h[`notas.${f}.recuento`] = entero.format(casa.notas[f].recuento);
@@ -129,8 +157,15 @@ export function huecos(casa, lang = 'es') {
   return h;
 }
 
-/* Rellena los {{casa.…}} conocidos; los demás se quedan para la validación. */
-export function rellenar(html, casa, lang = 'es') {
+/* Los huecos de los precios de antes: ya no existen (spec 003 §3.7, PD-5). */
+const RE_HUECO_PRECIO = /\{\{casa\.(?:precio[a-z0-9_.]*|entera\.(?:una|dos|noche_mas))\}\}/g;
+
+/* Rellena los {{casa.…}} conocidos; los demás se quedan para la validación.
+   Un hueco de precio para la construcción con su propio error, no con el de
+   «hueco sin resolver» (`src`: la fuente que se construye). */
+export function rellenar(html, casa, lang = 'es', src = 'la página') {
+  const precios = [...new Set(Array.from(html.matchAll(RE_HUECO_PRECIO), (m) => m[0]))];
+  if (precios.length) throw new Error(`${src}: ${precios.join(', ')}: ya no hay precios: spec 003 §3.7 (los da Mr Plan)`);
   const h = huecos(casa, lang);
   return html.replace(/\{\{casa\.([a-z0-9_.]+)\}\}/g, (m, k) => (k in h ? h[k] : m));
 }
@@ -150,28 +185,32 @@ export function incrustar(html, casa) {
 }
 
 /* ---------- escritos a mano ---------- */
-const escaparRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const formasNumero = (n) => [...new Set([String(n), new Intl.NumberFormat('es', { useGrouping: 'always' }).format(n)])].map(escaparRegex);
+/* Un importe en euros (spec 003 §3.7, PD-5): la expresión de la 002 CA-10,
+   también con &nbsp;, &#160; o un </b> entre el número y el €, y con el €
+   como &euro;, &#8364; o &#x20ac;. */
+const RE_EUROS = /\d+(?:[,.]\d+)?(?:\s|&nbsp;|&#160;|<\/b>)*(?:€|&euro;|&#8364;|&#x20ac;|euros?\b)/gi;
+const DE_CASA = 'sale de datos/casa.json';
 
 function reglas(casa) {
-  const precios = [...TIPOS.map((t) => casa.precios.desde[t]), casa.precios.entera.una, casa.precios.entera.dos, casa.precios.entera.noche_mas];
-  const todos = [...new Set(precios)].flatMap(formasNumero).join('|');
-  const entera = [casa.precios.entera.una, casa.precios.entera.dos, casa.precios.entera.noche_mas].flatMap(formasNumero).join('|');
-  const plazas = casa.precios.entera.plazas;
+  const plazas = casa.temporadas.entera.plazas;
   return [
-    { que: 'fecha de la piscina', re: /\b(1[05]|20) (de )?sep/gi },
-    { que: 'fecha de la piscina', re: /hasta el 15\b/gi },
-    { que: 'precio', re: new RegExp(`(?<![\\d.,])(?:${todos})(?:\\s|&nbsp;|&#160;|</b>)*(?:€|&euro;)`, 'g') },
-    { que: 'plazas de la casa entera', re: new RegExp(`\\bhasta ${plazas}\\b|\\b${plazas} (?:personas|plazas)\\b`, 'g') },
-    // solo en el JS: números sueltos de la casa entera y precios en las claves
-    { que: 'precio', soloJS: true, re: new RegExp(`(?<![\\w.,])(?:${entera})(?![\\w,]|\\.\\d)`, 'g') },
-    { que: 'precio', soloJS: true, re: /\b(?:precio|pr)\s*:\s*['"]?\d/g },
-    { que: 'plazas de la casa entera', soloJS: true, re: /\bPLAZAS_ENTERA\s*=\s*\d/g },
+    { que: 'fecha de la piscina', re: /\b(1[05]|20) (de )?sep/gi, porque: DE_CASA },
+    { que: 'fecha de la piscina', re: /hasta el 15\b/gi, porque: DE_CASA },
+    { que: 'plazas de la casa entera', re: new RegExp(`\\bhasta ${plazas}\\b|\\b${plazas} (?:personas|plazas)\\b`, 'g'), porque: DE_CASA },
+    { que: 'plazas de la casa entera', soloJS: true, re: /\bPLAZAS_ENTERA\s*=\s*\d/g, porque: DE_CASA },
+    // en la fuente sin comentarios de bloque: uno que explique la regla no la rompe (PD-5)
+    { que: 'importe en euros', sinComentarios: true, re: RE_EUROS, porque: 'la web no publica precios, los da Mr Plan (spec 003 §3.7)' },
   ];
 }
 
-/* Busca fechas de la piscina y precios escritos a mano. `ficheros` son rutas
-   relativas a `raiz` (fuentes .src.html, parciales y js/*.js). */
+/* La fuente sin comentarios de bloque («/* … *\/» en el JS, «<!-- … -->» en
+   el HTML), con sus saltos de línea, para que los números de línea sigan valiendo. */
+const enBlanco = (m) => m.replace(/[^\n]/g, ' ');
+const sinComentarios = (texto, js) => texto.replace(js ? /\/\*[\s\S]*?\*\//g : /<!--[\s\S]*?-->/g, enBlanco);
+
+/* Busca fechas de la piscina, plazas e importes en euros escritos a mano.
+   `ficheros` son rutas relativas a `raiz` (fuentes .src.html, parciales y
+   js/*.js). */
 export function escritosAMano(casa, ficheros, raiz = RAIZ_REPO) {
   const errores = [];
   const rs = reglas(casa);
@@ -180,11 +219,13 @@ export function escritosAMano(casa, ficheros, raiz = RAIZ_REPO) {
     if (!fs.existsSync(f)) continue;
     const texto = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
     const js = rel.endsWith('.js');
+    const limpio = sinComentarios(texto, js);
     for (const r of rs) {
       if (r.soloJS && !js) continue;
-      for (const m of texto.matchAll(r.re)) {
-        const l = texto.slice(0, m.index).split('\n').length;
-        errores.push(`${rel.split(path.sep).join('/')}: l. ${l}: «${m[0].trim()}» escrito a mano (${r.que}): sale de datos/casa.json`);
+      const t = r.sinComentarios ? limpio : texto;
+      for (const m of t.matchAll(r.re)) {
+        const l = t.slice(0, m.index).split('\n').length;
+        errores.push(`${rel.split(path.sep).join('/')}: l. ${l}: «${m[0].trim()}» escrito a mano (${r.que}): ${r.porque}`);
       }
     }
   }

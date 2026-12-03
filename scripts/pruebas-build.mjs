@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import './pruebas-diff-origen.mjs'; // T02 (spec 002): scripts/diff-origen.mjs
+import './pruebas-fechas.mjs'; // T04 (spec 003): js/fechas.js
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -83,11 +84,13 @@ const paginaEjemplo = (menu = 'habitaciones', cuerpo = '') => `<!--pagina {"titu
 `;
 
 /* Construye una copia temporal con la página de ejemplo en paginas/prueba.src.html
-   (o con lo que se pase) y devuelve { dir, ok, salida }. */
-function construirEjemplo(fuente = paginaEjemplo()) {
+   (o con lo que se pase) y devuelve { dir, ok, salida }. `antes(dir)`, si va,
+   cambia la copia antes de construir. */
+function construirEjemplo(fuente = paginaEjemplo(), antes = null) {
   const dir = copiaTemporal();
   fs.mkdirSync(path.join(dir, 'paginas'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'paginas', 'prueba.src.html'), fuente);
+  if (antes) antes(dir);
   return { dir, ...construir(dir) };
 }
 
@@ -313,15 +316,17 @@ test('§3.1.8 bis · ningún legal dice «C/ Pedro Ballesteros» y la dirección
   }
 });
 
-test('§8 · privacidad y cookies describen las dos marcas (casal-cookies y cdc-cortina)', () => {
+test('§8 · privacidad y cookies describen las tres marcas (casal-cookies, cdc-cortina y cdc-mrplan) (con la 003)', () => {
   const privacidad = leer('privacidad/index.html');
   const cookies = leer('cookies/index.html');
-  assert.match(privacidad, /Dos marcas técnicas/);
+  assert.match(privacidad, /Tres marcas técnicas/);
   assert.match(privacidad, /<code>casal-cookies<\/code>, en el almacenamiento local/);
   assert.match(privacidad, /<code>cdc-cortina<\/code>, en el almacenamiento de la sesión[^<]*Se borra sola al cerrar el navegador\./);
+  assert.match(privacidad, /<code>cdc-mrplan<\/code> \(almacenamiento de la sesión\)[^<]*se borra sola al cerrar el navegador\./);
   assert.match(privacidad, /<a href="\.\.\/cookies\/">cookies<\/a>/, 'privacidad enlaza a ../cookies/');
   assert.match(cookies, /<b>casal-cookies<\/b> \(almacenamiento local\)/);
   assert.match(cookies, /<b>cdc-cortina<\/b> \(almacenamiento de la sesión\)[^<]*se borra sola al cerrar el navegador\./);
+  assert.match(cookies, /<b>cdc-mrplan<\/b> \(almacenamiento de la sesión\)[^<]*se borra sola al cerrar el navegador\./);
   assert.match(cookies, /en el pie de cada página/);
   assert.doesNotMatch(cookies, /pie de la portada/);
   for (const [slug, html] of [['privacidad', privacidad], ['cookies', cookies]]) assert.doesNotMatch(html, /[Uu]na sola cosa/, `${slug}: ya no es «una sola cosa»`);
@@ -374,17 +379,22 @@ const sinBarraFinal = (r) => (r.length > 1 && r.endsWith('/') ? r.slice(0, -1) :
 const construirConMapa = (json) => construirCon('datos/mapa-url.json', () => (typeof json === 'string' ? json : JSON.stringify(json)));
 const mapaDeEjemplo = (nombre) => fs.readFileSync(path.join(RAIZ, 'scripts', 'pruebas-datos', nombre), 'utf8');
 
-test('CA-8 · _redirects y .htaccess tienen una regla 301 por cada entrada 301 (20, con la 002) y ninguna por las pendiente', () => {
+test('CA-8 · _redirects y .htaccess tienen una regla 301 por cada entrada 301 (23 desde la spec 003) y ninguna por las pendiente (con la 003)', () => {
   const mapa = mapaUrl();
   const r301 = mapa.filter((e) => e.accion === '301');
-  assert.equal(r301.length, 20, 'veinte entradas 301 en el mapa (spec 002 §3.2)');
+  assert.equal(r301.length, 23, 'veintitrés entradas 301 en el mapa (spec 003 §3.6)');
   const redirects = lineasDe('_redirects').map((l) => l.split(/\s+/));
   const htaccess = lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch'));
-  assert.equal(htaccess.length, 20, '.htaccess: una RedirectMatch por cada 301');
-  assert.equal(redirects.length, 40, '_redirects: dos líneas (con y sin barra) por cada 301');
+  assert.equal(htaccess.length, 23, '.htaccess: una RedirectMatch por cada 301');
+  // el número de líneas de _redirects (44 según la 003) va aparte, en «003 §3.6 · _redirects…» (C-33);
+  // mientras, que no sobre ninguna: cada línea es una forma (con o sin barra) de un 301 del mapa, a su destino
+  for (const [de, a, c] of redirects) {
+    assert.ok(r301.some((e) => (de === e.ruta || de === sinBarraFinal(e.ruta) || de === e.ruta + '/') && a === e.destino && c === '301'), `_redirects: sobra «${de} ${a} ${c}»`);
+  }
   for (const e of r301) {
     assert.ok(redirects.some(([de, a, c]) => de === e.ruta && a === e.destino && c === '301'), `_redirects: ${e.ruta} → ${e.destino}`);
-    assert.ok(htaccess.some((l) => l.startsWith(`RedirectMatch 301 ^${sinBarraFinal(e.ruta)}/?$ ${e.destino}`)), `.htaccess: ${e.ruta} → ${e.destino}`);
+    // .htaccess escapa el punto de las rutas de fichero (/reservas.html → ^/reservas\.html/?$)
+    assert.ok(htaccess.some((l) => l.startsWith(`RedirectMatch 301 ^${sinBarraFinal(e.ruta).replace(/[.]/g, '\\.')}/?$ ${e.destino}`)), `.htaccess: ${e.ruta} → ${e.destino}`);
   }
   // ninguna regla por las pendiente (ni por las pagina o nueva)
   for (const e of mapa.filter((x) => x.accion !== '301')) {
@@ -395,13 +405,13 @@ test('CA-8 · _redirects y .htaccess tienen una regla 301 por cada entrada 301 (
   }
 });
 
-test('CA-27 · mapa-url.json tiene 58 entradas y cumple las reglas de §3.2 (con la 002)', () => {
+test('CA-27 · mapa-url.json tiene 58 entradas y cumple las reglas de §3.2 (con la 002) (con la 003)', () => {
   const mapa = mapaUrl();
   assert.equal(mapa.length, 58);
   assert.deepEqual(validarMapa(mapa), []);
   const cuenta = {};
   for (const e of mapa) cuenta[e.accion] = (cuenta[e.accion] || 0) + 1;
-  assert.deepEqual(cuenta, { pagina: 24, '301': 20, nueva: 4, pendiente: 10 }, '54 viejas (24 + 20 + 10) y 4 nuevas (spec 002 §3.2)');
+  assert.deepEqual(cuenta, { pagina: 24, '301': 23, nueva: 4, pendiente: 7 }, '54 viejas (24 + 23 + 7) y 4 nuevas (spec 002 §3.2; la 003 pasa tres pendiente a 301, §3.6)');
   for (const e of mapa) {
     assert.match(e.ruta, /^\/[a-z0-9\-/.]*$/, e.ruta);
     assert.ok(['ruta', 'accion', 'destino', 'spec', 'nota'].every((k) => k in e), `${e.ruta}: tiene los cinco campos`);
@@ -473,9 +483,11 @@ test('§3.2 · _redirects lleva la forma con barra y sin barra de cada 301', () 
   for (const l of lineas) assert.match(l, /^\/[a-z0-9\-/.]* \/[a-z0-9\-/.]* 301$/, l);
 });
 
-test('§3.2 · estaConstruida: / y /aviso-legal/ sí, /servicios/ no', () => {
+test('§3.2 · estaConstruida: /, /aviso-legal/ y /condiciones-de-reserva/ sí; una pagina sin fuente, no (con la 003)', () => {
   assert.equal(estaConstruida('/'), true);
-  assert.equal(estaConstruida('/servicios/'), false, 'pagina de la 002, sin fuente todavía');
+  assert.equal(estaConstruida('/condiciones-de-reserva/'), true, 'pagina de la 003, con su fuente (T09)');
+  // la 003 construyó la última pagina sin fuente: el caso «sin fuente», con un mapa de prueba
+  assert.equal(estaConstruida('/sin-hacer/', RAIZ, [{ ruta: '/sin-hacer/', accion: 'pagina', destino: '/sin-hacer/', spec: '003', nota: '' }]), false, 'una pagina sin fuente no está construida');
   assert.equal(estaConstruida('/inicio/'), false, 'un 301 no es una página');
   assert.equal(estaConstruida('/home/'), false, 'una pendiente no es una página');
   assert.equal(estaConstruida('/no-esta/'), false, 'fuera del mapa');
@@ -517,7 +529,7 @@ test('CA-12 · con hasta=09-30 cambian el pie de foto, la lista y datos-casa', (
   assert.equal(html.replace(/30 sep|30 de septiembre|"hasta":"09-30"/g, ''), leer('index.html').replace(/20 sep|20 de septiembre|"hasta":"09-20"/g, ''));
 });
 
-test('§3.3 · un hasta anterior a desde o mal escrito hace fallar la construcción', () => {
+test('§3.3 · un hasta anterior a desde o mal escrito hace fallar la construcción; también un casa.json con precios (con la 003)', () => {
   const casos = {
     'hasta antes que desde': (c) => { c.piscina.hasta = '05-20'; },
     'hasta igual a desde': (c) => { c.piscina.hasta = c.piscina.desde; },
@@ -525,9 +537,10 @@ test('§3.3 · un hasta anterior a desde o mal escrito hace fallar la construcci
     'día que no existe': (c) => { c.piscina.desde = '06-31'; },
     'mes que no existe': (c) => { c.piscina.hasta = '13-01'; },
     'temporada mal escrita': (c) => { c.temporadas.entera.desde = 'noviembre'; },
-    'precio que no es un número': (c) => { c.precios.desde.torre = '70 €'; },
     'temporadas que no se reparten el año': (c) => { c.temporadas.habitaciones.hasta = '09-30'; },
     'temporadas que se pisan': (c) => { c.temporadas.entera.desde = '10-15'; },
+    // 003 §3.7: la web no publica precios; irían a datos-casa en cada página
+    'con precios': (c) => { c.precios = { desde: { torre: 70 } }; },
   };
   for (const [nombre, cambiar] of Object.entries(casos)) {
     const r = construirConCasa(cambiar);
@@ -535,20 +548,21 @@ test('§3.3 · un hasta anterior a desde o mal escrito hace fallar la construcci
     assert.match(r.salida, /datos\/casa\.json: /, nombre);
   }
   assert.match(construirConCasa(casos['hasta antes que desde']).salida, /piscina\.hasta \(05-20\) tiene que ser posterior a piscina\.desde \(06-01\)/);
+  assert.match(construirConCasa(casos['con precios']).salida, /«precios» ya no va aquí.*spec 003 §3\.7/);
 });
 
-test('§3.3 · una fecha de la piscina o un precio escritos a mano en un .src.html o en js/*.js hacen fallar la construcción', () => {
+test('§3.3 · una fecha de la piscina o un importe en euros escritos a mano en un .src.html, un parcial o js/*.js hacen fallar la construcción (con la 003)', () => {
   const casos = [
     ['index.src.html', conEnlace('<p>Piscina, 1 jun – 15 sep</p>'), /15 sep/],
     ['index.src.html', conEnlace('<p>Abierta del 1 de junio al 20 de septiembre</p>'), /20 de sep/],
     ['index.src.html', conEnlace('<p>Abierta hasta el 15</p>'), /hasta el 15/],
-    ['index.src.html', conEnlace('<p><b>70 €</b> desde</p>'), /«70 €»/],
+    // 003 §3.7: cualquier importe, no solo los precios de antes
+    ['index.src.html', conEnlace('<p><b>70 €</b> desde</p>'), /«70 €» escrito a mano \(importe en euros\)/],
     ['index.src.html', conEnlace('<p>1.190&nbsp;€ dos noches</p>'), /«1\.190&nbsp;€»/],
-    ['parciales/pie.html', (h) => h + '\n<p>Desde 58 € la noche</p>\n', /parciales\/pie\.html: .*«58 €»/],
-    ['paginas/prueba.src.html', () => paginaEjemplo('casa', '<p>La casa entera, 675 € una noche</p>'), /paginas\/prueba\.src\.html: .*«675 €»/],
-    ['js/main.js', (j) => j + "\nconst x = 'desde 85 € la noche';\n", /js\/main\.js: .*«85 €»/],
-    ['js/reserva.js', (j) => j.replace('precio: PR.torre', 'precio: 70'), /js\/reserva\.js: .*precio: 7/],
-    ['js/reserva.js', (j) => j + '\nconst y = (n) => 1190 + n * 595;\n', /js\/reserva\.js: .*«1190»/],
+    ['index.src.html', conEnlace('<p><b>64</b> € la noche</p>'), /«64<\/b> €»/],
+    ['parciales/pie.html', (h) => h + '\n<p>Desde 49 € la noche</p>\n', /parciales\/pie\.html: .*«49 €»/],
+    ['paginas/prueba.src.html', () => paginaEjemplo('casa', '<p>La casa entera, 612 euros una noche</p>'), /paginas\/prueba\.src\.html: .*«612 euros»/],
+    ['js/main.js', (j) => j + "\nconst x = 'desde 85,50 € la noche';\n", /js\/main\.js: .*«85,50 €»/],
   ];
   for (const [rel, cambiar, re] of casos) {
     const r = construirCon(rel, cambiar);
@@ -558,16 +572,17 @@ test('§3.3 · una fecha de la piscina o un precio escritos a mano en un .src.ht
   }
 });
 
-test('§3.3 · en las fuentes y en js/ no queda la piscina ni ningún precio escrito a mano', () => {
+test('§3.3 · en las fuentes, los parciales y js/ no queda la piscina ni ningún importe en euros escrito a mano (con la 003)', () => {
   const ficheros = ['index.src.html', ...fs.readdirSync(path.join(RAIZ, 'js')).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f)];
-  if (fs.existsSync(path.join(RAIZ, 'paginas'))) ficheros.push(...fs.readdirSync(path.join(RAIZ, 'paginas')).filter((f) => f.endsWith('.src.html')).map((f) => 'paginas/' + f));
+  for (const d of ['paginas', 'parciales']) {
+    if (fs.existsSync(path.join(RAIZ, d))) ficheros.push(...fs.readdirSync(path.join(RAIZ, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`));
+  }
   for (const rel of ficheros) {
     const t = leer(rel);
     for (const malo of ['15 sep', 'hasta el 15']) assert.ok(!t.includes(malo), `${rel}: «${malo}»`);
-    assert.doesNotMatch(t, /\b(58|68|70|75|85|675|595|1\.?190)(\s|&nbsp;|<\/b>)*€/, rel);
-    // los de la casa entera, tampoco sueltos (sí dentro de un color, como #4b5953, o
-    // el ancho de una foto, `w: 675,`, que no es un precio)
-    assert.doesNotMatch(t, /(?<![\w#.,])(675|595|1\.?190)(?![\w,]|\.\d)/, rel);
+    // sin los comentarios de bloque, como la construcción (003 PD-5)
+    const sin = t.replace(rel.endsWith('.js') ? /\/\*[\s\S]*?\*\//g : /<!--[\s\S]*?-->/g, ' ');
+    assert.doesNotMatch(sin, /\d+([,.]\d+)?(\s|&nbsp;|&#160;|<\/b>)*(€|&euro;|euros?\b)/i, rel);
   }
 });
 
@@ -584,21 +599,20 @@ test('§3.3 · cada página lleva <script type="application/json" id="datos-casa
   assert.deepEqual(datosCasa(leer('prueba/index.html', dir)), sinComentarios, 'prueba/index.html');
 });
 
-test('§3.3 · las notas y los precios del HTML salen de casa.json', () => {
+test('§3.3 · las notas del HTML salen de casa.json; las fichas y el panel, sin precio (con la 003)', () => {
   const html = leer('index.html');
   assert.match(html, /<li><b>9,6<\/b><span>Booking<br>302 comentarios<\/span><\/li>/);
   assert.match(html, /<li><b>4,9<\/b><span>Google<br>315 reseñas<\/span><\/li>/);
   assert.match(html, /<li><b>4,7<\/b><span>Tripadvisor<br>79 opiniones<\/span><\/li>/);
-  // las fichas de los tipos están en /tu-habitacion/ desde T08
+  // las fichas de los tipos están en /tu-habitacion/ desde T08; sin «desde» (003 §3.7): la frase y «Ver fechas»
   const habs = leer('tu-habitacion/index.html');
-  for (const [tipo, pr] of [['clasica', 58], ['confort', 68], ['torre', 70], ['terraza', 75], ['familiar', 85]]) {
-    assert.match(habs, new RegExp(`<p class="tipo__desde"><b>${pr} €</b> desde, por noche</p><a class="enlace" href="\\.\\./\\?tipo=${tipo}#reserva">`), tipo);
+  for (const tipo of ['clasica', 'confort', 'torre', 'terraza', 'familiar']) {
+    assert.match(habs, new RegExp(`</h3><p>[^<]+</p><a class="enlace" href="\\.\\./\\?tipo=${tipo}#reserva">`), tipo);
   }
-  const r = construirConCasa((c) => { c.precios.desde.torre = 72; c.notas.google.nota = 4.8; c.notas.google.recuento = 320; });
+  assert.match(html, /<div class="seccion__acc"><button type="button" class="btn btn--oro" data-tipo="confort">/, 'el panel: «Ver fechas» sin precio delante');
+  const r = construirConCasa((c) => { c.notas.google.nota = 4.8; c.notas.google.recuento = 320; });
   assert.ok(r.ok, r.salida);
   const otro = leer('index.html', r.dir);
-  assert.match(leer('tu-habitacion/index.html', r.dir), /<b>72 €<\/b> desde, por noche<\/p><a class="enlace" href="\.\.\/\?tipo=torre#reserva">/);
-  assert.match(otro, /<p class="seccion__precio"><b>72 €<\/b> desde, por noche<\/p><button type="button" class="btn btn--oro" data-tipo="torre">/);
   assert.match(otro, /Google<br>320 reseñas/);
   // opiniones (CA-18): la nota y el recuento de Google, también de casa.json
   assert.match(otro, /<h2 class="tit" id="op-tit" data-partir>4,8 en <em>Google<\/em><\/h2>\s*<p class="op__recuento">320 reseñas<\/p>/);
@@ -609,16 +623,33 @@ test('§3.3 · las notas y los precios del HTML salen de casa.json', () => {
 /* Los <script src> de una página, en orden, sin ?v= ni la raíz relativa. */
 const scriptsDe = (html) => [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1].replace(/\?v=[0-9a-f]+$/, '').replace(/^(?:\.\/|(?:\.\.\/)+)/, ''));
 
-test('§3.1.4 bis · comun.js en todas las páginas; sol.js, main.js, reserva.js y las librerías solo en la portada, después de comun.js', () => {
+/* C-21 (a), 2026-11-18: las páginas interiores llevan Lenis (la misma de la
+   portada) antes que comun.js, que lo arranca, y nada más. */
+const LENIS = 'https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js';
+const JS_INTERIOR = [LENIS, 'js/comun.js'];
+
+test('§3.1.4 bis · comun.js y Lenis (C-21) en todas las páginas salvo las que llevan `sinLenis` (con la 003); sol.js, main.js, reserva.js, GSAP y ScrollTrigger solo en la portada, después de comun.js, y fechas.js antes de reserva.js (con la 003)', () => {
   const portada = scriptsDe(leer('index.html'));
   const propios = portada.filter((s) => s.startsWith('js/'));
-  assert.deepEqual(propios, ['js/comun.js', 'js/sol.js', 'js/main.js', 'js/reserva.js'], 'la portada: comun.js antes que los suyos');
+  assert.deepEqual(propios, ['js/comun.js', 'js/sol.js', 'js/main.js', 'js/fechas.js', 'js/reserva.js'], 'la portada: comun.js antes que los suyos, y fechas.js antes que reserva.js (003 PD-3)');
   const libs = portada.filter((s) => /gsap|ScrollTrigger|lenis/i.test(s));
   assert.equal(libs.length, 3, 'GSAP, ScrollTrigger y Lenis en la portada');
+  assert.ok(libs.includes(LENIS), 'la portada carga la misma Lenis que las interiores');
   for (const l of libs) assert.ok(portada.indexOf(l) < portada.indexOf('js/comun.js'), `${l} antes que comun.js (Lenis lo arranca comun.js)`);
   const { dir } = conEjemplo();
   const interiores = [...LEGALES.map((s) => [`${s}/index.html`, RAIZ]), ['prueba/index.html', dir]];
-  for (const [rel, d] of interiores) assert.deepEqual(scriptsDe(leer(rel, d)), ['js/comun.js'], `${rel}: solo comun.js`);
+  for (const [rel, d] of interiores) assert.deepEqual(scriptsDe(leer(rel, d)), JS_INTERIOR, `${rel}: solo Lenis y comun.js`);
+  // con la 003 (C-26 a, PD-4.3): Lenis antes de comun.js en todas, salvo las que llevan "sinLenis": true, que no lo cargan
+  const fuentesRaiz = fs.readdirSync(RAIZ).filter((f) => f.endsWith('.src.html') && f !== 'index.src.html' && existe(f.slice(0, -'.src.html'.length) + '.html'));
+  // (la 404 no lleva el parcial de scripts: solo su script en línea)
+  const todas = [...paginasGeneradas().filter((r) => r !== 'index.html' && r !== '404.html'), ...fuentesRaiz.filter((f) => f !== '404.src.html').map((f) => f.slice(0, -'.src.html'.length) + '.html')];
+  for (const rel of todas) {
+    const src = rel.endsWith('/index.html') ? `paginas/${rel.split('/')[0]}.src.html` : rel.replace(/\.html$/, '.src.html');
+    const sin = /^\s*<!--pagina\s+\{[\s\S]*?"sinLenis"\s*:\s*true[\s\S]*?\}\s*-->/.test(leer(src));
+    const js = scriptsDe(leer(rel));
+    if (sin) assert.ok(!js.includes(LENIS), `${rel}: lleva sinLenis y carga Lenis`);
+    else assert.ok(js.includes(LENIS) && js.indexOf(LENIS) < js.indexOf('js/comun.js'), `${rel}: Lenis antes de comun.js`);
+  }
 });
 
 test('§3.1.7 · la marca de la cortina es la misma en el <head>, en main.js y en las cookies, y con ancla no hay cortina', () => {
@@ -633,7 +664,7 @@ test('§3.1.7 · la marca de la cortina es la misma en el <head>, en main.js y e
   for (const s of LEGALES) assert.doesNotMatch(leer(`${s}/index.html`), /id="cortina"/, `${s}: las interiores nunca llevan cortina`);
 });
 
-test('§3.1.4 bis · main.js ya no tiene cabecera, menú, cookies, barra ni carrusel; las rutas propias del JS salen de data-raiz', () => {
+test('§3.1.4 bis · main.js ya no tiene cabecera, menú, cookies, barra ni carrusel; las rutas propias del JS salen de data-raiz (con la 003)', () => {
   const main = leer('js/main.js');
   for (const s of ["'#cab'", "'#menu-btn'", "'#cookies'", "'#ck-si'", "'#barra'", "'pointerdown'", "'#leyendas-lista'", "'#regla'", "new Lenis"]) {
     assert.ok(!main.includes(s), `main.js no debería tener ${s}`);
@@ -647,7 +678,8 @@ test('§3.1.4 bis · main.js ya no tiene cabecera, menú, cookies, barra ni carr
   }
   assert.match(leer('js/main.js'), /`\$\{R\}img\/fotos\//);
   assert.match(leer('js/pico3d.js'), /raiz \+ 'img\/terreno\/'/);
-  assert.match(leer('js/reserva.js'), /href="\{enlace\}"[^\n]*enlace: R \+ 'privacidad\/'/);
+  // con la 003: el enlace que pinta reserva.js es el «Más información» de la nota de consentimiento, a Cookies
+  assert.match(leer('js/reserva.js'), /href="\{cookies\}"[^\n]*cookies: R \+ 'cookies\/'/);
 });
 
 // T07 · t() y el script de cadenas
@@ -770,7 +802,7 @@ test('CA-13 · la portada no tiene fichas .tipo ni .tabla-habs', () => {
   assert.match(html, /<a class="btn btn--hueco" href="\.\/tu-habitacion\/">Ver todas las habitaciones<\/a>/);
 });
 
-test('CA-13 · /tu-habitacion/ tiene las cinco fichas y cada «Ver fechas» lleva a ?tipo=…#reserva', () => {
+test('CA-13 · /tu-habitacion/ tiene las cinco fichas, sin precio, y cada «Ver fechas» lleva a ?tipo=…#reserva; la tabla, sin columna «Desde» (con la 003)', () => {
   const html = leer('tu-habitacion/index.html');
   const fichas = [...html.matchAll(/<li class="tipo" data-tipo="([a-z]+)"[\s\S]*?<\/li>/g)];
   assert.deepEqual(fichas.map((m) => m[1]), TIPOS_CASA, 'las cinco fichas, en el orden de la portada');
@@ -778,15 +810,19 @@ test('CA-13 · /tu-habitacion/ tiene las cinco fichas y cada «Ver fechas» llev
     assert.match(li, /<picture data-foto="hab-/, `${tipo}: foto`);
     assert.match(li, /<p class="eti">[^<]+<\/p><h3>[^<]+<\/h3><p>[^<]+<\/p>/, `${tipo}: planta, nombre y frase`);
     assert.match(li, new RegExp(`<a class="enlace" href="\\.\\./\\?tipo=${tipo}#reserva">Ver fechas`), `${tipo}: «Ver fechas»`);
+    assert.doesNotMatch(li, /tipo__desde|€/, `${tipo}: sin precio (003 §3.7)`);
   }
-  // la tabla sale siempre (no depende de la densidad sobria) y con los precios de casa.json
+  // la tabla sale siempre (no depende de la densidad sobria), sin columna «Desde» (003 §3.7)
   assert.match(html, /<table class="tabla-habs">\s*<caption>Las habitaciones, de un vistazo<\/caption>/);
   assert.doesNotMatch(html, /solo-sobria/);
-  const casa = leerJSON('datos/casa.json');
-  for (const tipo of TIPOS_CASA) assert.ok(html.includes(`<td>${casa.precios.desde[tipo]} €</td>`), `tabla: precio de ${tipo}`);
+  const tabla = (/<table class="tabla-habs">[\s\S]*?<\/table>/.exec(html) || [''])[0];
+  assert.deepEqual([...((/<thead>([\s\S]*?)<\/thead>/.exec(tabla) || ['', ''])[1]).matchAll(/<th\b[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]), ['Tipo', 'Planta', 'Camas', 'Lo suyo']);
+  // cada fila, con tantas celdas como columnas
+  for (const [fila] of tabla.matchAll(/<tr>(?:(?!<\/tr>)[\s\S])*<\/tr>/g)) assert.equal((fila.match(/<t[hd]\b/g) || []).length, 4, fila);
+  assert.doesNotMatch(tabla, /€|Consultar/, 'la tabla sin precios');
   // «Cada habitación, una leyenda» con las fotos de los nombres
   assert.match(html, /<h2>Cada habitación, una leyenda<\/h2>/);
-  assert.equal((/<ul class="nombres__lista">([\s\S]*?)<\/ul>/.exec(html) || ['', ''])[1].match(/<picture /g).length, 5);
+  assert.equal((/<ul class="nombres__lista">([\s\S]*?)<\/ul>/.exec(html) || ['', ''])[1].match(/<picture /g).length, 9, 'los nueve nombres (Patricia, 2026-11-18)');
 });
 
 test('§3.1.10 · /tu-habitacion/ usa la plantilla: portadilla, «¿Te quedas?», cabecera, pie y cookies comunes (con la 002: description definitiva)', () => {
@@ -810,11 +846,16 @@ test('T08 · ningún id de <main> se repite entre la portada y /tu-habitacion/',
   assert.equal(new Set(pagina).size, pagina.length, 'id repetido dentro de /tu-habitacion/');
 });
 
-test('§3.5 · reserva.js abre el motor con el tipo de ?tipo= y no guarda nada en el navegador', () => {
-  const js = leer('js/reserva.js');
-  assert.match(js, /new URLSearchParams\(location\.search\)\.get\('tipo'\)/);
-  assert.match(js, /TIPOS\.some\(\(tp\) => tp\.id === tipoURL\)\) elegirTipo\(tipoURL\)/);
-  assert.doesNotMatch(js, /localStorage|sessionStorage|document\.cookie/);
+test('§3.5 · el calendario lee ?tipo= y no guarda nada en el navegador salvo la marca de la sesión (con la 003)', () => {
+  const js = leer('js/reserva.js').replace(/\/\*[\s\S]*?\*\//g, ' ');   // sin los comentarios de bloque
+  // el tipo, validado por CASALfechas.leerParametros contra datos-tipos (003 §3.3.1); la URL no se lee a mano
+  assert.match(js, /F\.leerParametros\(location\.search, hoy, CASA, TIPOS\)/);
+  assert.match(js, /if \(params\.tipo\) st\.tipo = params\.tipo;/);
+  assert.doesNotMatch(js, /URLSearchParams\(location|location\.search\)\.get/, 'sin leer la URL por su cuenta');
+  // lo único que guarda: la marca cdc-mrplan al pulsar el botón (003 §3.2), dentro de try
+  assert.deepEqual([...js.matchAll(/(?:local|session)Storage\.\w+\([^)]*\)/g)].map((m) => m[0]), ["sessionStorage.setItem('cdc-mrplan', '1')"]);
+  assert.match(js, /try \{ sessionStorage\.setItem\('cdc-mrplan', '1'\); \} catch/);
+  assert.doesNotMatch(js, /document\.cookie|indexedDB|localStorage/);
 });
 
 // T09 · panel del dibujo
@@ -826,91 +867,160 @@ const datosHabs = (html) => {
 const fichaDe = (html) => (/<div class="seccion__ficha" data-zona="([a-z0-9-]+)">([\s\S]*?)<\/div><\/div>/.exec(html) || []);
 const construirConHabs = (cambiar) => construirCon('datos/habitaciones.json', (t) => { const h = JSON.parse(t); cambiar(h); return JSON.stringify(h, null, 2); });
 
-test('CA-15 · cada data-k del dibujo tiene su zona en habitaciones.json con al menos una habitación o estancia', () => {
+const PARTES_PLANO = 13;
+const PARTES_LADOS = ['arriba-camino', 'comedor', 'arriba-terraza', 'abajo-terraza', 'terrcom'];
+const partesDe = (html) => ({
+  plano: [...html.matchAll(/<g class="zona zona--plano[^"]*" data-k="([a-z0-9-]+)"/g)].map((m) => m[1]),
+  lados: [...html.matchAll(/<g class="zona zona--lado" data-k="([a-z0-9-]+)"/g)].map((m) => m[1]),
+});
+
+test('CA-15 · cada data-k del plano y de los dos lados tiene su zona en habitaciones.json, con habitaciones, frase o foto (con la 003: el tipo, de «tipos»)', () => {
   const html = leer('index.html');
-  const ks = [...html.matchAll(/<g class="zona" data-k="([a-z0-9-]+)"/g)].map((m) => m[1]);
-  assert.equal(ks.length, 9, 'las nueve ventanas del dibujo');
+  const { plano, lados } = partesDe(html);
+  assert.equal(plano.length, PARTES_PLANO, 'las trece partes del plano');
+  assert.deepEqual(lados, PARTES_LADOS, 'las cinco partes de los dos lados, en su orden');
+  const ks = [...new Set([...plano, ...lados])];
+  assert.equal(ks.length, PARTES_PLANO + PARTES_LADOS.length - 1, 'solo la terraza común se repite (plano y lado B)');
   const h = leerJSON('datos/habitaciones.json');
+  const fotos = new Set(leerJSON('img/fotos/fotos.json').map((f) => f.nombre));
   assert.deepEqual(Object.keys(h.zonas).sort(), [...ks].sort(), 'una zona por cada data-k, ni más ni menos');
-  const precios = leerJSON('datos/casa.json').precios.desde;
   for (const k of ks) {
     const z = h.zonas[k];
     assert.ok(z.titulo, `${k}: titulo`);
+    assert.ok(z.foto === null || fotos.has(z.foto), `${k}: la foto es null o está en fotos.json`);
     if (z.habitaciones.length) {
       for (const x of z.habitaciones) {
         assert.ok(x.nombre && typeof x.cama === 'string' && typeof x.frase === 'string', `${k}: nombre, cama y frase`);
-        assert.ok(precios[x.tipo], `${k}: el tipo ${x.tipo} tiene su «desde» en casa.json`);
+        assert.ok(h.tipos[x.tipo], `${k}: el tipo ${x.tipo} está en «tipos» de habitaciones.json (003 §3.7)`);
+        assert.ok(Number.isInteger(x.numero), `${k}: ${x.nombre} lleva su número`);
+        assert.ok(fotos.has(x.foto), `${k}: ${x.nombre} lleva una foto de fotos.json`);
       }
-    } else assert.ok(z.frase.trim(), `${k}: una estancia lleva su frase`);
+    } else assert.ok(z.frase.trim() || z.foto, `${k}: una estancia lleva su frase o su foto`);
   }
+  // las nueve habitaciones, cada una una vez y en su sitio (la 21 sigue en la web hasta P-03)
+  const donde = Object.fromEntries(Object.entries(h.zonas).flatMap(([k, z]) => z.habitaciones.map((x) => [x.numero, k])));
+  assert.deepEqual(donde, { 21: 'arriba-camino', 22: 'arriba-camino', 23: 'arriba-camino', 24: 'arriba-camino', 11: 'abajo-terraza', 12: 'abajo-terraza', 13: 'abajo-terraza', 25: 'arriba-terraza', 26: 'arriba-terraza' });
+  const nombres = Object.values(h.zonas).flatMap((z) => z.habitaciones.map((x) => x.nombre));
+  assert.deepEqual([...nombres].sort(), h.leyendas.map((l) => l.nombre).sort(), 'los nueve nombres de «Cada habitación, una leyenda»');
   // las estancias de la spec, con su botón donde lo hay
-  for (const k of ['comedor', 'galeria', 'chimenea', 'pequena']) assert.deepEqual(h.zonas[k].habitaciones, [], k);
+  for (const k of ['comedor', 'pequena', 'casal']) assert.deepEqual(h.zonas[k].habitaciones, [], k);
   assert.deepEqual(h.zonas.comedor.boton, { texto: 'Ver el desayuno', ir: '#mesa' });
   assert.deepEqual(h.zonas.pequena.boton, { texto: 'Ver la Casa Pequena', ir: '#pequena' });
+  assert.deepEqual(h.zonas.casal.boton, { texto: 'Ver sus dos lados', ir: '#fachadas' });
   assert.match(h.zonas.comedor.planta, /hasta 30 personas/);
-  // el JSON llega a la página para main.js (PD-8), con los anchos de cada foto
+  // el JSON llega a la página para main.js (PD-8), con los anchos de cada foto (de la zona y de cada habitación)
   const d = datosHabs(html);
   assert.ok(d, 'falta <script id="datos-habitaciones">');
   assert.deepEqual(Object.keys(d.zonas).sort(), [...ks].sort());
-  assert.deepEqual(d.zonas.torre.anchos, [480, 675]);
+  assert.equal(d.zonas.comedor.anchos.length, 2);
+  assert.ok(!('anchos' in d.zonas.casal), 'una zona sin foto no lleva anchos');
+  for (const x of d.zonas['arriba-camino'].habitaciones) assert.ok(x.anchos.length === 2 && x.alto > 0, `${x.nombre}: anchos y alto`);
   assert.ok(!('_nota' in d), 'sin los comentarios');
   assert.equal(datosHabs(leer('tu-habitacion/index.html')), null, 'solo en la página que lleva el panel');
 });
 
-test('§3.4.4 · sin JavaScript la portada trae pintado el panel de La Torre', () => {
+test('§3.4.4 · sin JavaScript la portada trae pintado el panel de las cuatro habitaciones del lado A, con su foto, su número y un «Ver fechas» por tipo, sin precio (con la 003)', () => {
   const [, k, ficha] = fichaDe(leer('index.html'));
-  assert.equal(k, 'torre');
-  assert.match(ficha, /<img id="sp-foto" src="\.\/img\/fotos\/hab-torre-480\.jpg"/);
-  assert.match(ficha, /<h3 id="sp-nombre">La Torre<\/h3>/);
-  assert.match(ficha, /<ul class="seccion__habs"><li><b>La Torre<\/b><span>[^<]+<\/span><span>[^<]+<\/span><\/li><\/ul>/, 'una habitación por línea: nombre, cama y frase');
-  assert.match(ficha, /<p class="seccion__precio"><b>70 €<\/b> desde, por noche<\/p><button type="button" class="btn btn--oro" data-tipo="torre">Ver fechas de La Torre<\/button>/);
+  assert.equal(k, 'arriba-camino');
+  assert.doesNotMatch(ficha, /id="sp-foto"/, 'la zona no lleva foto: la lleva cada habitación');
+  assert.match(ficha, /<h3 id="sp-nombre">Cuatro habitaciones<\/h3>/);
+  assert.match(ficha, /<ul class="seccion__habs seccion__habs--fotos"><li><img src="\.\/img\/fotos\/hab-encanto-480\.jpg" srcset="[^"]+" sizes="[^"]+" alt="" width="480" height="\d+" loading="lazy"><span class="seccion__n">21<\/span><b>El Encanto<\/b><\/li>/, 'cada habitación: foto, número y nombre');
+  assert.equal((ficha.match(/<li>/g) || []).length, 4);
+  assert.match(ficha, /<div class="seccion__acc"><button type="button" class="btn btn--oro" data-tipo="confort">Ver fechas de Confort<\/button><button type="button" class="btn btn--oro" data-tipo="torre">Ver fechas de La Torre<\/button>$/);
+  assert.doesNotMatch(ficha, /seccion__precio|€/, 'sin precio (003 §3.7)');
   // y main.js ya no lleva los textos: los lee del JSON
   const main = leer('js/main.js');
   assert.doesNotMatch(main, /\bconst Z = \{/);
   assert.match(main, /#datos-habitaciones/);
 });
 
-test('§3.4.4 · una zona con dos tipos saca un «Ver fechas» por tipo; una ventana sin zona rompe la construcción', () => {
-  const r = construirConHabs((h) => { h.zonas.torre.habitaciones.push({ nombre: 'Os Mouros', tipo: 'confort', cama: 'Cama de 1,50', frase: '' }); });
+test('§3.4.4 · una zona con dos tipos saca un «Ver fechas» por tipo, sin precio; una parte del dibujo sin zona, un tipo que no está en «tipos» o una foto que no está en fotos.json rompen la construcción (con la 003)', () => {
+  const r = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones.push({ numero: 13, nombre: 'Os Mouros', tipo: 'clasica', foto: 'hab-mouros', cama: 'Cama de 1,50', frase: '' }); });
   assert.ok(r.ok, r.salida);
   const [, , ficha] = fichaDe(leer('index.html', r.dir));
-  assert.equal((ficha.match(/<li>/g) || []).length, 2);
-  assert.match(ficha, /data-tipo="torre">Ver fechas de La Torre</);
-  assert.match(ficha, /<b>68 €<\/b> desde, por noche<\/p><button type="button" class="btn btn--oro" data-tipo="confort">Ver fechas de Confort</);
-  const sin = construirConHabs((h) => { delete h.zonas.galeria; });
+  assert.equal((ficha.match(/<li>/g) || []).length, 5);
+  assert.match(ficha, /<b>Os Mouros<\/b><span>Cama de 1,50<\/span><\/li>/);
+  assert.match(ficha, /data-tipo="confort">Ver fechas de Confort<\/button><button type="button" class="btn btn--oro" data-tipo="torre">Ver fechas de La Torre<\/button><button type="button" class="btn btn--oro" data-tipo="clasica">Ver fechas de Clásicas</);
+  const sin = construirConHabs((h) => { delete h.zonas.horreo; });
   assert.equal(sin.ok, false);
-  assert.match(sin.salida, /data-k="galeria".*no tienen zona/);
-  const malo = construirConHabs((h) => { h.zonas.torre.habitaciones[0].tipo = 'suite'; });
+  assert.match(sin.salida, /data-k="horreo".*no tienen zona/);
+  const malo = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones[0].tipo = 'suite'; });
   assert.equal(malo.ok, false);
-  assert.match(malo.salida, /el tipo «suite» no tiene precio/);
+  assert.match(malo.salida, /el tipo «suite» no está en «tipos»/);
+  const sinFoto = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones[0].foto = 'no-existe'; });
+  assert.equal(sinFoto.ok, false);
+  assert.match(sinFoto.salida, /la foto «no-existe» no está en img\/fotos\/fotos\.json/);
 });
 
-test('§9 · una zona sin habitaciones ni frase enseña su título y «Pronto, con sus fotos»', () => {
-  const r = construirConHabs((h) => { h.zonas.torre.habitaciones = []; h.zonas.torre.frase = ''; });
+test('§9 · una zona sin habitaciones, frase ni foto enseña su título y «Pronto, con sus fotos»; con foto, no', () => {
+  const r = construirConHabs((h) => { const z = h.zonas['arriba-camino']; z.habitaciones = []; z.frase = ''; });
   assert.ok(r.ok, r.salida);
   const [, , ficha] = fichaDe(leer('index.html', r.dir));
-  assert.match(ficha, /<h3 id="sp-nombre">La Torre<\/h3><p id="sp-texto">Pronto, con sus fotos<\/p>/);
+  assert.match(ficha, /<h3 id="sp-nombre">Cuatro habitaciones<\/h3><p id="sp-texto">Pronto, con sus fotos<\/p>/);
   assert.doesNotMatch(ficha, /seccion__habs|seccion__acc/);
+  const conFoto = construirConHabs((h) => { const z = h.zonas['arriba-camino']; z.habitaciones = []; z.frase = ''; z.foto = 'comedor'; });
+  assert.ok(conFoto.ok, conFoto.salida);
+  const [, , ficha2] = fichaDe(leer('index.html', conFoto.dir));
+  assert.match(ficha2, /<img id="sp-foto" src="\.\/img\/fotos\/comedor-480\.jpg"/);
+  assert.doesNotMatch(ficha2, /Pronto, con sus fotos/);
   assert.match(leer('js/main.js'), /t\('Pronto, con sus fotos'\)/, 'el JS pinta lo mismo');
 });
 
 test('§3.4.5 · «Cada habitación, una leyenda» de la portada sale de habitaciones.json', () => {
   const nombres = leerJSON('datos/habitaciones.json').leyendas.map((l) => l.nombre);
-  assert.deepEqual(nombres, ['Os Mouros', 'A Coruxa', 'O Régulo', 'El Encanto', 'Peregrino']);
+  assert.deepEqual(nombres, ['El Encanto', 'La Torre', 'El Régulo', 'A Coruxa', 'Pico Sacro', 'El Gigante', 'El Peregrino', 'Reina Lupa', 'Os Mouros']);
   assert.equal((/<ul class="nombres__resumen">([\s\S]*?)<\/ul>/.exec(leer('index.html')) || [])[1], nombres.map((n) => `<li><b>${n}</b></li>`).join(''));
-  const r = construirConHabs((h) => { h.leyendas[0].de = 'Los mouros del Pico'; });
+  const r = construirConHabs((h) => { h.leyendas.find((l) => l.nombre === 'Os Mouros').de = 'Los mouros del Pico'; });
   assert.ok(r.ok, r.salida);
   assert.match(leer('index.html', r.dir), /<li><b>Os Mouros<\/b><span>Los mouros del Pico<\/span><\/li>/);
 });
 
-test('§3.4.4 y §3.4.6 · bajo el tejado: entradilla corta, Casa Pequena sin albornoces y la nota del esquema', () => {
+test('§3.4.4 y §3.4.6 · bajo el tejado: entradilla, Casa Pequena sin albornoces y el crédito de la ortofoto (sin la nota del esquema)', () => {
   const html = leer('index.html');
-  assert.match(html, /<p class="suave">Toca una ventana y descubre qué esconden sus paredes\.<\/p>/);
+  assert.match(html, /<p class="suave">Toca el plano o la casa y descubre qué hay en cada rincón\.<\/p>/);
   assert.ok(!html.includes('Nueve habitaciones dobles'));
-  assert.ok(!html.includes('Toca una ventana.'));
+  assert.ok(!html.includes('Toca una ventana'));
   for (const rel of ['index.html', 'js/main.js', 'datos/habitaciones.json']) assert.doesNotMatch(leer(rel), /albornoc/i, rel);
   assert.ok(leerJSON('datos/habitaciones.json').zonas.pequena.frase.startsWith('Fue palomar, lagar, bodega y sala de juegos; hoy, una casita de 50 m² para dos.'));
-  assert.match(html, /Esquema de la casa, no plano/, 'la nota sigue hasta P-01');
+  assert.ok(!html.includes('Esquema de la casa, no plano'), 'el plano de Patricia sustituye al esquema (P-01)');
+  assert.match(html, /<p class="seccion__nota">El plano está calcado de la ortofoto PNOA, © Instituto Geográfico Nacional \(CC BY 4\.0\)\.<\/p>/, 'el crédito que pide la licencia');
+});
+
+test('§3.4.4 · el plano lleva los números 1 a 7 de Patricia; A y B abren su pestaña; cada pestaña, su lado; sin JavaScript se ven los dos', () => {
+  const html = leer('index.html');
+  const sec = (/<section class="habs oscura" id="habitaciones"[\s\S]*?<\/section>/.exec(html) || [''])[0];
+  assert.deepEqual([...sec.matchAll(/<g class="plano__num"><circle [^>]+\/><text [^>]+>(\d)<\/text><\/g>/g)].map((m) => m[1]), ['1', '2', '3', '4', '5', '6', '7']);
+  const lados = [...sec.matchAll(/<g class="seccion__lado" data-pest="([a-z-]+)" tabindex="0" role="button" aria-label="([^"]+)">/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(lados.map((x) => x[0]), ['lado-a-pest', 'lado-b-pest']);
+  for (const [, et] of lados) assert.match(et, /^[AB], lado de/);
+  const pests = [...sec.matchAll(/<button type="button" class="lados__pest" role="tab" id="([a-z-]+)" aria-selected="(true|false)" aria-controls="([a-z-]+)"/g)].map((m) => [m[1], m[2], m[3]]);
+  assert.deepEqual(pests, [['lado-a-pest', 'true', 'lado-a'], ['lado-b-pest', 'false', 'lado-b']]);
+  assert.match(sec, /<div class="lado" id="lado-a" role="tabpanel" aria-labelledby="lado-a-pest" data-abierto>/);
+  assert.match(sec, /<div class="lado" id="lado-b" role="tabpanel" aria-labelledby="lado-b-pest">/, 'el lado B no lleva data-abierto y tampoco hidden: sin JS se ve');
+  assert.doesNotMatch(sec, /<div class="lado"[^>]*\shidden/);
+  // cada parte que se toca: con teclado y con su nombre para el lector de pantalla
+  for (const m of sec.matchAll(/<g class="zona[^"]*"([^>]*)>/g)) assert.match(m[1], /tabindex="0" role="button" aria-label="[^"]+"/, m[0]);
+  // los rellenos de los lados (granito, sillar) viven en el plano, que siempre se ve: el lado cerrado va con
+  // display:none y Chrome y Firefox no pintan un url(#…) que apunta a un SVG oculto
+  const ladosHtml = sec.slice(sec.indexOf('<div class="lados"'));
+  assert.doesNotMatch(ladosHtml, /<defs>/, 'ningún lado lleva sus propios <defs>');
+  const plano = (/<svg class="seccion__dibujo" id="plano"[\s\S]*?<\/svg>/.exec(sec) || [''])[0];
+  for (const id of new Set([...ladosHtml.matchAll(/url\(#([a-z-]+)\)/g)].map((m) => m[1]))) assert.match(plano, new RegExp(`id="${id}"`), `#${id}, en los <defs> del plano`);
+  // los id del dibujo no chocan con nada de la página
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], 'ningún id repetido');
+  const css = leer('css/estilos.css');
+  assert.match(css, /html:not\(\.js\) \.lados__pests \{ display: none; \}/);
+  assert.match(css, /html\.js \.lado:not\(\[data-abierto\]\) \{ display: none; \}/);
+});
+
+test('§3.4.4 · lo que en el boceto eran notas para Patricia no llega a la web', () => {
+  const NOTAS = ['Más adelante será un apartamento', 'Más adelante serán tres', 'foto pendiente', 'Copiar las preguntas', 'Lo que me queda', 'Hola, Patricia', 'Boceto', '¿Cuál de las cuatro', 'Me falta la foto', 'Foto de la terraza nueva', 'según tu dibujo', 'Contéstame'];
+  for (const rel of ['index.html', 'js/main.js', 'datos/habitaciones.json']) {
+    const t = leer(rel);
+    assert.deepEqual(NOTAS.filter((x) => t.includes(x)), [], rel);
+  }
+  assert.doesNotMatch(leer('index.html'), /class="(duda|luego|preg)"/);
 });
 
 // T10 · la historia baja y la Casa Pequena (no activa ningún CA: el de CA-10 es de T12)
@@ -963,8 +1073,8 @@ test('§3.4.7 y §3.4.8 · la finca y el desayuno: sin glicinias, cenas caseras 
   }
   const finca = /<section class="finca clara" id="finca"[\s\S]*?<\/section>/.exec(html)[0];
   assert.match(finca, /el jardín se viste de camelias y hortensias, y da kiwis/);
-  // dos fotos hasta P-02: el estanque y la piscina
-  assert.deepEqual([...(/<div class="finca__mosaico">[\s\S]*?<\/div>/.exec(finca)[0]).matchAll(/<picture data-foto="([^"]+)"/g)].map((m) => m[1]), ['estanque', 'piscina']);
+  // con P-02 (2026-11-18), tres fotos: el estanque, la piscina y el aparcamiento
+  assert.deepEqual([...(/<div class="finca__mosaico finca__mosaico--tres">[\s\S]*?<\/div>/.exec(finca)[0]).matchAll(/<picture data-foto="([^"]+)"/g)].map((m) => m[1]), ['estanque', 'piscina', 'aparcamiento']);
   assert.match(finca, /<li><b>Estanque y cascadas<\/b>/);
   assert.match(finca, /<li><b>Hórreo y molino<\/b>De la antigua casa de labranza, de pasada por el jardín\.<\/li>/);
   assert.match(finca, /<li><b>Huerta<\/b>De aquí salen los tomates del desayuno en verano y la fruta fresca\.<\/li>/);
@@ -1156,7 +1266,7 @@ test('CA-16 · /pico-sacro-v2/ tiene las leyendas con su lista (con la 002: en e
   assert.match(ley, /<div class="leyendas__hoja" id="leyenda-0-hoja" role="tabpanel" aria-labelledby="leyenda-0" tabindex="0">\s*<span class="leyendas__cap" aria-hidden="true">L<\/span>/);
   assert.match(ley, /<b>Subir:<\/b> siete minutos en coche/);
   // el panel con teclado es el de comun.js, que carga la página
-  assert.deepEqual(scriptsDe(html), ['js/comun.js']);
+  assert.deepEqual(scriptsDe(html), JS_INTERIOR);
   assert.match(leer('js/comun.js'), /\(function leyendas\(\) \{\s*const lista = \$\('#leyendas-lista'\), hojas = \$\('#leyendas-hojas'\);\s*if \(!lista \|\| !hojas\) return;/);
   assert.match(html, /<a href="\.\.\/pico-sacro-v2\/" aria-current="page">El Pico<\/a>/);
   assert.match(html, /<html lang="es" data-raiz="\.\.\/" class="cortina-fuera">/, 'sin cortina en una página interior');
@@ -1265,15 +1375,18 @@ test('CA-17 · el SVG del mapa no tiene ningún href ni src a otro dominio', () 
 });
 
 test('CA-17 · las marcas con página construida son enlaces', () => {
-  const { svgs } = mapaEjemplo();
+  const { svgs, dir } = mapaEjemplo();
   const d = leerJSON('datos/alrededores.json');
+  // con la 002 (T16-T17) los sitios van teniendo página: enlace si la tiene en la copia
+  const conPagina = (s) => !!s.slug && estaConstruida(`/${s.slug}/`, dir);
+  for (const slug of ['pico-sacro-v2', 'ruta-molinos-vedra-v2', 'fervenza-del-rio-toxa-v2']) assert.ok(conPagina(d.sitios.find((s) => s.slug === slug)), `${slug} tiene página en el ejemplo`);
   for (const svg of svgs) {
     const ms = new Map(marcasDe(svg).map((m) => [m.id, m]));
     d.sitios.forEach((s, i) => {
       const m = ms.get(String(i));
-      if (s.slug === 'pico-sacro-v2') {
-        assert.equal(m.etiqueta, 'a', 'Pico Sacro tiene página: es un enlace');
-        assert.match(m.atrs, /href="\.\.\/pico-sacro-v2\/"/, 'enlace relativo a su página');
+      if (conPagina(s)) {
+        assert.equal(m.etiqueta, 'a', `${s.nombre} tiene página: es un enlace`);
+        assert.match(m.atrs, new RegExp(`href="\\.\\./${s.slug}/"`), 'enlace relativo a su página');
       } else {
         assert.equal(m.etiqueta, 'g', `${s.nombre}: sin página construida, no es enlace`);
       }
@@ -1306,13 +1419,15 @@ test('T16 · cada sitio y la casa llevan su etiqueta medida en las dos disposici
 
 // T17 · /entorno/ y Alrededores de la portada
 
-test('CA-1 · construir genera index.html, tu-habitacion/, pico-sacro-v2/, entorno/, los cuatro legales y 404.html, todos con noindex,nofollow (con la 002)', () => {
+test('CA-1 · construir genera index.html, tu-habitacion/, pico-sacro-v2/, entorno/, los cuatro legales y 404.html, todos con noindex,nofollow (con la 002) (con la 002 y la 003)', () => {
   const paginas = ['index.html', 'tu-habitacion/index.html', 'pico-sacro-v2/index.html', 'entorno/index.html', ...LEGALES.map((l) => `${l}/index.html`), '404.html'];
   // con la 002 se suman las páginas nuevas que ya tienen fuente en paginas/; cada una tiene que ser
   // de datos/paginas.json (si no, sobra)
   const delGrupo = new Set(leerJSON('datos/paginas.json').grupos.flatMap((g) => g.paginas.map((p) => `${p.slug}/index.html`)));
   const nuevas = fs.readdirSync(path.join(RAIZ, 'paginas')).filter((f) => f.endsWith('.src.html')).map((f) => `${f.slice(0, -'.src.html'.length)}/index.html`).filter((rel) => !paginas.includes(rel));
-  for (const rel of nuevas) assert.ok(delGrupo.has(rel), `${rel}: sobra (tiene fuente y no está en datos/paginas.json)`);
+  // (con la 003) /reserva-aqui/ y /condiciones-de-reserva/ no entran en los grupos (003 §3.3 y §3.5)
+  const de003 = new Set(['reserva-aqui/index.html', 'condiciones-de-reserva/index.html']);
+  for (const rel of nuevas) assert.ok(delGrupo.has(rel) || de003.has(rel), `${rel}: sobra (tiene fuente y no está en datos/paginas.json)`);
   const todas = [...paginas, ...nuevas];
   for (const rel of todas) {
     assert.ok(existe(rel), `falta ${rel}`);
@@ -1351,7 +1466,9 @@ function compruebaAlrededores(html, prefijo, construidas, rel) {
 }
 
 test('CA-17 · la portada y /entorno/ llevan el mapa, la lista accesible y sus enlaces (con la 002: <title> definitivo)', () => {
-  const construidas = new Set(['pico-sacro-v2']);
+  // las páginas de sitios construidas (con la 002 van saliendo en T16-T17)
+  const construidas = new Set(leerJSON('datos/alrededores.json').sitios.map((s) => s.slug).filter((slug) => slug && estaConstruida(`/${slug}/`)));
+  for (const slug of ['pico-sacro-v2', 'ruta-molinos-vedra-v2', 'fervenza-del-rio-toxa-v2']) assert.ok(construidas.has(slug), `${slug} tiene página`);
   const portada = leer('index.html');
   const alr = seccion(portada, 'alrededores');
   compruebaAlrededores(alr, './', construidas, 'portada');
@@ -1376,7 +1493,7 @@ test('CA-17 · /entorno/ lleva la regla y sus datos salen de alrededores.json (P
   assert.match(entorno, /<div class="regla" id="regla" role="img" aria-label="Minutos en coche desde la casa"><\/div>/);
   const datos = JSON.parse(/<script type="application\/json" id="datos-alrededores">([^<]*)<\/script>/.exec(entorno)[1]);
   assert.deepEqual(datos.sitios, leerJSON('datos/alrededores.json').sitios.map(({ nombre, minutos }) => ({ nombre, minutos })));
-  assert.deepEqual(scriptsDe(entorno), ['js/comun.js'], 'la regla es de comun.js');
+  assert.deepEqual(scriptsDe(entorno), JS_INTERIOR, 'la regla es de comun.js');
   // la regla está en comun.js y lee los datos; la lista P escrita a mano ya no existe
   const comun = leer('js/comun.js');
   assert.match(comun, /\(function regla\(\) \{\s*const caja = \$\('#regla'\);\s*if \(!caja\) return;/);
@@ -1460,7 +1577,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
 
 {
   /* Las páginas a las que ya se les aplican sus pruebas por página. */
-  const HECHAS = new Set(['aviso-legal', 'privacidad', 'cookies', 'accesibilidad', 'contactar', 'pico-sacro-v2', 'tu-habitacion', 'entorno', 'casa-pequena-do-casal', 'desayunos-artesanos', 'manjares-gallegos']);   // T08: los cuatro legales; T09: contactar; T10: pico-sacro-v2; T11: tu-habitacion y entorno; T12: casa pequena, desayunos y manjares
+  const HECHAS = new Set(['aviso-legal', 'privacidad', 'cookies', 'accesibilidad', 'contactar', 'pico-sacro-v2', 'tu-habitacion', 'entorno', 'casa-pequena-do-casal', 'desayunos-artesanos', 'manjares-gallegos', 'tus-rincones-favoritos', 'piscina-de-agua-salada', 'viajar-con-ninos', 'servicios', 'que-necesitas', 'experiencias', 'nuestro-camino', 'via-de-la-plata-v2', 'ruta-molinos-vedra-v2', 'fervenza-del-rio-toxa-v2', 'pazo-de-oca-v2', 'pazo-de-ortigueira-v2', 'monasterio-de-carboeiro-v2']);   // T08: los cuatro legales; T09: contactar; T10: pico-sacro-v2; T11: tu-habitacion y entorno; T12: casa pequena, desayunos y manjares; T13: rincones, piscina y niños; T14: servicios, qué necesitas y experiencias; T15: nuestro camino y vía de la plata; T16: molinos de Vedra y Fervenza del Toxa; T17: Oca, Ortigueira y Carboeiro (las 20 y los cuatro legales)
 
   /* Un criterio sin activar: test.todo sin función, para que su código no se
      ejecute (algunas construyen copias o lanzan scripts). */
@@ -1744,7 +1861,8 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
 
   // §3.4: portadilla y como máximo otras cuatro fotos (sitios: otras dos), en diferido
   for (const slug of NUEVAS) {
-    const tope = SITIOS.includes(slug) ? 2 : 4;
+    // C-37: /tus-rincones-favoritos/ lleva además las dos fotos de las terrazas nuevas (P-04)
+    const tope = SITIOS.includes(slug) ? 2 : slug === 'tus-rincones-favoritos' ? 6 : 4;
     porPagina(slug)(`§3.4 · ${slug} · fotos: la portadilla y como mucho ${tope} más, en diferido (sin contar «Sigue leyendo»)`, () => {
       const html = htmlDe(slug);
       const fotos = fotosDe(html);
@@ -1780,15 +1898,16 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
     ['/entorno/pico-sacro/', '301', '/pico-sacro-v2/', '002'],
     ['/etapas-via-plata-camino-sanabres/', '301', '/via-de-la-plata-v2/', '002'],
     ['/faqs/', '301', '/que-necesitas/', '002'],
-    ['/politica-de-cancelacion-de-reservas/', 'pendiente', '/condiciones-de-reserva/', '003'],
-    ['/reservas.html', 'pendiente', null, '003'],
-    ['/casapequena/reservas.html', 'pendiente', null, '003'],
+    // las tres de reservas pasan a 301 con la 003 (§3.6) y siguen con spec 003
+    ['/politica-de-cancelacion-de-reservas/', '301', '/condiciones-de-reserva/', '003'],
+    ['/reservas.html', '301', '/reserva-aqui/', '003'],
+    ['/casapequena/reservas.html', '301', '/reserva-aqui/', '003'],
   ];
-  test('CA-3 · mapa-url.json: 58 entradas (20 301, 4 nueva, 10 pendiente, 24 pagina) y las once de §3.2; .htaccess 20 RedirectMatch y _redirects 40 líneas', () => {
+  test('CA-3 · mapa-url.json: 58 entradas (23 301, 4 nueva, 7 pendiente, 24 pagina) y las once de §3.2; .htaccess 23 RedirectMatch (con la 003)', () => {
     const mapa = mapaUrl();
     assert.equal(mapa.length, 58);
     const cuenta = (a) => mapa.filter((e) => e.accion === a).length;
-    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 20, nueva: 4, pendiente: 10, pagina: 24 });
+    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 23, nueva: 4, pendiente: 7, pagina: 24 });
     assert.deepEqual(validarMapa(mapa), []);
     for (const [ruta, accion, destino, spec] of ONCE) {
       const e = mapa.find((x) => x.ruta === ruta);
@@ -1801,8 +1920,8 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       assert.ok(e.nota, `${ruta}: con su nota`);
     }
     assert.equal(mapa.find((x) => x.ruta === '/nuestro-camino/').nota, 'La historia de Patricia');
-    assert.equal(lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch 301 ')).length, 20);
-    assert.equal(lineasDe('_redirects').filter((l) => /\s301$/.test(l.trim())).length, 40);
+    assert.equal(lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch 301 ')).length, 23);
+    // las líneas de _redirects (44 según la 003): en «003 §3.6 · _redirects…» (C-33)
   });
 
   // T04 · CA-5, CA-6, CA-8 y «Sigue leyendo» (§3.5)
@@ -1899,8 +2018,10 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
   });
 
   // T05 · CA-7 y CA-4 (construcción)
-  test('CA-7 · {{enlace:…}}: a una sin construir sale como texto; a un 301, a un slug que no existe o un href a mano en paginas/ rompen la construcción; la portada y los parciales no', () => {
-    const bien = construirEjemplo(paginaEjemplo('habitaciones', '<p>Lee {{enlace:condiciones-de-reserva|las condiciones}} y mira {{enlace:tu-habitacion|las habitaciones}}.</p>'));
+  test('CA-7 · {{enlace:…}}: a una sin construir sale como texto; a un 301, a un slug que no existe o un href a mano en paginas/ rompen la construcción; la portada y los parciales no (con la 003)', () => {
+    // la 003 ya construye /condiciones-de-reserva/: en la copia se quita su fuente para tener una sin construir
+    const sinCondiciones = (dir) => fs.rmSync(path.join(dir, 'paginas', 'condiciones-de-reserva.src.html'));
+    const bien = construirEjemplo(paginaEjemplo('habitaciones', '<p>Lee {{enlace:condiciones-de-reserva|las condiciones}} y mira {{enlace:tu-habitacion|las habitaciones}}.</p>'), sinCondiciones);
     assert.ok(bien.ok, bien.salida);
     const html = leer('prueba/index.html', bien.dir);
     assert.ok(html.includes('las condiciones') && !/<a\b[^>]*>\s*las condiciones/.test(html), 'condiciones-de-reserva (sin construir) sale como texto');
@@ -2022,6 +2143,26 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
     const sin = verificarEn(dir, '--dominio');
     assert.ok(sin.ok, '--dominio pasa sin ninguno:\n' + sin.salida);
   });
+  test('§8 · (C-23) verificar.mjs --estaticas mira todas las páginas: un enlace externo sin target en la portada o en un legal falla', () => {
+    const dir = copiaTemporal();
+    assert.ok(construir(dir).ok);
+    const ok = verificarEn(dir, '--estaticas');
+    assert.ok(!ok.salida.split('\n').some((l) => /FALLO/.test(l) && l.includes('§8')), '§8 pasa con las páginas como salen de construir.mjs:\n' + ok.salida);
+    for (const [rel, href] of [['index.html', 'https://wa.me/'], ['aviso-legal/index.html', 'https://www.openstreetmap.org/']]) {
+      const f = path.join(dir, rel);
+      const orig = fs.readFileSync(f, 'utf8');
+      const i = orig.indexOf(`href="${href}`);
+      assert.ok(i >= 0, `${rel}: hay un enlace a ${href}`);
+      const fin = orig.indexOf('>', i);
+      const sin = orig.slice(0, i) + orig.slice(i, fin).replace(' target="_blank"', '') + orig.slice(fin);
+      assert.notEqual(sin, orig, `${rel}: el enlace llevaba target`);
+      fs.writeFileSync(f, sin);
+      const r = verificarEn(dir, '--estaticas');
+      assert.equal(r.ok, false, `${rel}: falla sin target`);
+      assert.ok(r.salida.split('\n').some((l) => l.includes('§8') && l.includes(`${rel}: ${href}`)), `${rel}: §8 lo nombra`);
+      fs.writeFileSync(f, orig);
+    }
+  });
   test('T07 · pendientes.mjs ve data-pendiente con cualquier comilla o sin valor y una foto p28 también por su URL; no mira comentarios ni scripts', async () => {
     const { pendientesDe } = await import('./lib/pendientes.mjs');
     const p28 = new Set(['oca-jardin']);
@@ -2033,7 +2174,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       { que: 'data-pendiente', id: '(sin número)' }, { que: 'p28', foto: 'oca-jardin' },
     ]);
   });
-  todo('CA-17 · /experiencias/ y /tus-rincones-favoritos/#terrazas llevan data-pendiente="P-04"; construir.mjs los lista y --publicar pasa con aviso', () => {
+  test('CA-17 · /experiencias/ y /tus-rincones-favoritos/#terrazas llevan data-pendiente="P-04"; construir.mjs los lista y --publicar pasa con aviso', () => {
     assert.match(mainDe(htmlDe('experiencias')), /data-pendiente="P-04"/);
     const terrazas = (/<(section|div|article)\b[^>]*\bid="terrazas"[\s\S]*?<\/\1>/.exec(htmlDe('tus-rincones-favoritos')) || [''])[0];
     assert.match(terrazas, /data-pendiente="P-04"/, '#terrazas lleva el bloque P-04');
@@ -2047,7 +2188,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
   });
 
   // T09 · CA-14 y CA-15 (construcción)
-  test('CA-14 · (construcción) /contactar/ con tel:, WhatsApp, mailto: y la dirección; ninguna página interior con <form>, <input>, <select> ni <textarea> fuera de las cookies; ningún <iframe>', () => {
+  test('CA-14 · (construcción) /contactar/ con tel:, WhatsApp, mailto: y la dirección; ninguna página interior con <form>, <input>, <select> ni <textarea> fuera de las cookies y de #mrplan o #mrplan-cesta; ningún <iframe> (con la 003)', () => {
     const html = htmlDe('contactar');
     const main = mainDe(html);
     assert.match(main, /href="tel:\+34698148323"/, 'teléfono con tel:');
@@ -2059,7 +2200,9 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       const h = leer(rel);
       assert.doesNotMatch(h, /<iframe\b/i, `${rel}: un <iframe> en el HTML`);
       if (rel === 'index.html') continue;
-      const sinCookies = h.replace(/<div class="cookies"[\s\S]*?\n<\/div>/, '');
+      // los contenedores de Mr Plan son suyos (003 §8): en el HTML van vacíos, y lo que meta el widget no cuenta
+      const sinCookies = h.replace(/<div class="cookies"[\s\S]*?\n<\/div>/, '')
+        .replace(/(<div\b[^>]*\bid="mrplan(?:-cesta)?"[^>]*>)[\s\S]*?(<\/div>)/g, '$1$2');
       assert.doesNotMatch(sinCookies, /<(form|input|select|textarea)\b/i, `${rel}: un campo de formulario`);
     }
   });
@@ -2147,13 +2290,14 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
   // T15 · CA-16
   const ETAPAS = [['Ourense a Cea', /\b22 kil[oó]metros\b/], ['Cea a Laxe', /\b32 kil[oó]metros\b/], ['Laxe a Vedra', /\b33 kil[oó]metros\b/], ['Vedra a Santiago', /\b16 km\b/]];
   const FRASE_VIA = 'En la última etapa, Casa de Casal está a 300 metros del Camino y a 13 km de la catedral: el sitio para llegar temprano a Santiago.';
-  todo('CA-16 · /via-de-la-plata-v2/: cada etapa con sus kilómetros, «300 metros» con la frase nueva, sin alojamientos ajenos ni días de cierre', () => {
+  test('CA-16 · /via-de-la-plata-v2/: cada etapa con sus kilómetros, «300 metros» con la frase nueva, sin alojamientos ajenos ni días de cierre', () => {
     const t = textoVisible(htmlDe(VIA));
     // cada etapa, en su orden, y sus kilómetros antes de la siguiente
     const pos = ETAPAS.map(([e]) => t.search(new RegExp(`etapa de ${e}`, 'i')));
     for (const [k, [e]] of ETAPAS.entries()) assert.ok(pos[k] >= 0, `falta la etapa «${e}»`);
     assert.deepEqual([...pos].sort((a, b) => a - b), pos, 'las etapas en su orden');
-    for (const [k, [e, km]] of ETAPAS.entries()) assert.match(t.slice(pos[k], pos[k + 1] ?? undefined), km, `${e}: sus kilómetros`);
+    const fin = ((i) => (i > 0 ? i : t.length))(t.search(/sigue leyendo/i));   // la última etapa acaba donde empieza «Sigue leyendo», no en el pie
+    for (const [k, [e, km]] of ETAPAS.entries()) assert.match(t.slice(pos[k], pos[k + 1] ?? fin), km, `${e}: sus kilómetros`);
     assert.ok(t.includes(FRASE_VIA), 'la frase nueva de los 300 metros, literal');
     assert.doesNotMatch(t, /200 metros/, 'sin la frase vieja de los 200 metros');
     const ajenos = CA9.slice(CA9.findIndex((re) => re.source.startsWith('v[ií]a stellae')));
@@ -2161,7 +2305,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
   });
 
   // T17 · CA-1, CA-2, CA-18 y lo de CA-12 que vale para todas
-  todo('CA-1 · construir genera las 17 páginas de §3.1 y las de la 001, con noindex,nofollow, cabecera, pie, cookies, «Sigue leyendo» y «¿Te quedas?»', () => {
+  test('CA-1 · construir genera las 17 páginas de §3.1 y las de la 001, con noindex,nofollow, cabecera, pie, cookies, «Sigue leyendo» y «¿Te quedas?»', () => {
     const r = construir();
     assert.ok(r.ok, r.salida);
     const de001 = ['index.html', '404.html', ...ACOGIDA.map((s) => `${s}/index.html`), ...LEGALES_002.map(([s]) => `${s}/index.html`)];
@@ -2181,7 +2325,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       assert.match(mainDe(html), /class="te-quedas\b/, `${s}: «¿Te quedas?»`);
     }
   });
-  todo('CA-2 · cada pagina de la 002 o 001+002 tiene su fuente y su salida; las únicas pagina sin construir son las tres de la 003', () => {
+  test('CA-2 · cada pagina de la 002 o 001+002 tiene su fuente y su salida; ninguna pagina queda sin construir (la 003 construyó las suyas) (con la 003)', () => {
     const paginas = mapaUrl().filter((e) => e.accion === 'pagina');
     for (const e of paginas.filter((x) => x.spec === '002' || x.spec === '001+002')) {
       const s = slugDeRuta(e.ruta);
@@ -2189,17 +2333,636 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       assert.ok(existe(`${s}/index.html`), `${e.ruta}: sin salida`);
     }
     const sin = paginas.filter((e) => !estaConstruida(e.ruta));
-    assert.deepEqual(sin.map((e) => e.spec), ['003', '003', '003'], `sin construir: ${sin.map((e) => e.ruta).join(', ')}`);
+    assert.deepEqual(sin.map((e) => e.ruta), [], 'pagina sin construir');
   });
-  todo('CA-18 · origen.md tiene las 23 secciones de §3.8 y diff-origen.mjs --todas sale sin error', () => {
+  test('CA-18 · origen.md tiene las 23 secciones de §3.8 y diff-origen.mjs --todas sale sin error', () => {
     for (const s of SECCIONES_ORIGEN) assert.ok(origenDe(s), `origen.md: falta ## ${s}`);
     // T02: scripts/diff-origen.mjs; lee pages.json de ../casa-de-casal-lestedo-bocetos/ref/
     execFileSync(process.execPath, [path.join(RAIZ, 'scripts', 'diff-origen.mjs'), '--todas'], { cwd: RAIZ, encoding: 'utf8', stdio: 'pipe' });
   });
-  todo('CA-12 · ninguna página interior lleva LodgingBusiness ni FAQPage (solo la portada lleva LodgingBusiness)', () => {
+  test('CA-12 · ninguna página interior lleva LodgingBusiness ni FAQPage (solo la portada lleva LodgingBusiness)', () => {
     for (const rel of paginasGeneradas().filter((r) => r !== 'index.html')) {
       const tipos = jsonLDs(leer(rel)).flatMap(tiposDe);
       assert.ok(!tipos.includes('LodgingBusiness') && !tipos.includes('FAQPage'), `${rel}: ${tipos.join(', ')}`);
     }
+  });
+}
+
+/* ==================================================================
+   spec 003 · Reservas con Mr Plan (§10, plan PD-2 y PD-11)
+   ==================================================================
+   - Un todo() por criterio «build» de la tabla «Qué tarea activa cada
+     prueba» de specs/003-reservas-mr-plan/tasks.md, con el nombre
+     «003 CA-n · …» (PD-2). Los criterios que activan dos tareas van en dos
+     pruebas, una por tarea, con el mismo «003 CA-n».
+   - El código ya está escrito y no se ejecuta: la tarea que lo activa
+     cambia `todo(` por `test(` en su grupo (cada grupo va bajo el
+     comentario de su tarea). Donde el marcado, el mensaje o la función los
+     decide la tarea, lo dice un comentario `// T0N:`; si lo hace de otra
+     forma, cambia solo la prueba, no lo que comprueba.
+   - Las reglas de fechas de js/fechas.js (la parte de Node de CA-2, CA-3,
+     CA-12, CA-33 y CA-38) no van aquí: van en scripts/pruebas-fechas.mjs
+     (T04).
+   - Lo que necesita navegador está en verificar.mjs como
+     pendiente('003 CA-n', …) (T11, T12). CA-26 es a mano (P-32), y el LCP
+     de CA-25, de scripts/rendimiento.mjs (T13). */
+import { huecos as huecos003 } from './lib/datos-casa.mjs';
+import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de una fuente de la raíz sale por stderr
+
+{
+  /* Un criterio sin activar: test.todo sin función, para que su código no se
+     ejecute (algunas construyen copias o leen ficheros que aún no existen). */
+  const todo = (nombre, _fn) => test.todo(nombre);
+
+  /* ---------- ayudas ---------- */
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»', euro: '€', ndash: '–', mdash: '—' };
+  const desentidades = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#'
+    ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10))
+    : ENT[e.toLowerCase()] ?? m));
+  const BLOQUE = /<\/?(?:p|div|li|ul|ol|h[1-6]|br|section|article|nav|header|footer|aside|figure|figcaption|blockquote|dt|dd|dl|table|tr|td|th|picture|img|button|address|noscript|main)\b[^>]*>/gi;
+  const espacios = (s) => s.replace(/[\s\u00a0]+/g, ' ').trim();
+  /* Texto visible de un trozo de HTML: sin scripts, estilos, comentarios ni
+     el texto solo para lectores de pantalla (`.vh`, que se mete en mitad de
+     las frases de los enlaces). */
+  const plano = (html) => espacios(desentidades(html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<span class="vh">[\s\S]*?<\/span>/g, '')
+    .replace(BLOQUE, ' ')
+    .replace(/<[^>]+>/g, '')));
+  const mainDe = (html) => {
+    const m = /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html);
+    assert.ok(m, 'la página no tiene <main>');
+    return m[1];
+  };
+  /* Las frases que faltan en `texto` (las dos, sin espacios de más). */
+  const faltan = (texto, frases) => frases.map(espacios).filter((f) => !texto.includes(f));
+  const descripcionDe = (html) => desentidades((/<meta name="description" content="([^"]*)"/.exec(html) || [])[1] || '');
+  const tituloDe = (html) => desentidades((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || '');
+  const sinNoscript = (html) => html.replace(/<noscript\b[\s\S]*?<\/noscript>/gi, ' ');
+  const noscriptsDe = (html) => [...html.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/gi)].map((m) => m[1]);
+  /* Las páginas generadas y confirmacion.html (fichero de la raíz, T08). */
+  const paginas003 = (dir = RAIZ) => [...paginasGeneradas(dir), ...(existe('confirmacion.html', dir) ? ['confirmacion.html'] : [])];
+  /* Las fuentes: portada, 404, confirmacion, paginas/ y parciales/. */
+  const fuentes003 = (dir = RAIZ) => {
+    const lista = ['index.src.html', '404.src.html', 'confirmacion.src.html'].filter((f) => existe(f, dir));
+    for (const d of ['paginas', 'parciales']) {
+      const ab = path.join(dir, d);
+      if (fs.existsSync(ab)) for (const f of fs.readdirSync(ab).filter((x) => x.endsWith('.html')).sort()) lista.push(`${d}/${f}`);
+    }
+    return lista;
+  };
+  const escRe = (x) => x.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&');
+  /* El JS sin comentarios (de bloque y de línea), para no cazar lo que solo explica. */
+  const sinComentariosJS = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+  const jsPropios = (dir = RAIZ) => fs.readdirSync(path.join(dir, 'js')).filter((f) => f.endsWith('.js')).sort().map((f) => `js/${f}`);
+  /* El JSON de un <script type="application/json" id="…">, o null. */
+  const datosDe = (html, id) => {
+    const m = new RegExp(`<script type="application/json" id="${id}">([\\s\\S]*?)</script>`).exec(html);
+    return m ? JSON.parse(m[1]) : null;
+  };
+  /* La raíz relativa («./», «../») como {raiz}, para comparar bloques de páginas a distinta profundidad. */
+  const conRaiz = (s) => s.replace(/\r\n/g, '\n').replace(/\b(href|src|srcset)="(?:\.\/|(?:\.\.\/)+)/g, '$1="{raiz}');
+  const LISTA_CONDICIONES = /<ul class="condiciones">[\s\S]*?<\/ul>/;
+  const TEL = /href="tel:\+34698148323"/;
+  const WA = /href="https:\/\/wa\.me\/34698148323[^"]*"/;
+  const RE_SIGUE = /class="[^"]*\bsigue-leyendo\b/;
+  const RE_TE_QUEDAS = /class="te-quedas\b/;
+  // CA-16: lo construido, también con &nbsp; o &euro;
+  const RE_EUROS_HTML = /\d(?:\s|&nbsp;|&#160;)?(?:€|&euro;)/;
+  /* Copia temporal con casa.json cambiado y una página de ejemplo con `cuerpo`
+     en paginas/prueba.src.html. */
+  const construirCasaYPagina = (cambiarCasa, cuerpo) => {
+    const dir = copiaTemporal();
+    const fc = path.join(dir, 'datos', 'casa.json');
+    const c = JSON.parse(fs.readFileSync(fc, 'utf8'));
+    cambiarCasa(c);
+    fs.writeFileSync(fc, JSON.stringify(c, null, 2));
+    fs.writeFileSync(path.join(dir, 'paginas', 'prueba.src.html'), paginaEjemplo('habitaciones', cuerpo));
+    return { dir, ...construir(dir) };
+  };
+  const construirConMrplan = (cambiar) => construirCon('datos/mrplan.json', (t) => { const m = JSON.parse(t); cambiar(m); return JSON.stringify(m, null, 2); });
+  const RESERVA_AQUI = 'reserva-aqui/index.html';
+  const CONDICIONES = 'condiciones-de-reserva/index.html';
+  const CONFIRMACION = 'confirmacion.html';
+
+  /* ================= T02 · datos nuevos y su validación ================= */
+
+  // T02 · CA-35
+  test('003 CA-35 · la construcción falla con casa.json sin temporadas.entera.plazas, abre_online «2027-02-30», una cerrada «13-01» o noches_max 0; con mrplan.json sin buscador.script o con idiomas.es 1; y con un tipo sin singular', () => {
+    const casos = [
+      ['casa.json sin temporadas.entera.plazas', () => construirConCasa((c) => { delete c.temporadas.entera.plazas; }), /temporadas\.entera\.plazas/],
+      ['casa.json con abre_online «2027-02-30»', () => construirConCasa((c) => { c.reservas.abre_online = '2027-02-30'; }), /abre_online/],
+      ['casa.json con una cerrada «13-01»', () => construirConCasa((c) => { c.reservas.cerrada = ['12-24', '13-01']; }), /cerrada/],
+      ['casa.json con noches_max 0', () => construirConCasa((c) => { c.reservas.noches_max = 0; }), /noches_max/],
+      ['mrplan.json sin buscador.script', () => construirConMrplan((m) => { delete m.buscador.script; }), /buscador\.script/],
+      ['mrplan.json con idiomas.es 1', () => construirConMrplan((m) => { m.idiomas.es = 1; }), /idiomas\.es/],
+      ['habitaciones.json con un tipo sin singular', () => construirConHabs((h) => { delete h.tipos.torre.singular; }), /singular/],
+    ];
+    for (const [que, hacer, re] of casos) {
+      const r = hacer();
+      assert.equal(r.ok, false, `${que}: debería fallar`);
+      assert.match(r.salida, re, `${que}: el error nombra la clave`);
+    }
+  });
+
+  // T02 · CA-27 (build)
+  test('003 CA-27 · datos/mrplan.json tiene idiomas con es 0, en 1 y fr 3', () => {
+    assert.deepEqual(leerJSON('datos/mrplan.json').idiomas, { es: 0, en: 1, fr: 3 });
+  });
+
+  // T02 · CA-30 (huecos)
+  test('003 CA-30 · los huecos …larga dicen los meses de temporadas: «de abril a octubre» y «de noviembre a marzo»; con habitaciones.desde 05-01 y entera.hasta 04-30, «de mayo a octubre» y «de noviembre a abril», en la página y en huecos()', () => {
+    const h = huecos003(leerJSON('datos/casa.json'), 'es');
+    assert.equal(h['temporadas.habitaciones.larga'], 'de abril a octubre');
+    assert.equal(h['temporadas.entera.larga'], 'de noviembre a marzo');
+    const cambiar = (c) => { c.temporadas.habitaciones.desde = '05-01'; c.temporadas.entera.hasta = '04-30'; };
+    const c = leerJSON('datos/casa.json');
+    cambiar(c);
+    const h2 = huecos003(c, 'es');
+    assert.equal(h2['temporadas.habitaciones.larga'], 'de mayo a octubre');
+    assert.equal(h2['temporadas.entera.larga'], 'de noviembre a abril');
+    const r = construirCasaYPagina(cambiar, '<p id="meses">Habitaciones {{casa.temporadas.habitaciones.larga}} · casa entera {{casa.temporadas.entera.larga}}</p>');
+    assert.ok(r.ok, r.salida);
+    assert.match(leer('prueba/index.html', r.dir), /<p id="meses">Habitaciones de mayo a octubre · casa entera de noviembre a abril<\/p>/);
+  });
+
+  // T02 · §3.3
+  test('003 §3.3 · datos/mrplan.json: espera_ms 15 000 y noches_por_defecto 2', () => {
+    const m = leerJSON('datos/mrplan.json');
+    assert.equal(m.espera_ms, 15000);
+    assert.equal(m.noches_por_defecto, 2);
+  });
+
+  /* ================= T03 · construcción ================= */
+
+  // T03 · PD-4.3
+  test('003 PD-4.3 · una página con "sinLenis": true sale sin Lenis; con sinLenis y lenis.min.js a mano, la construcción falla; las marcas <!--lenis--> no quedan en ninguna página', () => {
+    const conSin = (cuerpo = '') => paginaEjemplo('habitaciones', cuerpo).replace('"menu":"habitaciones"}', '"menu":"habitaciones","sinLenis":true}');
+    const sin = construirEjemplo(conSin());
+    assert.ok(sin.ok, sin.salida);
+    assert.deepEqual(scriptsDe(leer('prueba/index.html', sin.dir)), ['js/comun.js'], 'sin Lenis, solo comun.js');
+    const { dir } = conEjemplo();
+    assert.deepEqual(scriptsDe(leer('prueba/index.html', dir)), JS_INTERIOR, 'sin sinLenis, Lenis y comun.js como siempre');
+    const mal = construirEjemplo(conSin(`<script src="${LENIS}" defer></script>`));
+    assert.equal(mal.ok, false, 'sinLenis con lenis.min.js a mano: falla');
+    assert.match(mal.salida, /lenis/i);
+    for (const rel of paginas003()) assert.doesNotMatch(leer(rel), /<!--\/?lenis-->/, `${rel}: sin las marcas de Lenis`);
+  });
+
+  // T03 · PD-4.1
+  test('003 PD-4.1 · una fuente de la raíz que es una entrada «pagina» de fichero del mapa sale como fichero (confirmacion.src.html → confirmacion.html), con profundidad 0 y sin ser la portada; otra fuente de la raíz no se construye y avisa', () => {
+    const dir = copiaTemporal();
+    const cuerpo = '<p><a id="ir" href="{{raiz}}#reserva">Reservar</a> {{enlace:privacidad|Privacidad}}</p>';
+    fs.writeFileSync(path.join(dir, 'confirmacion.src.html'), paginaEjemplo('', cuerpo).replace('"Prueba · Casa de Casal"', '"Tu reserva · Casa de Casal"'));
+    fs.writeFileSync(path.join(dir, 'otra.src.html'), paginaEjemplo('', '<p>Otra</p>'));
+    // construir() solo devuelve la salida de error si falla: aquí hace falta el aviso
+    const r = spawnSync(process.execPath, [path.join(dir, 'construir.mjs')], { cwd: dir, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.ok(existe(CONFIRMACION, dir), 'sale confirmacion.html en la raíz');
+    assert.ok(!existe('confirmacion/index.html', dir), 'no sale como carpeta');
+    const html = leer(CONFIRMACION, dir);
+    assert.match(html, /<title>Tu reserva · Casa de Casal<\/title>/);
+    assert.match(html, /<a id="ir" href="\.\/#reserva">/, 'profundidad 0 sin ser la portada: {{raiz}}#x → ./#x (a la portada)');
+    assert.match(html, /<a href="\.\/privacidad\/">Privacidad<\/a>/, '{{enlace:…}} con la raíz ./');
+    assert.match(html, /href="\.\/css\/[^"]+\?v=[0-9a-f]+"/, 'la hoja con ./ y su ?v=');
+    assert.ok(datosDe(html, 'datos-casa'), 'con datos-casa, como las demás');
+    assert.deepEqual(scriptsDe(html), JS_INTERIOR, 'los scripts del parcial, como una interior');
+    assert.ok(!existe('otra.html', dir), 'otra fuente de la raíz no se construye');
+    assert.match(r.stderr, /aviso: otra\.src\.html no se construye/);
+    // un href a mano a una página de la 002 o la 003, también aquí (002 §3.6)
+    const mal = construirCon('confirmacion.src.html', () => paginaEjemplo('', '<a href="{{raiz}}condiciones-de-reserva/">Condiciones</a>'));
+    assert.equal(mal.ok, false, 'href a mano en confirmacion.src.html: falla');
+    assert.match(mal.salida, /confirmacion\.src\.html: l\. \d+: href a mano a \/condiciones-de-reserva\//);
+  });
+
+  // T03 · PD-4.2
+  test('003 PD-4.2 · <!--datos:mrplan--> y <!--datos:tipos--> ponen datos-mrplan (sin «_nota») y datos-tipos (nombre y singular); sin datos/mrplan.json, con una directiva desconocida o repetida, la construcción falla', () => {
+    const r = construirEjemplo(paginaEjemplo('habitaciones', '<!--datos:mrplan--><!--datos:tipos-->'));
+    assert.ok(r.ok, r.salida);
+    const html = leer('prueba/index.html', r.dir);
+    const m = leerJSON('datos/mrplan.json');
+    delete m._nota;
+    assert.deepEqual(datosDe(html, 'datos-mrplan'), m, 'datos-mrplan: mrplan.json sin sus comentarios');
+    const tipos = datosDe(html, 'datos-tipos');
+    assert.deepEqual(tipos, leerJSON('datos/habitaciones.json').tipos, 'datos-tipos: los tipos de habitaciones.json');
+    for (const [k, x] of Object.entries(tipos)) for (const c of ['nombre', 'singular']) assert.equal(typeof x[c], 'string', `datos-tipos.${k}.${c}`);
+    assert.doesNotMatch(html, /<!--datos:/, 'no queda la directiva');
+    // sin mrplan.json cargado: falla la carga y la página que lo usa
+    const dir = copiaTemporal();
+    fs.rmSync(path.join(dir, 'datos', 'mrplan.json'));
+    fs.writeFileSync(path.join(dir, 'paginas', 'prueba.src.html'), paginaEjemplo('habitaciones', '<!--datos:mrplan-->'));
+    const sin = construir(dir);
+    assert.equal(sin.ok, false, 'sin mrplan.json: falla');
+    assert.match(sin.salida, /prueba\.src\.html: <!--datos:mrplan--> sin datos\/mrplan\.json válido/);
+    for (const [cuerpo, re] of [['<!--datos:otro-->', /<!--datos:otro--> no existe/], ['<!--datos:tipos--><!--datos:tipos-->', /<!--datos:tipos--> va dos veces/]]) {
+      const x = construirEjemplo(paginaEjemplo('habitaciones', cuerpo));
+      assert.equal(x.ok, false, `${cuerpo}: falla`);
+      assert.match(x.salida, re);
+    }
+  });
+
+  /* ================= T05 · el calendario de la portada ================= */
+
+  // T05 · CA-1
+  test('003 CA-1 · la portada sin .demo ni «Demostración»; ninguna página con «no se cobra ni se envía nada», «localizador» ni CDC-; reserva.js sin OCUP, ENTERA, PR, precioEntera ni los pasos «Tus datos» y «Anticipo»', () => {
+    const portada = leer('index.html');
+    assert.doesNotMatch(portada, /class="[^"]*\bdemo\b/, 'la portada sin .demo');
+    assert.doesNotMatch(plano(portada), /demostraci[oó]n/i, 'la portada sin «Demostración»');
+    // también en js/: el localizador CDC-… y el «no se cobra» los pintaba el motor de demostración
+    for (const rel of [...paginas003(), ...jsPropios()]) {
+      const t = rel.endsWith('.js') ? sinComentariosJS(leer(rel)) : leer(rel);
+      for (const x of ['no se cobra ni se envía nada', 'localizador', 'CDC-']) assert.ok(!t.includes(x), `${rel}: «${x}»`);
+    }
+    const js = sinComentariosJS(leer('js/reserva.js'));
+    for (const re of [/\bOCUP\b/, /\bENTERA\b/, /\bPR\b/, /\bprecioEntera\b/, /CASA\.precios/, /t\('Tus datos'\)/, /t\('Anticipo'\)/]) assert.doesNotMatch(js, re, `reserva.js: ${re}`);
+  });
+
+  // T05 · CA-21 (reserva.js)
+  test('003 CA-21 · reserva.js: todo texto visible que pinta pasa por t() (cadenas.mjs, sin errores en reserva.js)', async () => {
+    const { comprobar } = await cadenas();
+    const r = comprobar(RAIZ);
+    assert.deepEqual(r.errores.filter((e) => e.startsWith('js/reserva.js')), []);
+    assert.match(leer('js/reserva.js'), /\bt\('/, 'reserva.js usa t()');
+  });
+
+  // T05 · CA-24 (build de la portada)
+  test('003 CA-24 · sin JavaScript, la portada enseña en #reserva el <noscript> con su frase, el teléfono y el WhatsApp', () => {
+    const portada = leer('index.html');
+    const desde = portada.indexOf('id="reserva"');
+    assert.ok(desde > 0, 'falta #reserva');
+    const ns = noscriptsDe(portada.slice(desde)).find((x) => x.includes('Para elegir fechas'));
+    assert.ok(ns, '#reserva: falta el <noscript>');
+    assert.deepEqual(faltan(plano(ns), ['Para elegir fechas hace falta JavaScript. Reserva por teléfono o WhatsApp al 698 148 323.']), []);
+    assert.match(ns, TEL, 'con tel:');
+    assert.match(ns, WA, 'con WhatsApp');
+  });
+
+  // T05 · CA-30 (entradilla)
+  test('003 CA-30 · la entradilla de «Dos casas en una» dice los meses de temporadas y las plazas, sin meses escritos a mano en la fuente; con un casa.json de prueba, cambia', () => {
+    const entradilla = (html) => plano((/<section\b[^>]*\bid="reserva"[\s\S]*?<header class="sec-cab">([\s\S]*?)<\/header>/.exec(html) || ['', ''])[1]);
+    const FRASE = 'Habitaciones con desayuno, de abril a octubre. La casa grande entera para grupos de hasta 22, bajo petición, de noviembre a marzo, y la Casa Pequena si está libre. Elige un mes en el anillo y el calendario te lleva a él.';
+    assert.deepEqual(faltan(entradilla(leer('index.html')), [FRASE]), []);
+    const src = (/id="reserva"[\s\S]*?<header class="sec-cab">([\s\S]*?)<\/header>/.exec(leer('index.src.html')) || ['', ''])[1];
+    for (const h of ['{{casa.temporadas.habitaciones.larga}}', '{{casa.temporadas.entera.larga}}', '{{casa.entera.plazas}}']) assert.ok(src.includes(h), `index.src.html: la entradilla con ${h}`);
+    assert.doesNotMatch(src, /\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/i, 'ningún mes escrito a mano');
+    const r = construirConCasa((c) => { c.temporadas.habitaciones.desde = '05-01'; c.temporadas.entera.hasta = '04-30'; });
+    assert.ok(r.ok, r.salida);
+    const t = entradilla(leer('index.html', r.dir));
+    assert.ok(t.includes('de mayo a octubre') && t.includes('de noviembre a abril'), t);
+  });
+
+  // T05 · CA-33 (build)
+  test('003 CA-33 · ni «Tu estancia cruza el cambio de temporada» ni «Esta habitación solo se reserva de abril a octubre» en ninguna fuente, js ni página; la leyenda es «Tu estancia», «Cerrada» y «Bajo petición»', () => {
+    const fuera = ['Tu estancia cruza el cambio de temporada', 'Esta habitación solo se reserva de abril a octubre'];
+    for (const rel of [...fuentes003(), ...jsPropios(), ...paginas003()]) {
+      const t = leer(rel);
+      for (const x of fuera) assert.ok(!t.includes(x), `${rel}: «${x}»`);
+    }
+    // T05: la leyenda la pinta reserva.js con t()
+    const js = leer('js/reserva.js');
+    for (const x of ['Tu estancia', 'Cerrada', 'Bajo petición']) assert.ok(js.includes(`t('${x}')`), `la leyenda: «${x}»`);
+    for (const x of ['Completo o alquilada', 'Quedan pocas', 'Casa entera']) assert.ok(!js.includes(`t('${x}')`), `la leyenda vieja: «${x}»`);
+  });
+
+  /* ================= T06 · sin precios propios ================= */
+
+  // T06 · CA-16
+  test('003 CA-16 · sin precios: casa.json sin precios, ningún hueco de precio, un € en una fuente, un parcial o js/*.js hace fallar, /tu-habitacion/ sin .tipo__desde ni «Desde», el panel sin .seccion__precio y ninguna página con \\d €', () => {
+    assert.ok(!('precios' in leerJSON('datos/casa.json')), 'casa.json sin precios');
+    const RE_HUECO = /\{\{casa\.(?:precio[a-z0-9_.]*|entera\.(?:una|dos|noche_mas))\}\}/;
+    for (const rel of fuentes003()) assert.doesNotMatch(leer(rel), RE_HUECO, `${rel}: un hueco de precio`);
+    assert.doesNotMatch(leer('scripts/legales.mjs'), RE_HUECO, 'scripts/legales.mjs: un hueco de precio');
+    // un hueco de precio da su error con nombre (PD-5)
+    for (const h of ['{{casa.precio.torre}}', '{{casa.entera.una}}']) {
+      const r = construirEjemplo(paginaEjemplo('habitaciones', `<p>${h}</p>`));
+      assert.equal(r.ok, false, `${h}: debería fallar`);
+      assert.match(r.salida, /ya no hay precios/, `${h}: «ya no hay precios: spec 003 §3.7»`);
+    }
+    // un importe en euros (que no es ninguno de los precios de antes) en cada tipo de fuente
+    const casos = [
+      ['paginas/prueba.src.html', () => paginaEjemplo('habitaciones', '<p>Desde 123 € la noche</p>')],
+      ['paginas/prueba.src.html', () => paginaEjemplo('habitaciones', '<p>Unos 123 euros</p>')],
+      ['parciales/prueba.html', () => '<p>Desde 123&nbsp;€</p>\n'],
+      ['js/prueba.js', () => "const precio = '123 €';\n"],
+    ];
+    for (const [rel, fuente] of casos) {
+      const r = construirCon(rel, fuente);
+      assert.equal(r.ok, false, `${rel}: un importe en euros debería fallar`);
+      assert.match(r.salida, new RegExp(rel.replace(/[.]/g, '\\.')), `${rel}: el error nombra el fichero`);
+    }
+    const hab = leer('tu-habitacion/index.html');
+    assert.doesNotMatch(hab, /class="tipo__desde"/, '/tu-habitacion/ sin .tipo__desde');
+    const tabla = (/<table class="tabla-habs">[\s\S]*?<\/table>/.exec(hab) || [''])[0];
+    assert.ok(tabla, '/tu-habitacion/: la tabla sigue');
+    assert.doesNotMatch(tabla, /<th\b[^>]*>Desde<\/th>/, 'la tabla sin columna «Desde»');
+    assert.doesNotMatch(leer('index.html'), /class="seccion__precio"/, 'el panel sin .seccion__precio');
+    assert.doesNotMatch(leer('js/main.js'), /seccion__precio|precioDesde|desdeMin/, 'main.js sin seccion__precio, precioDesde ni desdeMin');
+    for (const rel of paginas003()) {
+      const html = leer(rel);
+      // el texto visible y el HTML tal cual (con &nbsp; o &euro;), también dentro de los <script> de datos
+      for (const t of [plano(html), html]) {
+        const m = RE_EUROS_HTML.exec(t);
+        assert.equal(m, null, `${rel}: «${m && m[0]}»`);
+      }
+    }
+  });
+
+  // T06 · CA-36 (build)
+  test('003 CA-36 · el panel sin JS enseña un «Ver fechas de {nombre}» por tipo de la zona, sin precio; main.js tiene los rótulos del anillo «bajo petición»', () => {
+    const tipos = leerJSON('datos/habitaciones.json').tipos;
+    const [, k, ficha] = fichaDe(leer('index.html'));
+    assert.equal(k, 'arriba-camino');
+    assert.doesNotMatch(ficha, /seccion__precio|€/, 'el panel sin precio');
+    for (const tp of ['confort', 'torre']) assert.match(ficha, new RegExp(`<button type="button" class="btn btn--oro" data-tipo="${tp}">Ver fechas de ${escRe(tipos[tp].nombre)}</button>`));
+    const r = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones.push({ numero: 13, nombre: 'Os Mouros', tipo: 'clasica', foto: 'hab-mouros', cama: 'Cama de 1,50', frase: '' }); });
+    assert.ok(r.ok, r.salida);
+    const [, , dos] = fichaDe(leer('index.html', r.dir));
+    for (const tp of ['confort', 'torre', 'clasica']) assert.match(dos, new RegExp(`data-tipo="${tp}">Ver fechas de ${escRe(tipos[tp].nombre)}</button>`), `un «Ver fechas» de ${tp}`);
+    assert.doesNotMatch(dos, /seccion__precio|€/);
+    // T06: los rótulos del anillo, por t() en main.js (los pinta el JS)
+    const main = leer('js/main.js');
+    assert.ok(main.includes("t('La casa entera, bajo petición')"), 'arco: «La casa entera, bajo petición»');
+    assert.ok(main.includes("t('La casa grande entera, hasta {plazas} personas, bajo petición'"), 'anyo__modo: «La casa grande entera, hasta {plazas} personas, bajo petición»');
+    assert.ok(!main.includes('CASA.precios'), 'main.js no lee precios');
+  });
+
+  // T06 · PD-5
+  test('003 PD-5 · un € en un comentario /* … */ de js/ o <!-- … --> de una fuente no hace fallar; uno en el código, sí', () => {
+    const comentarioJS = construirCon('js/prueba.js', () => '/* la regla de PD-5 caza importes como 123 € */\nconst x = 1;\n');
+    assert.ok(comentarioJS.ok, comentarioJS.salida);
+    const comentarioHTML = construirEjemplo(paginaEjemplo('habitaciones', '<!-- antes ponía 123 € -->'));
+    assert.ok(comentarioHTML.ok, comentarioHTML.salida);
+    const codigo = construirCon('js/prueba.js', () => "/* un comentario */\nconst x = '123 €';\n");
+    assert.equal(codigo.ok, false, 'en el código: falla');
+    assert.match(codigo.salida, /js\/prueba\.js/);
+  });
+
+  /* ================= T07 · js/mrplan.js y /reserva-aqui/ ================= */
+
+  // T07 · CA-18
+  test('003 CA-18 · js/mrplan.js no lee campos ni escucha input, change ni submit, y no escribe innerHTML con nada de location', () => {
+    const js = leer('js/mrplan.js');
+    for (const re of [/\.value\b/, /\bFormData\b/, /(['"`])input\1/, /(['"`])change\1/, /(['"`])submit\1/]) assert.doesNotMatch(js, re, `mrplan.js: ${re}`);
+    // ninguna escritura de HTML con la URL
+    for (const linea of js.split(/\r?\n/).filter((l) => /innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(l))) {
+      assert.doesNotMatch(linea, /\blocation\b|URLSearchParams|\.search\b/, `mrplan.js: HTML con la URL: ${linea.trim()}`);
+    }
+    // T07: la consulta de la URL solo entra por CASALfechas.leerParametros (§3.3.1)
+    assert.doesNotMatch(js, /URLSearchParams/, 'mrplan.js no lee la consulta por su cuenta');
+    for (const m of js.matchAll(/\blocation\.search\b/g)) assert.match(js.slice(Math.max(0, m.index - 40), m.index), /leerParametros\(\s*$/, 'location.search, solo a leerParametros');
+  });
+
+  // T07 · CA-19 (/reserva-aqui/)
+  test('003 CA-19 · /reserva-aqui/ carga solo comun.js, fechas.js y mrplan.js (sin GSAP, Three.js, Lenis, Google Maps ni Open-Meteo), con datos-casa, datos-mrplan y datos-tipos, y sin «Sigue leyendo» ni «¿Te quedas?»; las demás interiores siguen con Lenis', () => {
+    const html = leer(RESERVA_AQUI);
+    const js = scriptsDe(html);
+    assert.deepEqual(js, ['js/comun.js', 'js/fechas.js', 'js/mrplan.js']);
+    for (const f of js) assert.doesNotMatch(leer(f), /open-meteo/i, `${f}: sin Open-Meteo`);
+    assert.doesNotMatch(html, /id="llegar"|class="map-consent|<iframe\b/, 'sin el mapa de Google');
+    for (const id of ['datos-casa', 'datos-mrplan', 'datos-tipos']) assert.ok(datosDe(html, id), `falta <script id="${id}">`);
+    assert.doesNotMatch(html, RE_SIGUE, 'sin «Sigue leyendo»');
+    assert.doesNotMatch(html, RE_TE_QUEDAS, 'sin «¿Te quedas?»');
+    // C-26 (a), D-022: el resto de páginas interiores, con Lenis antes que comun.js
+    const slugs = fs.readdirSync(path.join(RAIZ, 'paginas')).filter((f) => f.endsWith('.src.html')).map((f) => f.slice(0, -'.src.html'.length));
+    for (const s of slugs.filter((x) => x !== 'reserva-aqui')) {
+      const sc = scriptsDe(leer(`${s}/index.html`));
+      assert.ok(sc.includes(LENIS) && sc.indexOf(LENIS) < sc.indexOf('js/comun.js'), `${s}: Lenis antes que comun.js`);
+    }
+  });
+
+  // T07 · CA-21 (mrplan.js)
+  test('003 CA-21 · mrplan.js: cadenas.mjs lo revisa y todo texto visible que pinta pasa por t()', async () => {
+    const { comprobar } = await cadenas();
+    const r = comprobar(RAIZ);
+    assert.deepEqual(r.errores.filter((e) => e.startsWith('js/mrplan.js')), []);
+    assert.match(leer('js/mrplan.js'), /\bt\('/, 'mrplan.js usa t()');
+    // y de verdad lo mira: un texto suelto en un mrplan.js de prueba sale como error
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'casal-cadenas-'));
+    temporales.push(dir);
+    fs.mkdirSync(path.join(dir, 'js'));
+    fs.mkdirSync(path.join(dir, 'scripts'));
+    fs.writeFileSync(path.join(dir, 'scripts', 't-excepciones.json'), JSON.stringify({ exactas: { eventos: ['click'] } }));
+    fs.writeFileSync(path.join(dir, 'js', 'mrplan.js'), "b.addEventListener('click', f);\nel.textContent = 'Cargando el buscador…';\n");
+    assert.match(comprobar(dir).errores.join('\n'), /js\/mrplan\.js:2:/);
+  });
+
+  // T07 · CA-24 (build de /reserva-aqui/)
+  test('003 CA-24 · sin JavaScript, /reserva-aqui/ enseña su <noscript> con teléfono y WhatsApp, y las secciones «Cómo se paga» y «La casa entera»', () => {
+    const html = leer(RESERVA_AQUI);
+    const ns = noscriptsDe(mainDe(html)).find((x) => x.includes('JavaScript'));
+    assert.ok(ns, 'falta el <noscript> del buscador');
+    assert.deepEqual(faltan(plano(ns), ['El buscador necesita JavaScript. Reserva por teléfono o WhatsApp al 698 148 323.']), []);
+    assert.match(ns, TEL, 'con tel:');
+    assert.match(ns, WA, 'con WhatsApp');
+    // las otras dos secciones, fuera del <noscript> y sin hidden
+    const fuera = sinNoscript(mainDe(html));
+    const t = plano(fuera);
+    assert.ok(t.includes('Cómo se paga'), '«Cómo se paga» se ve');
+    assert.match(t, /La casa entera, de noviembre a marzo/, '«La casa entera, de noviembre a marzo» se ve');
+    assert.match(fuera, LISTA_CONDICIONES, 'las condiciones se ven');
+    assert.deepEqual(faltan(t, ['Para grupos de hasta 22: todas las habitaciones, los salones, el comedor para treinta y la finca. Se pide por teléfono o WhatsApp.']), []);
+    // T07: las secciones son <section> con su id; ninguna sale con hidden
+    assert.doesNotMatch(fuera, /<section\b[^>]*\bhidden\b/, 'ninguna sección oculta sin JS');
+  });
+
+  // T07 · CA-25 (build)
+  test('003 CA-25 · la portada no carga js/mrplan.js ni datos-mrplan; solo /reserva-aqui/ y confirmacion.html los llevan', () => {
+    for (const rel of paginas003()) {
+      const html = leer(rel);
+      const lleva = scriptsDe(html).includes('js/mrplan.js') || datosDe(html, 'datos-mrplan') !== null;
+      // T08: confirmacion.html aún no existe en T07; paginas003() la añade cuando está
+      assert.equal(lleva, rel === RESERVA_AQUI || rel === CONFIRMACION, `${rel}: ${lleva ? 'carga' : 'no carga'} Mr Plan`);
+    }
+    const portada = leer('index.html');
+    assert.ok(!scriptsDe(portada).includes('js/mrplan.js'), 'la portada no carga mrplan.js');
+    assert.equal(datosDe(portada, 'datos-mrplan'), null, 'la portada sin datos-mrplan');
+  });
+
+  // T07 · CA-37
+  test('003 CA-37 · .condiciones es el mismo HTML en la portada y en /reserva-aqui/, y sale de parciales/condiciones.html', () => {
+    assert.ok(existe('parciales/condiciones.html'), 'falta parciales/condiciones.html');
+    for (const src of ['index.src.html', 'paginas/reserva-aqui.src.html']) {
+      const f = leer(src);
+      assert.match(f, /<!--\s*@incluye condiciones\s*-->/, `${src}: con @incluye condiciones`);
+      assert.doesNotMatch(f, LISTA_CONDICIONES, `${src}: sin la lista escrita a mano`);
+    }
+    const de = (rel) => conRaiz((LISTA_CONDICIONES.exec(leer(rel)) || [null])[0] || '');
+    const portada = de('index.html');
+    assert.ok(portada, 'la portada: falta .condiciones');
+    assert.equal(de(RESERVA_AQUI), portada);
+    for (const b of ['Anticipo del 25 %', 'Cancelación gratis', '¿Prefieres hablar?']) assert.ok(plano(portada).includes(b), `sin cambiar su texto: «${b}»`);
+  });
+
+  /* ================= T08 · confirmacion.html ================= */
+
+  // T08 · CA-13 (build)
+  test('003 CA-13 · confirmacion.html en la raíz (no confirmacion/), con noindex, su description, título, frase con enlace a Privacidad y #mrplan-cesta con su clase; ninguna página la enlaza', () => {
+    assert.ok(existe(CONFIRMACION), 'falta confirmacion.html en la raíz');
+    assert.ok(!existe('confirmacion/index.html'), 'es un fichero, no una carpeta');
+    const html = leer(CONFIRMACION);
+    assert.match(html, /<meta name="robots" content="noindex,nofollow">/);
+    assert.equal(tituloDe(html), 'Tu reserva · Casa de Casal');
+    assert.equal(descripcionDe(html), 'Revisa tu reserva en Casa de Casal, escribe tus datos y paga el anticipo del 25 % en el buscador de reservas de Mr Plan.');
+    assert.match(mainDe(html), /<h1\b[^>]*>Tu <em>reserva<\/em><\/h1>/);
+    assert.deepEqual(faltan(plano(mainDe(html)), ['Revisa tu reserva, escribe tus datos y paga el anticipo. Tus datos los trata Casa de Casal para gestionar la reserva y el cobro, con Mr Plan; más en Privacidad. Si algo no va bien, llámanos o escríbenos por WhatsApp al 698 148 323.']), []);
+    assert.match(mainDe(html), /<a\b[^>]*href="(?:\.\/)?privacidad\/"[^>]*>Privacidad<\/a>/, 'el enlace a Privacidad');
+    assert.match(html, /<div id="mrplan-cesta" class="elp_Contenido TBudgetV2Inc_Confirmacion_evnt">/);
+    assert.ok(datosDe(html, 'datos-mrplan'), 'con datos-mrplan');
+    assert.doesNotMatch(html, /class="portadilla\b/, 'sin portadilla');
+    assert.doesNotMatch(html, RE_SIGUE, 'sin «Sigue leyendo»');
+    assert.doesNotMatch(html, RE_TE_QUEDAS, 'sin «¿Te quedas?»');
+    // nadie la enlaza: solo la calcula mrplan.js (url_confirmacion), que no está en el HTML
+    for (const rel of paginas003()) {
+      const h = leer(rel);
+      assert.doesNotMatch(h, /href="[^"]*confirmacion/, `${rel}: enlaza a confirmacion.html`);
+      assert.ok(!h.replace(/<script\b[\s\S]*?<\/script>/gi, '').includes('confirmacion.html'), `${rel}: nombra confirmacion.html`);
+    }
+  });
+
+  // T08 · CA-19 (confirmacion.html)
+  test('003 CA-19 · confirmacion.html carga solo comun.js y mrplan.js (sin GSAP, Three.js, Lenis, Google Maps ni Open-Meteo)', () => {
+    const html = leer(CONFIRMACION);
+    const js = scriptsDe(html);
+    assert.deepEqual(js, ['js/comun.js', 'js/mrplan.js']);
+    for (const f of js) assert.doesNotMatch(leer(f), /open-meteo/i, `${f}: sin Open-Meteo`);
+    assert.doesNotMatch(html, /id="llegar"|class="map-consent|<iframe\b/, 'sin el mapa de Google');
+  });
+
+  /* ================= T09 · condiciones, pie, 301 y la Casa Pequena ================= */
+
+  // T09 · CA-14 (build)
+  test('003 CA-14 · ninguna entrada pendiente con spec 003; _redirects y .htaccess con los tres 301 de §3.6; /reserva-aqui/, /condiciones-de-reserva/ y confirmacion.html construidas', () => {
+    const mapa = mapaUrl();
+    assert.deepEqual(mapa.filter((e) => e.accion === 'pendiente' && e.spec === '003').map((e) => e.ruta), []);
+    const redirects = lineasDe('_redirects').map((l) => l.split(/\s+/));
+    const htaccess = lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch 301 '));
+    for (const [ruta, destino] of [['/politica-de-cancelacion-de-reservas/', '/condiciones-de-reserva/'], ['/reservas.html', '/reserva-aqui/'], ['/casapequena/reservas.html', '/reserva-aqui/']]) {
+      const e = mapa.find((x) => x.ruta === ruta);
+      assert.deepEqual([e.accion, e.destino, e.spec], ['301', destino, '003'], ruta);
+      assert.ok(redirects.some(([de, a, c]) => de === ruta && a === destino && c === '301'), `_redirects: ${ruta} → ${destino}`);
+      assert.ok(htaccess.some((l) => l.startsWith(`RedirectMatch 301 ^${sinBarraFinal(ruta).replace(/[.]/g, '\\.')}/?$ ${destino}`)), `.htaccess: ${ruta} → ${destino}`);
+    }
+    for (const ruta of ['/reserva-aqui/', '/condiciones-de-reserva/', '/confirmacion.html']) assert.ok(estaConstruida(ruta), `${ruta}: sin construir`);
+    for (const rel of [RESERVA_AQUI, CONDICIONES, CONFIRMACION]) assert.ok(existe(rel), `falta ${rel}`);
+  });
+
+  // T09 · CA-15
+  test('003 CA-15 · /condiciones-de-reserva/ con las frases de §3.5 y sin «RESERVA AHORA», «A Banca», «plazos» ni «Check-in»; el pie de todas las páginas la enlaza; /contactar/ también', () => {
+    const html = leer(CONDICIONES);
+    const t = plano(mainDe(html));
+    const FRASES = [
+      // «El anticipo»
+      'En Casa de Casal nos gustan las cosas sencillas, sin complicaciones.',
+      'Por eso te pedimos solamente un 25% de total de la reserva como anticipo.',
+      'El pago se hace con tarjeta de crédito, siguiendo la normativa europea.',
+      'Tras haber completado los datos de la reserva, recibirás en tu móvil un código para certificar la operación con tu banco.',
+      'Si lo prefieres puedes solicitar un número de cuenta y realizar una transferencia.',
+      'El plazo de pago es de 4 días.',
+      'También a través de Bizum.',
+      // «Si no puedes venir» (P-07: cuando llegue, su frase sustituye a «te devolvemos el dinero…»)
+      'Nunca se sabe, puede surgirte un imprevisto que te impida llegar.',
+      'En ese caso, te devolvemos el dinero si cancelas con más de 7 días antes de tu fecha de entrada.',
+      '¿Por qué los hoteles suelen dar 48 horas para anular la reserva sin penalización? Ubicación, ubicación, ubicación.',
+      'Tener un río de potenciales clientes pasando muy cerca, cada día, les garantiza que no quedarán colgados.',
+      'Las casas rurales en Galicia estamos en pueblos pequeños.',
+      'Te aseguro que salimos perdiendo con 7 días para cancelar sin recargo.',
+      'No podemos evitar ser así. Preferimos que nuestros huéspedes queden contentos.',
+      'Por eso, no te preocupes si al final no te da tiempo a recuperar el anticipo.',
+      'Te lo guardamos hasta que puedas venir para disfrutar de nuestras instalaciones en otra ocasión.',
+    ];
+    assert.deepEqual(faltan(t, FRASES), []);
+    for (const h of ['El anticipo', 'Si no puedes venir']) assert.match(mainDe(html), new RegExp(`<h2\\b[^>]*>${h}</h2>`), `apartado «${h}»`);
+    for (const re of [/reserva ahora/i, /A Banca/, /plazos/i, /check-in/i]) assert.doesNotMatch(t, re);
+    assert.match(mainDe(html), /<a\b[^>]*href="\.\.\/#reserva"[^>]*>Reservar<\/a>/, '«Reservar» a {{raiz}}#reserva');
+    assert.match(html, RE_TE_QUEDAS, 'con «¿Te quedas?»');
+    assert.doesNotMatch(html, RE_SIGUE, 'sin «Sigue leyendo»');
+    // el pie de todas las páginas: entre «Accesibilidad» y «Preferencias de cookies»
+    for (const rel of paginas003().filter((r) => r !== '404.html')) {
+      const legal = (/<div class="pie__legal">([\s\S]*?)<\/div>/.exec(leer(rel)) || [])[1];
+      assert.ok(legal, `${rel}: sin .pie__legal`);
+      // T09: con {{enlace:condiciones-de-reserva|Condiciones de reserva}} en parciales/pie.html
+      assert.match(legal, /Accesibilidad<\/a>\s*<a\b[^>]*\bhref="(?:\.\/|(?:\.\.\/)+)condiciones-de-reserva\/"[^>]*>Condiciones de reserva<\/a>\s*<button type="button" id="abrir-cookies">/, `${rel}: el pie enlaza a Condiciones de reserva`);
+    }
+    assert.match(mainDe(leer('contactar/index.html')), /<a\b[^>]*href="\.\.\/condiciones-de-reserva\/"/, '/contactar/: {{enlace:condiciones-de-reserva|…}} sale como enlace');
+  });
+
+  // T09 · CA-29
+  test('003 CA-29 · /casa-pequena-do-casal/ tiene «Ver fechas» a {{raiz}}#reserva, sin tipo, y sigue con su WhatsApp', () => {
+    const main = mainDe(leer('casa-pequena-do-casal/index.html'));
+    assert.match(main, /<a\b[^>]*href="\.\.\/#reserva"[^>]*>Ver fechas<\/a>/);
+    assert.doesNotMatch(main, /href="\.\.\/\?tipo=/, 'sin tipo: la Casa Pequena no es un tipo de habitaciones.json');
+    assert.match(main, WA, 'sigue con su WhatsApp');
+  });
+
+  // T09 · §3.5
+  test('003 §3.5 · /condiciones-de-reserva/: su <title> y su description, de 110 a 155 caracteres', () => {
+    const html = leer(CONDICIONES);
+    assert.equal(tituloDe(html), 'Condiciones de reserva · Casa de Casal');
+    const d = descripcionDe(html);
+    assert.equal(d, 'Cómo se paga el anticipo del 25 % al reservar en Casa de Casal, con tarjeta, transferencia o Bizum, y qué pasa si tienes que cancelar.');
+    assert.ok(d.length >= 110 && d.length <= 155, `description de ${d.length} caracteres`);
+  });
+
+  // T09 · §3.6
+  test('003 §3.6 · mapa-url.json: 58 entradas (23 301, 4 nueva, 7 pendiente, 24 pagina); .htaccess 23 RedirectMatch', () => {
+    const mapa = mapaUrl();
+    assert.equal(mapa.length, 58);
+    const cuenta = (a) => mapa.filter((e) => e.accion === a).length;
+    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 23, nueva: 4, pendiente: 7, pagina: 24 });
+    assert.deepEqual(validarMapa(mapa), []);
+    assert.equal(lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch 301 ')).length, 23);
+    // la nota nueva de /confirmacion.html (delta a la 001 §3.2)
+    assert.equal(mapa.find((e) => e.ruta === '/confirmacion.html').nota, 'Vuelta de Mr Plan: cesta, datos y pago');
+  });
+  // C-33.1 (2026-11-19): 44 líneas 301; las dos rutas de fichero (/reservas.html y
+  // /casapequena/reservas.html) no llevan la forma «/x.html/». .htaccess sí lleva las 23.
+  test('003 §3.6 · _redirects 44 líneas 301 (C-33)', () => {
+    assert.equal(lineasDe('_redirects').filter((l) => /\s301$/.test(l.trim())).length, 44);
+  });
+
+  /* ================= T10 · cookies, privacidad, aviso legal y accesibilidad ================= */
+
+  // T10 · CA-17 (si se cumple P-31, la parte de YouTube sale de aquí, de la nota y de la spec)
+  test('003 CA-17 · /cookies/, el aviso de cookies, /privacidad/, /aviso-legal/ y /accesibilidad/ con las frases de §3.9', () => {
+    const texto = (slug) => plano(mainDe(leer(`${slug}/index.html`)));
+    // el aviso de cookies, en todas las páginas que lo llevan
+    const AVISO = 'Esta web no usa cookies propias de análisis ni de publicidad. Guarda en tu navegador que has visto este aviso; el mapa de Google, el tiempo del Pico y el buscador de reservas (que carga YouTube y sus cookies) solo se cargan si los pides o al llegar a su sección.';
+    for (const rel of paginas003()) {
+      const aviso = (/<div class="cookies"[\s\S]*?\n<\/div>/.exec(leer(rel)) || [])[0];
+      if (aviso) assert.deepEqual(faltan(plano(aviso), [AVISO]), [], `${rel}: el aviso de cookies`);
+    }
+    const cookies = texto('cookies');
+    assert.deepEqual(faltan(cookies, [
+      'cdc-mrplan (almacenamiento de la sesión): recuerda que has pedido abrir el buscador de reservas, para no volver a preguntártelo en la misma visita. Es técnica y se borra sola al cerrar el navegador.',
+      'Mr Plan (el buscador de reservas, de RuralGest): solo se carga si pulsas «Ver disponibilidad y precio», «Buscar estas fechas», «Abrir el buscador» o «Ver tu reserva», y en la misma visita ya no vuelve a preguntar. Carga sus programas desde mrplan.es y ruralgest.net, las letras de Google Fonts y la API de YouTube (Google), que instala cookies para medir visitas y personalizar publicidad: VISITOR_INFO1_LIVE, VISITOR_PRIVACY_METADATA, __Secure-YNID y __Secure-ROLLOUT_TOKEN, de seis meses, e YSC, que se borra al cerrar el navegador. Google puede tratar esos datos fuera de la Unión Europea. Mr Plan guarda en tu navegador TBudget_versionMotor, iDB_MrPlan_activo y lsf_HerenciaFechas (las fechas que buscaste y tu cesta). Si no las quieres, reserva por teléfono o WhatsApp. Para retirar tu permiso, pulsa «Preferencias de cookies» en el pie; para borrar las cookies de YouTube que ya estén puestas, bórralas desde la configuración de tu navegador (cookies del sitio youtube.com).',
+    ]), []);
+    for (const x of ['cdc-mrplan', 'Mr Plan', 'VISITOR_INFO1_LIVE', 'VISITOR_PRIVACY_METADATA', '__Secure-YNID', '__Secure-ROLLOUT_TOKEN', 'YSC', 'TBudget_versionMotor', 'iDB_MrPlan_activo', 'lsf_HerenciaFechas', 'Preferencias de cookies']) assert.ok(cookies.includes(x), `/cookies/: «${x}»`);
+    const priv = texto('privacidad');
+    assert.deepEqual(faltan(priv, [
+      'Si reservas en la web, tus datos (nombre, correo, móvil, fechas y el pago) los escribes en el buscador de Mr Plan, de RuralGest, que los recibe y los guarda por cuenta de Casa de Casal para gestionar la reserva y el cobro. Esta web no los lee ni los guarda. El pago con tarjeta lo confirma tu banco.',
+      'Con RuralGest (Mr Plan), que guarda los datos de las reservas por nuestra cuenta, y con tu banco o la entidad que procese el pago. Si abres el buscador de reservas, YouTube (Google) recibe tu dirección IP y pone sus cookies (más en Cookies). Con nadie más, salvo obligación legal. Si nos escribes por WhatsApp, ese servicio trata el mensaje según sus propias políticas.',
+      'Tres marcas técnicas, sin ningún dato personal:',
+    ]), []);
+    assert.ok(priv.includes('cdc-mrplan'), '/privacidad/: la lista nombra cdc-mrplan');
+    const legal = texto('aviso-legal');
+    assert.deepEqual(faltan(legal, [
+      'Las reservas y los pagos se hacen en el buscador de Mr Plan (RuralGest), que se abre dentro de esta web con sus propias condiciones. Las de la estancia (anticipo y cancelación) están en Condiciones de reserva.',
+      'Esta web informa sobre Casa de Casal y permite reservar directamente.',
+    ]), []);
+    assert.match(mainDe(leer('aviso-legal/index.html')), /<a\b[^>]*href="\.\.\/condiciones-de-reserva\/"[^>]*>Condiciones de reserva<\/a>/, '/aviso-legal/: el enlace a Condiciones de reserva');
+    for (const [slug, t] of [['privacidad', priv], ['aviso-legal', legal]]) {
+      assert.doesNotMatch(t, /demostraci[oó]n/i, `/${slug}/: «demostración»`);
+      assert.ok(!t.includes('Con nadie, salvo obligación legal.'), `/${slug}/: «Con nadie, salvo obligación legal.» a secas`);
+    }
+    assert.ok(!legal.includes('enseña cómo será la reserva directa'), '/aviso-legal/: la frase vieja');
+    assert.deepEqual(faltan(texto('accesibilidad'), ['El buscador de reservas es un servicio de Mr Plan y su accesibilidad no depende de esta web. Si te cuesta usarlo, reserva por teléfono o WhatsApp al 698 148 323.']), []);
+    // los textos de los legales se cambian en scripts/legales.mjs (regenera las fuentes)
+    for (const x of ['cdc-mrplan', 'RuralGest', 'Tres marcas técnicas']) assert.ok(leer('scripts/legales.mjs').includes(x), `scripts/legales.mjs: «${x}»`);
+    // «Preferencias de cookies» borra la marca cdc-mrplan (§3.9): sin esto, retirar el permiso no hace nada y /cookies/ lo promete
+    const comun = leer('js/comun.js');
+    assert.match(comun, /sessionStorage\.removeItem\('cdc-mrplan'\)/, 'comun.js: borra cdc-mrplan');
+    assert.match(comun, /abrir\.addEventListener\('click', \(\) => \{ retirarMrplan\(\);/, 'comun.js: «Preferencias de cookies» llama a retirarMrplan');
   });
 }

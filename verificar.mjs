@@ -1,12 +1,19 @@
 /* Verificación de la web de Casa de Casal (Playwright, bajando con la rueda).
    Uso: node verificar.mjs [--capturas] [--final] [--solo 5,12]
+        node verificar.mjs --estaticas
         node verificar.mjs --publicar [base]
         node verificar.mjs --dominio
    --capturas → capturas en ./pruebas/
-   --final    → cada PENDIENTE (criterio de la spec 001 aún sin comprobar) cuenta como fallo
+   --final    → cada PENDIENTE (criterio de una spec aún sin comprobar) cuenta como fallo
    --solo     → solo esas secciones del navegador (los números que se imprimen),
                 para no repetir la pasada entera al arreglar una; la 0, la de los
                 archivos, va siempre. La pasada buena es la entera.
+   --estaticas → solo la sección 0 (archivos y comprobaciones estáticas), sin
+                abrir el navegador: para ir arreglando sin cargar la CPU.
+   Las páginas salen de datos/mapa-url.json (spec 002 CA-20): las «pagina» y
+   «nueva» construidas, y el 404. Se recorren con la rueda hasta el pie una
+   sola vez, sin prefijo (sección 15); con el prefijo del escaparate solo se
+   piden con sus recursos y se miran los estados (sección 9, spec 002 §9).
    --publicar → sin navegador: la pasada antes de mandar commits al escaparate
                 (spec 001 §8 y §9, plan PD-9). Mira los commits desde `base`
                 (por defecto escaparate/master) hasta HEAD. Avisa, sin fallar,
@@ -28,6 +35,8 @@ import { execFileSync } from 'node:child_process';
 import { vaEnDocs, enlacesADocumentos } from './scripts/lib/documentos.mjs';
 import { zonasVacias } from './scripts/lib/habitaciones.mjs';
 import { pendientesDeLaWeb, lineasPendientes } from './scripts/lib/pendientes.mjs';
+import { leerMapa, estaConstruida } from './scripts/lib/mapa-url.mjs';
+import { RE_MRPLAN } from './scripts/lib/mrplan.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 
@@ -46,6 +55,18 @@ if (process.argv.includes('--dominio')) {
 }
 
 /* ================= --publicar: commits y datos, sin navegador ================= */
+/* Commits que la regla «código o documentos, nunca los dos» se salta, por su
+   hash entero. Solo con una decisión de Álvaro en DECISIONES.md, y nunca se
+   pasan al escaparate con cherry-pick: su parte de código se lleva a mano. */
+const SALTAR_EN_PUBLICAR = new Map([
+  // C-25 (b), 2026-11-18: P17 mezcló scripts/rendimiento.mjs con la línea
+  // «Decidida» de C-24 en DECISIONES.md. La historia no se reescribe; al
+  // escaparate va solo scripts/rendimiento.mjs, nunca DECISIONES.md.
+  ['e8f0a62139cdf41e3e704d69b1638ac5843e2469', 'C-25 (b): al escaparate solo scripts/rendimiento.mjs, a mano'],
+  // C-36.1 (a), 2026-11-19: el cierre de C-33 mezcló scripts/pruebas-build.mjs
+  // con spec.md y tasks.md de la 003. Al escaparate, nunca specs/.
+  ['e0ffad1616760a568d7ec13676aaa632f71f4493', 'C-36.1 (a): al escaparate solo scripts/pruebas-build.mjs, a mano'],
+]);
 if (process.argv.includes('--publicar')) {
   const sig = process.argv[process.argv.indexOf('--publicar') + 1];
   const base = sig && !sig.startsWith('--') ? sig : 'escaparate/master';
@@ -60,6 +81,7 @@ if (process.argv.includes('--publicar')) {
     const asunto = resto.join('\t');
     const ficheros = git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', h).split('\n').filter(Boolean);
     n++;
+    if (SALTAR_EN_PUBLICAR.has(h)) { console.log(`  AVISO  ${h.slice(0, 7)} «${asunto}» se salta (${SALTAR_EN_PUBLICAR.get(h)})`); continue; }
     const esDocs = /^docs:/.test(asunto);
     const fuera = esDocs ? ficheros.filter((f) => !vaEnDocs(f)) : ficheros.filter(vaEnDocs);
     if (fuera.length) malos.push(`${h.slice(0, 7)} «${asunto}»: ` + (esDocs ? 'es «docs:» y toca código: ' : 'no es «docs:» y toca documentos: ') + fuera.join(', '));
@@ -92,6 +114,8 @@ const argSolo = process.argv.includes('--solo') ? process.argv[process.argv.inde
 if (argSolo !== null && !/^\d+(,\d+)*$/.test(argSolo)) { console.error('--solo necesita los números de las secciones: --solo 5,12'); process.exit(2); }
 // la pasada final es la entera: --final con --solo daría por buena una pasada a medias
 if (argSolo !== null && FINAL) { console.error('--final va sin --solo: la pasada final es la entera'); process.exit(2); }
+const ESTATICAS = process.argv.includes('--estaticas');
+if (ESTATICAS && (FINAL || argSolo !== null)) { console.error('--estaticas va sola: no abre el navegador'); process.exit(2); }
 const SOLO = argSolo !== null ? new Set(argSolo.split(',')) : null;
 const toca = (n) => !SOLO || SOLO.has(String(n));
 const DIR_CAP = path.join(RAIZ, 'pruebas');
@@ -124,10 +148,12 @@ const servidor = http.createServer((req, res) => {
   servir(path.join(RAIZ, '404.html'), 404);
 });
 servidor.on('error', (e) => { console.error(`El puerto ${PUERTO} está ocupado (¿otra sesión?): ${e.message}`); process.exit(2); });
-await new Promise((r) => servidor.listen(PUERTO, r));
 const ORIGEN = `http://localhost:${PUERTO}`;
 const BASE = ORIGEN + '/';
-console.log('sirviendo en ' + BASE + ' y en ' + ORIGEN + PREFIJO);
+if (!ESTATICAS) {
+  await new Promise((r) => servidor.listen(PUERTO, r));
+  console.log('sirviendo en ' + BASE + ' y en ' + ORIGEN + PREFIJO);
+}
 
 const fallos = [];
 let nOk = 0;
@@ -141,6 +167,7 @@ const pendiente = (ca, texto) => {
   console.log('  PENDIENTE  ' + ca + ' · ' + texto);
   if (FINAL) fallos.push('PENDIENTE ' + ca + ' · ' + texto);
 };
+const soloEstados = (errores) => errores.filter((e) => /^\d{3} /.test(e));   // de page._errores, las respuestas 4xx/5xx
 const cap = async (page, nombre, op) => { if (CAPTURAS) await page.screenshot({ path: path.join(DIR_CAP, nombre + '.png'), ...(op || {}) }); };
 const LLAVE = 'casal-cookies';
 const sinCookies = () => { try { localStorage.setItem('casal-cookies', 'si'); } catch (e) {} };
@@ -155,7 +182,7 @@ const CDN = {
 };
 const CACHE = path.join(os.tmpdir(), 'neixon-cdn');   // la misma copia que usan las otras webs
 fs.mkdirSync(CACHE, { recursive: true });
-for (const [n, u] of Object.entries(CDN)) {
+for (const [n, u] of ESTATICAS ? [] : Object.entries(CDN)) {
   const f = path.join(CACHE, n);
   if (!fs.existsSync(f)) {
     const r = await fetch(u);
@@ -166,10 +193,67 @@ for (const [n, u] of Object.entries(CDN)) {
 const RE_CDN = /(gsap\.min|ScrollTrigger\.min|lenis\.min)\.js$/;
 const local = (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(CACHE, r.request().url().split('/').pop())) });
 
+/* PD-8 (spec 003, CA-28): Mr Plan simulado. Nada sale a la red hacia Mr Plan,
+   RuralGest ni YouTube: en cada contexto, una ruta siempre puesta para esos
+   nombres de máquina (y los de YouTube que cargan sus vídeos:
+   youtube-nocookie.com, youtu.be, ytimg.com) que solo responde con un
+   script falso o corta, nunca continue. Cada petición a esos nombres se
+   cuenta al verla (ctx.on('request')) y en la ruta, que la apunta; una que
+   llega a tener respuesta (requestfinished) sin haber pasado por la ruta
+   habría salido a la red, y CA-28, al final, mira que no hay ninguna. (Una
+   vista y no atendida, porque el contexto se cerró antes, se quedó parada
+   en el navegador: tampoco salió.)
+   Modos (opción mrplan de nueva()):
+   - 'cortar' (por defecto) y 'caido': abort();
+   - 'falso': el script del buscador pinta dentro de .TEwsWidgetInc un texto,
+     un <input> y una copia de los atributos del widget en data- (para
+     comprobarlos); el de la cesta, un texto y un <input> en #mrplan-cesta;
+   - 'vacio': un script que no pinta nada;
+   - 'tarde': el falso, a los 20 s (setTimeout: el clock lo adelanta).
+   Lo que no es uno de los dos scripts de datos/mrplan.json se corta siempre. */
+const MP = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'mrplan.json'), 'utf8'));
+const esMrPlan = (url) => { try { return RE_MRPLAN.test(new URL(url).hostname); } catch (e) { return false; } };
+const MRPLAN_RED = { vistas: 0, enRuta: 0, aLaRed: [] };
+const ATENDIDAS = new WeakSet();   // las peticiones que ha atendido la ruta
+const PINTA_BUSCADOR = `(function () {
+  var w = document.querySelector('#mrplan .TEwsWidgetInc');
+  if (!w) return;
+  var p = document.createElement('div');
+  p.className = 'mrplan-falso';
+  for (var i = 0; i < w.attributes.length; i++) p.setAttribute('data-' + w.attributes[i].name.toLowerCase(), w.attributes[i].value);
+  p.appendChild(document.createTextNode('Buscador de prueba'));
+  p.appendChild(document.createElement('input'));
+  w.appendChild(p);
+})();`;
+const PINTA_CESTA = `(function () {
+  var c = document.getElementById('mrplan-cesta');
+  if (!c) return;
+  var p = document.createElement('div');
+  p.className = 'mrplan-falso';
+  p.appendChild(document.createTextNode('Cesta de prueba'));
+  p.appendChild(document.createElement('input'));
+  c.appendChild(p);
+})();`;
+const MODOS_MRPLAN = ['cortar', 'caido', 'falso', 'vacio', 'tarde'];
+const rutaMrPlan = (modo) => (r) => {
+  MRPLAN_RED.enRuta++;
+  ATENDIDAS.add(r.request());
+  const u = r.request().url();
+  const pinta = u === MP.buscador.script ? PINTA_BUSCADOR : u === MP.confirmacion.script ? PINTA_CESTA : null;
+  if (!pinta || modo === 'cortar' || modo === 'caido') return r.abort();
+  const body = modo === 'vacio' ? '' : modo === 'tarde' ? `setTimeout(function () { ${pinta} }, 20000);` : pinta;
+  return r.fulfill({ status: 200, contentType: 'text/javascript', body });
+};
+
 /* Un contexto nuevo (navegador limpio). Movimiento reducido salvo con
-   { movimiento: true }, que solo piden las pruebas del movimiento. */
-async function nueva(op = {}, { cdn = 'local', script, tiempo = 'ok', movimiento = false, letras = 'vacias' } = {}) {
+   { movimiento: true }, que solo piden las pruebas del movimiento. Mr Plan,
+   siempre simulado (PD-8): ctx._mrplan lleva las direcciones pedidas. */
+async function nueva(op = {}, { cdn = 'local', script, tiempo = 'ok', movimiento = false, letras = 'vacias', mrplan = 'cortar' } = {}) {
+  if (!MODOS_MRPLAN.includes(mrplan)) throw new Error(`nueva(): mrplan «${mrplan}» no es ${MODOS_MRPLAN.join(', ')}`);
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: movimiento ? 'no-preference' : 'reduce', ...op });
+  ctx._mrplan = [];
+  ctx.on('request', (q) => { if (esMrPlan(q.url())) { MRPLAN_RED.vistas++; ctx._mrplan.push(q.url()); } });
+  ctx.on('requestfinished', (q) => { if (esMrPlan(q.url()) && !ATENDIDAS.has(q)) MRPLAN_RED.aLaRed.push(q.url()); });
   // el 3D del Pico no se pinta con Playwright (../CLAUDE.md): sin Three.js se queda el dibujo
   await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@/, (r) => r.abort());
   if (cdn === 'local') await ctx.route(RE_CDN, local);
@@ -179,6 +263,8 @@ async function nueva(op = {}, { cdn = 'local', script, tiempo = 'ok', movimiento
   if (letras !== 'reales') await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await ctx.route(/wa\.me|google\.com\/maps/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>fuera</p>' }));
   await ctx.route(/api\.open-meteo\.com/, (r) => (tiempo === 'ok' ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(TIEMPO), headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
+  // la última: las rutas de Playwright que se ponen después mandan, así que ninguna otra se adelanta a esta
+  await ctx.route((u) => RE_MRPLAN.test(u.hostname), rutaMrPlan(mrplan));
   if (script) await ctx.addInitScript(script);
   const page = await ctx.newPage();
   page._errores = [];
@@ -214,12 +300,68 @@ const esperarCortina = async (page, extra = 500) => {
   await page.waitForTimeout(extra);
 };
 
+/* El contraste que se pinta de verdad (WCAG 2) de cada texto dentro de `sel`:
+   el color calculado sobre el fondo que tiene detrás, con sus transparencias.
+   En el SVG del mapa, el fondo de la etiqueta es su halo (paint-order: stroke).
+   Se evalúa en la página (page.evaluate(MEDIR, sel)); lo usan la sección 14 y
+   la 20 (spec 003 CA-22). */
+const MEDIR = (sel) => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  const rgba = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const sobre = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+  const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const fondo = (el) => {
+    const capas = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      // una foto o un degradado detrás: no se sabe qué color toca a cada letra, así que no se da por bueno
+      if (s.backgroundImage !== 'none') return { imagen: e.className || e.tagName };
+      const c = rgba(s.backgroundColor);
+      if (c[3] > 0) { capas.push(c); if (c[3] >= 1) break; }
+    }
+    return { c: capas.reduceRight((b, a) => sobre(a, b), [255, 255, 255, 1]) };
+  };
+  const res = [];
+  for (const raizSel of document.querySelectorAll(sel)) for (const el of [raizSel, ...raizSel.querySelectorAll('*')]) {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    if (r.width < 3 || r.height < 3 || s.visibility !== 'visible' || el.closest('[hidden]')) continue;
+    let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+    if (op < 0.05) continue;
+    const enSvg = el instanceof SVGElement;
+    const tinta = rgba(enSvg ? s.fill : s.color); tinta[3] *= op;
+    let detras;
+    if (enSvg && /^stroke/.test(s.paintOrder) && s.stroke !== 'none' && parseFloat(s.strokeWidth) >= 2) detras = { c: sobre(rgba(s.stroke), fondo(el.closest('svg')).c || [255, 255, 255, 1]) };
+    else detras = fondo(el);
+    const texto = el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (detras.imagen) { res.push({ texto, imagen: detras.imagen }); continue; }
+    res.push({ texto, r: Math.round(ratio(sobre(tinta, detras.c), detras.c) * 100) / 100 });
+  }
+  return res;
+};
+
 /* ================= 0. archivos ================= */
 console.log('\n0. Archivos');
-/* Las páginas de CA-1 (spec 001 §10): la portada, las de acogida, los legales y el 404 */
-const PAGINAS = ['index.html', 'tu-habitacion/index.html', 'pico-sacro-v2/index.html', 'entorno/index.html',
-  'aviso-legal/index.html', 'privacidad/index.html', 'cookies/index.html', 'accesibilidad/index.html', '404.html'];
+/* Las páginas (spec 002 CA-20): de datos/mapa-url.json, las «pagina» y «nueva»
+   construidas (estaConstruida: existe su fuente), en el orden del mapa, y el
+   404. Ninguna lista escrita a mano: una página nueva entra sola. */
+const MAPA = leerMapa(RAIZ);
+const SALIDA_DE = (ruta) => (ruta === '/' ? 'index.html' : ruta.endsWith('/') ? ruta.slice(1) + 'index.html' : ruta.slice(1));   // '/entorno/' → 'entorno/index.html'
+const PAGINAS = [...MAPA.filter((e) => (e.accion === 'pagina' || e.accion === 'nueva') && estaConstruida(e.ruta, RAIZ, MAPA)).map((e) => SALIDA_DE(e.ruta)), '404.html'];
 const URL_DE = (f) => f.replace(/index\.html$/, '');   // 'entorno/index.html' → 'entorno/'
+{
+  // y no queda ninguna página generada fuera de la lista (una vieja que ya es 301, una sin entrada en el mapa)
+  const sueltas = fs.readdirSync(RAIZ, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith('.') && d.name !== 'node_modules' && fs.existsSync(path.join(RAIZ, d.name, 'index.html')))
+    .map((d) => d.name + '/index.html').filter((f) => !PAGINAS.includes(f));
+  comprobar(PAGINAS[0] === 'index.html' && PAGINAS.length > 2 && sueltas.length === 0, `CA-20 · las ${PAGINAS.length} páginas salen de mapa-url.json (las construidas y el 404) y no hay ninguna generada fuera de la lista`, { sueltas });
+  // la otra mitad de CA-20: pruebas-build.mjs no lleva escritas las cuentas de la 001 (9 «301», 18 líneas, «En la web»)
+  const pb = fs.readFileSync(path.join(RAIZ, 'scripts', 'pruebas-build.mjs'), 'utf8');
+  const viejas = [/En la web/, /\b(?:9|18|47)\s+(?:`?301`?|l[ií]neas|entradas|redirecciones)\b/].filter((re) => re.test(pb)).map(String);
+  comprobar(viejas.length === 0, 'CA-20 · pruebas-build.mjs no lleva escritas las cuentas viejas de la 001', viejas);
+}
 for (const f of PAGINAS) {
   if (!fs.existsSync(path.join(RAIZ, f))) { mal(`${f}: no existe (¿falta node construir.mjs?)`); continue; }
   const s = fs.readFileSync(path.join(RAIZ, f), 'utf8');
@@ -279,7 +421,9 @@ comprobar(!/\b100dvh\b/.test(css.replace(/\.menu-movil \{[^}]*\}/, '')), 'dvh so
      archivo es de los alojamientos que ella recomienda en su página de hoteles. */
   const fotos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/fotos.json'), 'utf8'));
   const nombres = new Set(fotos.map((f) => f.nombre));
-  const AJENOS = /Cantaruxa|Cristosende|Torre do R[ií]o|Lar de Donas|Pi[ñn]eiro|Labrada|Casa Camino/i;
+  // los de su página de hoteles (001) y, desde la spec 002 (CA-19), los alojamientos de CA-9
+  const AJENOS = new RegExp(['Cantaruxa', 'Cristosende', 'Torre do R[ií]o', 'Lar de Donas', 'Pi[ñn]eiro', 'Labrada', 'Casa Camino',
+    'V[ií]a Stellae', 'Casa Ma[ñn]oso', 'Casa Casarellos', 'Pazo Bendoiro', 'Trasfontao', 'Fuentemayor', 'Ecohotel', 'Hotel Victorino', 'Alojamiento rural Pazos'].join('|'), 'i');
   const malas = [];
   for (const f of PAGINAS) {
     const s = fs.readFileSync(path.join(RAIZ, f), 'utf8');
@@ -301,7 +445,83 @@ comprobar(!/\b100dvh\b/.test(css.replace(/\.menu-movil \{[^}]*\}/, '')), 'dvh so
     if (foto ? !nombres.has(foto[1]) : !/(?:^|\/)marca\/[^/]+\.png$/.test(m[1])) malas.push(`css/${hoja}: ${m[1]} no es una foto de fotos.json ni una pieza del logo`);
   }
   for (const f of fotos) if (!/^(web|booking|patricia)\//.test(f.origen) || AJENOS.test(f.origen)) malas.push(`fotos.json: «${f.nombre}» sale de ${f.origen}`);
-  comprobar(malas.length === 0, `CA-23 · las ${PAGINAS.length} páginas solo piden fotos de Casa de Casal (su web, Booking o Patricia; ninguna de otros alojamientos ni generada)`, malas);
+  comprobar(malas.length === 0, `CA-23 (001) y CA-19 (002) · las ${PAGINAS.length} páginas solo piden fotos de Casa de Casal (su web, Booking o Patricia; ninguna de otros alojamientos ni generada) y no nombran a ninguno de los ${AJENOS.source.split('|').length} alojamientos ajenos`, malas);
+}
+{
+  /* spec 002 §3.6 y §9: cada {{enlace:slug#ancla|…}} de paginas/ apunta a un id
+     que existe en la página destino (si no está construida, sale como texto y
+     no hay ancla que mirar). Y, ya en lo generado, cada enlace interno con
+     ancla de cada página (los del pie, el menú y la portada incluidos). */
+  const idsDe = new Map();
+  const ids = (f) => { if (!idsDe.has(f)) idsDe.set(f, new Set(fs.existsSync(path.join(RAIZ, f)) ? [...fs.readFileSync(path.join(RAIZ, f), 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]) : [])); return idsDe.get(f); };
+  const malas = [];
+  let n = 0;
+  for (const src of fs.readdirSync(path.join(RAIZ, 'paginas')).filter((x) => x.endsWith('.src.html'))) {
+    for (const m of fs.readFileSync(path.join(RAIZ, 'paginas', src), 'utf8').matchAll(/\{\{enlace:([a-z0-9-]+)#([^|}]*)\|/g)) {
+      n++;
+      if (!estaConstruida(`/${m[1]}/`, RAIZ, MAPA)) continue;
+      if (!ids(`${m[1]}/index.html`).has(m[2])) malas.push(`paginas/${src}: {{enlace:${m[1]}#${m[2]}|…}}: /${m[1]}/ no tiene id="${m[2]}"`);
+    }
+  }
+  let nGen = 0;
+  for (const f of PAGINAS) {
+    for (const m of fs.readFileSync(path.join(RAIZ, f), 'utf8').matchAll(/<a\b[^>]*\shref="([^"]*#[^"]+)"/g)) {
+      const [conConsulta, ancla] = m[1].split('#');
+      const camino = conConsulta.split('?')[0];
+      if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(camino)) continue;   // de fuera
+      nGen++;
+      let destino = f;
+      if (camino) {
+        const r = camino.startsWith('/') ? camino : path.posix.join('/', path.posix.dirname(f), camino);
+        destino = r === '/' || r.endsWith('/') ? r.slice(1) + 'index.html' : r.slice(1);
+        if (path.posix.extname(destino) === '') destino += '/index.html';
+      }
+      let id = ancla;
+      try { id = decodeURIComponent(ancla); } catch (e) { /* un % suelto: se busca tal cual */ }
+      if (!ids(destino).has(id)) malas.push(`${f}: href="${m[1]}": ${destino} no tiene id="${ancla}"`);
+    }
+  }
+  comprobar(malas.length === 0, `§3.6 · los ${n} {{enlace:slug#ancla}} de paginas/ y los ${nGen} enlaces internos con ancla de las páginas llevan a un id que existe`, malas);
+}
+{
+  /* spec 002 §8 (plan PD-8): en todas las páginas construidas de mapa-url.json,
+     los enlaces a otras webs dentro de <main>, salvo los de #llegar (de la 001;
+     CA-15 lo quiere idéntico), se abren en otra pestaña con rel noopener
+     (C-23, opción b: también la portada y los legales). */
+  const INTERIORES = MAPA.filter((e) => estaConstruida(e.ruta, RAIZ, MAPA)).map((e) => SALIDA_DE(e.ruta));
+  const malos = [];
+  let n = 0;
+  for (const f of INTERIORES) {
+    const main = /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(fs.readFileSync(path.join(RAIZ, f), 'utf8'));
+    if (!main) { malos.push(`${f}: no tiene <main>`); continue; }
+    for (const m of main[1].replace(/<section\b[^>]*\bid="llegar"[\s\S]*?<\/section>/, '').matchAll(/<a\b([^>]*)>/g)) {
+      const href = (/\shref="([^"]*)"/.exec(m[1]) || [])[1] || '';
+      if (!/^(https?:)?\/\//i.test(href)) continue;
+      n++;
+      const rel = (/\srel="([^"]*)"/.exec(m[1]) || [])[1] || '';
+      if (!/\starget="_blank"/.test(m[1]) || !/\bnoopener\b/.test(rel)) malos.push(`${f}: ${href}`);
+    }
+  }
+  comprobar(INTERIORES.length > 0 && malos.length === 0, `§8 · en las ${INTERIORES.length} páginas, los ${n} enlaces de fuera en <main> (sin #llegar) llevan target="_blank" y rel con noopener`, malos);
+}
+{
+  /* spec 002 CA-4, la parte que no necesita navegador: ningún enlace interno
+     de ninguna página lleva a una dirección 301, pendiente o no construida
+     (la de las peticiones va en las secciones 9 y 15). */
+  const porRuta = new Map(MAPA.map((e) => [e.ruta, e]));
+  const malos = [];
+  for (const f of PAGINAS) {
+    for (const m of fs.readFileSync(path.join(RAIZ, f), 'utf8').matchAll(/<a\b[^>]*\shref="([^"]+)"/g)) {
+      const camino = m[1].split(/[?#]/)[0];
+      if (!camino || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(camino)) continue;
+      let r = camino.startsWith('/') ? camino : path.posix.join('/', path.posix.dirname(f), camino);
+      if (camino.endsWith('/') && !r.endsWith('/')) r += '/';
+      const e = porRuta.get(r) || porRuta.get(r + '/');
+      if (!e) continue;   // un archivo (lo mira «existen los archivos que enlaza»)
+      if (e.accion === '301' || e.accion === 'pendiente' || !estaConstruida(e.ruta, RAIZ, MAPA)) malos.push(`${f}: ${m[1]} → ${e.ruta} (${e.accion === '301' || e.accion === 'pendiente' ? e.accion : 'sin construir'})`);
+    }
+  }
+  comprobar(malos.length === 0, `CA-4 · ningún enlace interno de las ${PAGINAS.length} páginas lleva a un 301, un pendiente o una página sin construir`, malos);
 }
 {
   /* CA-24: este mismo script cumple las reglas de Playwright de ../CLAUDE.md
@@ -313,6 +533,12 @@ comprobar(!/\b100dvh\b/.test(css.replace(/\.menu-movil \{[^}]*\}/, '')), 'dvh so
   const escalas = [...yo.matchAll(/deviceScaleFactor:\s*([\d.]+)/g)].map((m) => +m[1]);
   comprobar(!prohibidas.test(yo) && escalas.length > 0 && escalas.every((e) => e === 1) && (yo.match(/chromium\.launch\(/g) || []).length === 1 && /\}\s*finally\s*\{\s*await browser\.close\(\)/.test(yo),
     'CA-24 · verificar.mjs: sin WebGL por software ni esperas al 3D, escala 1, un navegador y cerrado en el finally', { escalas });
+}
+
+if (ESTATICAS) {
+  console.log(`\n--estaticas: ${nOk} bien, ${fallos.length} mal (sin navegador; la pasada buena es la entera)`);
+  if (fallos.length) { console.log(fallos.map((f) => ' - ' + f).join('\n')); process.exit(1); }
+  process.exit(0);
 }
 
 /* Un solo navegador para todo el script, cerrado en el finally aunque una
@@ -448,11 +674,37 @@ console.log('\n3. Habitaciones');
   await page.goto(BASE);
   await esperarCortina(page);
   await bajarA(page, '.seccion', 120);
-  comprobar(await page.evaluate(() => document.querySelector('.seccion').classList.contains('es-trazada')), 'el tejado del dibujo se traza al llegar');
-  // las nueve zonas fijas ya no aplican: las ventanas salen de datos/habitaciones.json (CA-15, sección 11);
+  // las partes del plano y de los lados salen de datos/habitaciones.json (CA-15, sección 11);
   // las fichas y su «Ver fechas» están en /tu-habitacion/ (CA-13, sección 11)
+  // los dos lados (spec 001 §3.4.4): A abierto; la pestaña B lo cambia y la flecha vuelve a A con el foco
+  const ver = () => page.evaluate(() => ['lado-a', 'lado-b'].map((id) => getComputedStyle(document.getElementById(id)).display !== 'none').join());
+  const inicio = await ver();
+  await page.click('#lado-b-pest');
+  const conB = await ver();
+  await page.keyboard.press('ArrowLeft');
+  const vuelta = { ver: await ver(), foco: await page.evaluate(() => document.activeElement?.id) };
+  comprobar(inicio === 'true,false' && conB === 'false,true' && vuelta.ver === 'true,false' && vuelta.foco === 'lado-a-pest', '§3.4.4 · los dos lados: A abierto, la pestaña B lo cambia y la flecha vuelve a A con el foco', { inicio, conB, vuelta });
+  // B del plano abre su lado y lleva a él, con el foco en su pestaña
+  await bajarA(page, '#plano', 120);
+  await page.click('.seccion__lado[data-pest="lado-b-pest"]');
+  await page.waitForFunction(() => { const r = document.getElementById('fachadas').getBoundingClientRect(); return r.top > -10 && r.top < innerHeight * 0.5; }, null, { timeout: 4000 }).catch(() => {});
+  const trasB = { ver: await ver(), foco: await page.evaluate(() => document.activeElement?.id), top: await page.evaluate(() => Math.round(document.getElementById('fachadas').getBoundingClientRect().top)) };
+  comprobar(trasB.ver === 'false,true' && trasB.foco === 'lado-b-pest' && trasB.top > -10 && trasB.top < 450, '§3.4.4 · B del plano abre el lado de la terraza común y lleva a él', trasB);
   await cap(page, '03-habitaciones');
   comprobar(page._errores.length === 0, 'sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // en el móvil el panel va entre el plano y los lados: al tocar una parte de un lado, el panel se acerca
+  const { ctx, page } = await nueva(MOVIL, { script: sinCookies });
+  await page.goto(BASE);
+  await esperarCortina(page);
+  await bajarA(page, '#fachadas', 120);
+  await page.locator('.zona[data-k="comedor"] .luz').first().click();
+  await page.waitForFunction(() => { const r = document.getElementById('seccion-panel').getBoundingClientRect(); return r.top > -10 && r.top < innerHeight * 0.7; }, null, { timeout: 4000 }).catch(() => {});
+  const p = await page.evaluate(() => ({ zona: document.querySelector('#seccion-panel .seccion__ficha')?.dataset.zona, top: Math.round(document.getElementById('seccion-panel').getBoundingClientRect().top), alto: innerHeight, ancho: document.documentElement.scrollWidth, vw: innerWidth }));
+  comprobar(p.zona === 'comedor' && p.top > -10 && p.top < p.alto * 0.7 && p.ancho <= p.vw, '§3.4.4 · 390 px: al tocar el comedor en el lado A el panel se acerca, sin desplazamiento horizontal', p);
+  comprobar(page._errores.length === 0, 'móvil: sin errores', page._errores);
   await ctx.close();
 }
 
@@ -500,87 +752,269 @@ console.log('\n4. El Pico');
 
 }
 
-/* ================= 5. dos casas en una: anillo y motor ================= */
+/* Ayudas del calendario de la portada (spec 003 §3.2): las usan la sección 5 y la 20. */
+const CASA_DATOS = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'casa.json'), 'utf8'));
+const PLAZAS = CASA_DATOS.temporadas.entera.plazas;
+const MOTOR = (page) => page.evaluate(() => {
+  const txt = (s) => (document.querySelector(s)?.textContent || '').replace(/\s+/g, ' ').trim();
+  return { ini: window.__motor?.st.ini || null, fin: window.__motor?.st.fin || null, tit: [...document.querySelectorAll('#motor .mes__tit')].map((h) => h.textContent),
+    modo: txt('#motor-modo'), msg: txt('#motor-msg'), estancia: txt('#motor-estancia'), avisos: txt('#motor-avisos'), ver: document.getElementById('motor-ver')?.getAttribute('aria-disabled') };
+});
+const DIAS = (page) => page.$$eval('#motor .dia[data-k]', (bs) => bs.map((b) => ({ k: b.dataset.k, off: b.getAttribute('aria-disabled') === 'true', tab: b.getAttribute('tabindex'), et: b.getAttribute('aria-label') })));
+const pulsar = async (page, ...ks) => { for (const k of ks) await page.click(`#motor [data-k="${k}"]`); };
+const irMes = (page, m) => page.evaluate((x) => window.CASALmotor.irMes(x), m);
+const anillo = async (page, m) => { await page.click(`#anyo-meses button:nth-child(${m + 1})`); return MOTOR(page); };
+const ladoAnillo = (page) => page.evaluate(() => document.getElementById('anyo-modo').textContent);
+const aLaPortada = async (page, buscar = '') => { await page.goto(BASE + buscar); await esperarCortina(page, 200); await page.waitForSelector('#motor-ver'); await bajarA(page, '#motor', 80); };
+// no navega: la dirección sigue siendo la misma un rato después de pulsar
+const quieta = async (page, sel) => { const antes = page.url(); await page.click(sel, { force: true }); await page.waitForTimeout(300); return page.url() === antes; };
+/* El datos-casa de la portada (o de la página de `ruta`) cambiado por `cambiar`
+   (PD-9): se sirve el HTML de siempre con el JSON cambiado. Devuelve si ya se
+   ha cambiado alguna vez. */
+async function conCasa(ctx, cambiar, ruta = '/') {
+  let cambiado = false;
+  await ctx.route((u) => u.origin === ORIGEN && u.pathname === ruta, async (r) => {
+    const res = await r.fetch();
+    const html = (await res.text()).replace(/(<script type="application\/json" id="datos-casa">)([\s\S]*?)(<\/script>)/, (m, a, json, b) => { const c = JSON.parse(json); cambiar(c); cambiado = true; return a + JSON.stringify(c) + b; });
+    await r.fulfill({ response: res, body: html });
+  });
+  return () => cambiado;
+}
+/* La portada con el reloj del navegador a las 12:00 de `dia` (AAAA-MM-DD),
+   puesto antes del goto, y, con `casa`, el datos-casa cambiado. */
+async function calendario(dia, { buscar = '', casa = null, op = {}, script = sinCookies, mrplan = 'cortar' } = {}) {
+  const { ctx, page } = await nueva(op, { script, mrplan });
+  const cambiado = casa ? await conCasa(ctx, casa) : () => false;
+  await page.clock.install({ time: new Date(`${dia}T12:00:00`) });
+  await aLaPortada(page, buscar);
+  return { ctx, page, cambiado };
+}
+
+/* ================= 5. dos casas en una: el anillo y el calendario (spec 003 §3.2) ================= */
 if (toca(5)) {
-console.log('\n5. Anillo y motor de reservas');
+console.log('\n5. Anillo y calendario de reservas');
+/* El calendario de la 003: sin ocupación, precios, personas ni pasos. Con la
+   003 (PD-11) se borraron las pruebas del motor viejo que probaban lo que la
+   spec quita: los precios (casa entera 1 y 2 noches, una clásica, el
+   anticipo), los pasos «Tus datos», «Anticipo» y «Confirmación» (con su
+   localizador CDC-… y su «demostración»), el «próximo fin de semana libre» de
+   ejemplo y el aviso «cruza el cambio de temporada». El anillo que lleva al
+   mes y la Navidad cerrada siguen, en CA-8 y CA-3.
+   Cada criterio con fecha fija el reloj del navegador con page.clock.install
+   antes del goto (PD-8); los que piden otro casa.json cambian el datos-casa
+   de la portada con un route (PD-9). */
 {
-  const { ctx, page } = await nueva({}, { script: sinCookies });
-  await page.goto(BASE);
-  await esperarCortina(page);
-  await bajarA(page, '#reserva', 0);
-  const M = (fn, a) => page.evaluate(fn, a);
-  /* Lo que depende del día en que se pasa la prueba (el motor enseña doce
-     meses desde hoy, de dos en dos): el ejemplo del arranque, el mes de casa
-     entera que se puede abrir, el cambio de temporada a la vista y la Navidad.
-     Se elige con los datos del propio motor, nunca con el año escrito a mano. */
-  const ej = await M(() => { const { st, esEntera } = window.__motor; return { ini: st.ini, fin: st.fin, entera: !!st.ini && esEntera(st.ini), habs: Object.values(st.sel).reduce((a, b) => a + b, 0), modo: document.querySelector('.motor__modo').textContent }; });
-  comprobar(ej.ini && ej.fin && (ej.entera ? ej.habs === 0 && /Casa entera/.test(ej.modo) : ej.habs >= 1 && /Habitaciones/.test(ej.modo)), 'el motor arranca con el próximo fin de semana libre de ejemplo: con una habitación propuesta o, en su temporada, la casa entera', ej);
-  // el anillo lleva el calendario a un mes de casa entera (noviembre; en diciembre, cuando noviembre ya no se abre, enero)
-  let mesEntera = null;
-  for (const m of [10, 0, 1]) {
-    await page.click(`#anyo-meses button:nth-child(${m + 1})`);
-    await page.waitForTimeout(300);
-    if (await M((x) => window.__motor.st.m === x, m)) { mesEntera = m; break; }
+  // reloj a 18-11-2026: la ventana (CA-2), el anillo (CA-8, CA-36) y ?tipo= sin estancia (CA-7)
+  const { ctx, page } = await calendario('2026-11-18');
+  const ini = await MOTOR(page);
+  comprobar(ini.tit.join(' · ') === 'Noviembre de 2026 · Diciembre de 2026' && !ini.ini && !ini.fin && ini.ver === 'true' && /Elige el día de llegada en el calendario\./.test(ini.avisos),
+    '003 CA-2 · reloj a 18-11-2026: el calendario arranca en noviembre, con dos meses y sin fechas elegidas', ini);
+  const d = await DIAS(page);
+  const pasados = d.filter((x) => x.k >= '2026-11-01' && x.k < '2026-11-18');
+  const abiertos = d.filter((x) => x.k >= '2026-11-18' && x.k <= '2026-12-31' && !/-12-(24|25|31)$/.test(x.k));
+  const cerrados = d.filter((x) => /^2026-12-(24|25|31)$/.test(x.k));
+  comprobar(pasados.length === 17 && pasados.every((x) => x.off && x.tab === '-1'), '003 CA-2 · los 17 días antes del 18 de noviembre, apagados y fuera del tabulador', pasados.filter((x) => !x.off || x.tab !== '-1'));
+  comprobar(abiertos.length === 13 + 28 && abiertos.every((x) => !x.off), '003 CA-2 · del 18 de noviembre al 30 de diciembre se puede elegir cada día, salvo el 24, el 25 y el 31', abiertos.filter((x) => x.off).map((x) => x.k));
+  comprobar(cerrados.length === 3 && cerrados.every((x) => x.off && x.tab === '-1' && /cerrada/.test(x.et)), '003 CA-2 · el 24, el 25 y el 31 de diciembre, apagados y con «cerrada» en su etiqueta', cerrados);
+  // CA-8: el anillo lleva el calendario a diciembre, en modo casa entera
+  const dic = await anillo(page, 11);
+  const ladoDic = await ladoAnillo(page);
+  comprobar(dic.tit[0] === 'Diciembre de 2026' && dic.modo === 'Casa entera, bajo petición · nov–mar' && !dic.msg && ladoDic === `La casa grande entera, hasta ${PLAZAS} personas, bajo petición`,
+    '003 CA-8 · diciembre en el anillo lleva el calendario a diciembre, con el rótulo «Casa entera, bajo petición · nov–mar» (con la 003)', { ...dic, lado: ladoDic });
+  // enero de 2027, el mes de después del año en curso: se ve apagado, con su aviso, y no se pasa de ahí
+  const ene = await MOTOR(page);
+  const dEne = (await DIAS(page)).filter((x) => x.k.startsWith('2027-01-'));
+  const aviso = await page.evaluate(() => [...document.querySelectorAll('#motor .mes__aviso')].map((p) => p.textContent));
+  const tope = await page.evaluate(() => document.getElementById('motor-next').disabled);
+  comprobar(ene.tit[1] === 'Enero de 2027' && dEne.length === 31 && dEne.every((x) => x.off) && aviso.length === 1 && aviso[0] === 'Las fechas de 2027 se abren a reserva el 1 de enero. Mientras, llama o escribe por WhatsApp al 698 148 323.' && tope,
+    '003 CA-2 · enero de 2027 sale apagado con «Las fechas de 2027 se abren a reserva el 1 de enero…» y la flecha no pasa de ahí', { tit: ene.tit, apagados: dEne.filter((x) => x.off).length, aviso, tope });
+  // CA-8: un mes fuera de la ventana (julio ya es de 2027) lo dice y el calendario no se mueve; CA-36: el lado del anillo
+  const jul = await anillo(page, 6);
+  const ladoJul = await ladoAnillo(page);
+  comprobar(jul.msg === 'Ese mes aún no está abierto a reservas.' && jul.tit[0] === 'Diciembre de 2026', '003 CA-8 · julio (de 2027, fuera de la ventana) enseña «Ese mes aún no está abierto a reservas.» y el calendario se queda en diciembre', jul);
+  await anillo(page, 0);
+  const ladoEne = await ladoAnillo(page);
+  comprobar(ladoJul === 'Habitaciones con desayuno' && ladoEne === `La casa grande entera, hasta ${PLAZAS} personas, bajo petición`,
+    `003 CA-36 · el lado del anillo (anyo__modo) dice «Habitaciones con desayuno» en julio y «La casa grande entera, hasta ${PLAZAS} personas, bajo petición» en enero`, { ladoJul, ladoEne });
+  // CA-36: el arco de la casa entera. Su nombre no se pinta en la página (los arcos de la casa no van en la lista de la finca): se mira en main.js
+  const arcoEntera = await page.evaluate(() => [...document.querySelectorAll('#anyo-rueda path')].some((p) => p.getAttribute('stroke') === '#f3eee4' && /^M/.test(p.getAttribute('d') || '')));
+  comprobar(arcoEntera && /\[t\('La casa entera, bajo petición'\), \.\.\.tramo\(T\.entera\), '#f3eee4'/.test(fs.readFileSync(path.join(RAIZ, 'js', 'main.js'), 'utf8')),
+    '003 CA-36 · el arco de la casa entera se pinta y se llama «La casa entera, bajo petición» (main.js)');
+  await pulsar(page, '2026-12-10');
+  comprobar((await MOTOR(page)).ini === '2026-12-10', '003 CA-2 · un día de diciembre de 2026 se elige como llegada');
+  comprobar(page._errores.length === 0, '003 · reloj a 18-11-2026: sin errores', page._errores);
+  // CA-7 sin estancia: en lo que queda de 2026 no hay noches de habitaciones
+  await aLaPortada(page, '?tipo=torre#reserva');
+  const torre = await MOTOR(page);
+  comprobar(torre.avisos.includes('La Torre se reserva de abril a octubre. Las fechas de 2027 se abren a reserva el 1 de enero. Mientras, por teléfono o WhatsApp.') && !/Has elegido/.test(torre.avisos),
+    '003 CA-7 · reloj a 18-11-2026, ?tipo=torre sin estancia: «La Torre se reserva de abril a octubre. Las fechas de 2027 se abren a reserva el 1 de enero…» y no «Has elegido»', torre.avisos);
+  comprobar(page._errores.length === 0, '003 CA-7 · reloj a 18-11-2026: sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-3, reloj a 01-12-2026: las noches cerradas de diciembre
+  const { ctx, page } = await calendario('2026-12-01');
+  const c = (await DIAS(page)).filter((x) => /^2026-12-(24|25|31)$/.test(x.k));
+  comprobar(c.length === 3 && c.every((x) => x.off && x.tab === '-1'), '003 CA-3 · reloj a 01-12-2026: el 24, el 25 y el 31 con aria-disabled', c);
+  // la llegada el 24 no vale (el clic se fuerza: el botón está apagado)
+  await page.click('#motor [data-k="2026-12-24"]', { force: true });
+  const n24 = await MOTOR(page);
+  await pulsar(page, '2026-12-23', '2026-12-24');
+  const a = await MOTOR(page);
+  comprobar(!n24.ini && a.ini === '2026-12-23' && a.fin === '2026-12-24' && a.ver === 'false' && !a.msg && /1 noche/.test(a.estancia),
+    '003 CA-3 · el 24 no vale como llegada; llegada el 23 y salida el 24 sí (el día cerrado vale como salida)', { llegada24: n24.ini, ...a });
+  await pulsar(page, '2026-12-23', '2026-12-26');
+  const b = await MOTOR(page);
+  comprobar(b.ini === '2026-12-23' && !b.fin && b.msg === 'La casa está cerrada la noche del 24 de diciembre: elige otra salida.' && b.ver === 'true',
+    '003 CA-3 · llegada el 23 y salida el 26: «La casa está cerrada la noche del 24 de diciembre: elige otra salida.» y no se acepta', b);
+  comprobar(page._errores.length === 0, '003 CA-3 · sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-2, reloj a 02-01-2027: ya se abre todo 2027
+  const { ctx, page } = await calendario('2027-01-02');
+  await irMes(page, 6);
+  await pulsar(page, '2027-07-10');
+  const m = await MOTOR(page);
+  const pulsado = await page.getAttribute('#motor [data-k="2027-07-10"]', 'aria-pressed');
+  comprobar(m.tit[0] === 'Julio de 2027' && m.ini === '2027-07-10' && pulsado === 'true', '003 CA-2 · reloj a 02-01-2027: el 10 de julio de 2027 se elige', { ...m, pulsado });
+  comprobar(page._errores.length === 0, '003 CA-2 · reloj a 02-01-2027: sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // reloj a 01-03-2027: la leyenda, el teclado, la casa entera, el cambio de temporada y el botón (CA-4, CA-5, CA-23, CA-30, CA-33)
+  const { ctx, page } = await calendario('2027-03-01');
+  const ley = await page.$$eval('#motor .motor__ley span', (s) => s.map((x) => x.textContent.trim()));
+  comprobar(ley.join(' · ') === 'Tu estancia · Cerrada · Bajo petición', '003 CA-33 · la leyenda del calendario es «Tu estancia», «Cerrada» y «Bajo petición»', ley);
+  // CA-4: sin fechas, el botón está apagado y no navega
+  const sin = await MOTOR(page);
+  const quieto1 = await quieta(page, '#motor-ver');
+  const msg1 = (await MOTOR(page)).msg;
+  comprobar(sin.ver === 'true' && quieto1 && msg1 === 'Elige primero el día de llegada.', '003 CA-4 · sin fechas, «Ver disponibilidad y precio» tiene aria-disabled="true", no navega y dice «Elige primero el día de llegada.»', { ver: sin.ver, quieto1, msg1 });
+  // CA-23: con el tabulador, de la flecha al botón, pasando por cada día elegible y por ninguno apagado
+  await page.focus('#motor-next');
+  const paso = [];
+  for (let i = 0; i < 120; i++) {
+    await page.keyboard.press('Tab');
+    const a = await page.evaluate(() => { const e = document.activeElement; return { k: e?.dataset?.k || null, id: e?.id || '', apagado: e?.getAttribute('aria-disabled') === 'true', enMotor: !!e?.closest('#motor') }; });
+    if (!a.enMotor) break;
+    paso.push(a);
+    if (a.id === 'motor-ver') break;
   }
-  const nombreMes = mesEntera === null ? null : ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'][mesEntera];
-  const nov = await M(() => ({ tit: document.querySelector('#motor .mes__tit').textContent, modo: document.querySelector('.motor__modo').textContent, an: document.getElementById('anyo-modo').textContent }));
-  comprobar(nombreMes && new RegExp(nombreMes).test(nov.tit) && /Casa entera/.test(nov.modo) && /hasta 22/.test(nov.an), `el anillo lleva el calendario a ${nombreMes ? nombreMes.toLowerCase() : 'un mes de casa entera'}, en modo casa entera`, nov);
-  // dos noches libres seguidas en ese mes (sin mes abierto o sin dos noches libres, falla aquí y sigue)
-  const par = nombreMes && await M((mm) => { const b = Array.from(document.querySelectorAll('#motor .dia[data-k]')).filter((x) => x.dataset.k.slice(5, 7) === mm); for (let i = 0; i < b.length - 2; i++) { const k = b[i].dataset.k; if (window.__motor.rangoPosible(k, b[i + 2].dataset.k)) return [k, b[i + 1].dataset.k, b[i + 2].dataset.k]; } return null; }, String(mesEntera + 1).padStart(2, '0'));
-  if (par) {
-    await page.click(`#motor [data-k="${par[0]}"]`); await page.click(`#motor [data-k="${par[2]}"]`);
-    const e2 = await M(() => document.querySelector('.motor__res').textContent);
-    comprobar(/1\.190 €/.test(e2) && /298 €/.test(e2) && /casa grande/i.test(e2), 'casa entera, 2 noches: 1.190 € y anticipo de 298 €', par);
-    await page.click(`#motor [data-k="${par[0]}"]`); await page.click(`#motor [data-k="${par[1]}"]`);
-    comprobar(/675 €/.test(await M(() => document.querySelector('.motor__res').textContent)), 'casa entera, 1 noche: 675 €');
-    comprobar(await M(() => !document.querySelector('.motor__filtro') && !document.querySelector('.motor__habs')), 'en casa entera no hay filtro ni lista de habitaciones');
-  } else mal('casa entera: no hay a la vista un mes de casa entera con dos noches libres seguidas (sin comprobar los precios)');
-  // cruzar de temporada: la última noche libre de una temporada y una salida libre de la otra, en el
-  // primer cambio que se vea entero (31 de octubre → noviembre o 31 de marzo → abril, según casa.json)
-  const CASA_T = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'casa.json'), 'utf8')).temporadas;
-  let cruce = null;
-  for (const [antes, despues] of [[CASA_T.habitaciones.hasta, CASA_T.entera.desde], [CASA_T.entera.hasta, CASA_T.habitaciones.desde]]) {
-    const m = +antes.slice(0, 2) - 1;
-    await M((x) => window.CASALmotor.irMes(x), m);
-    cruce = await M(([x, mmA, mmD]) => {
-      const { st, nocheLibre, esEntera } = window.__motor;
-      if (st.m !== x) return null;   // ese mes no se abre todavía (le falta el siguiente)
-      const dias = Array.from(document.querySelectorAll('#motor .dia[data-k]')).map((b) => b.dataset.k);
-      const ini = dias.filter((k) => k.slice(5, 7) === mmA.slice(0, 2) && k.slice(5) <= mmA && nocheLibre(k)).pop();
-      const fin = dias.find((k) => k.slice(5, 7) === mmD.slice(0, 2) && k.slice(5) > mmD && nocheLibre(k) && esEntera(k) !== esEntera(ini || k));
-      return ini && fin ? [ini, fin] : null;
-    }, [m, antes, despues]);
-    if (cruce) break;
+  const elegibles = (await DIAS(page)).filter((x) => !x.off).map((x) => x.k);
+  const conFoco = paso.filter((x) => x.k).map((x) => x.k);
+  comprobar(paso.length > 0 && paso[paso.length - 1].id === 'motor-ver' && paso.every((x) => !x.k || !x.apagado) && elegibles.length === 31 + 30 && conFoco.join() === elegibles.join(),
+    `003 CA-23 · con el tabulador se llega a cada uno de los ${elegibles.length} días elegibles, en orden, y al botón; ningún día apagado recibe el foco`, { pasos: paso.length, ultimo: paso[paso.length - 1], faltan: elegibles.filter((k) => !conFoco.includes(k)).slice(0, 5), apagados: paso.filter((x) => x.k && x.apagado) });
+  // CA-23: con Intro se eligen la llegada y la salida
+  await page.focus('#motor [data-k="2027-03-10"]');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  const tec = await page.evaluate(() => ({ foco: document.activeElement?.dataset?.k, pulsados: [...document.querySelectorAll('#motor .dia[aria-pressed="true"]')].map((b) => b.dataset.k), vivos: ['motor-msg', 'motor-avisos'].map((id) => document.getElementById(id).getAttribute('aria-live')) }));
+  comprobar(tec.foco === '2027-03-12' && tec.pulsados.join() === '2027-03-10,2027-03-12' && tec.vivos.every((v) => v === 'polite'),
+    '003 CA-23 · con Intro se eligen la llegada y la salida (las dos con aria-pressed="true", el foco sigue en el día) y los mensajes van en aria-live', tec);
+  // CA-5: una estancia de marzo, el mensaje de la casa entera con su WhatsApp
+  const ent = await page.evaluate(() => { const p = document.querySelector('#motor-avisos .motor__entera'), a = p?.querySelector('a'); return { txt: (p?.textContent || '').replace(/\s+/g, ' ').trim(), href: a?.getAttribute('href'), target: a?.getAttribute('target'), rel: a?.getAttribute('rel') || '' }; });
+  comprobar(ent.txt.startsWith(`De noviembre a marzo, online solo la Casa Pequena. La casa grande entera, para grupos de hasta ${PLAZAS}, se pide por teléfono o WhatsApp. Pedir la casa entera por WhatsApp`) && ent.href === 'https://wa.me/34698148323' && ent.target === '_blank' && /\bnoopener\b/.test(ent.rel),
+    '003 CA-5 · una estancia de marzo enseña el mensaje de la casa entera con «Pedir la casa entera por WhatsApp» a wa.me/34698148323 (target _blank, rel noopener)', ent);
+  // CA-30: la entradilla (la construcción) y el JS dicen los mismos meses, los de casa.json
+  const entradilla = await page.evaluate(() => document.querySelector('#reserva .sec-cab .suave').textContent.replace(/\s+/g, ' '));
+  const modoMar = (await MOTOR(page)).modo;
+  comprobar(entradilla.includes('con desayuno, de abril a octubre.') && entradilla.includes(`hasta ${PLAZAS}, bajo petición, de noviembre a marzo,`) && ent.txt.toLowerCase().startsWith('de noviembre a marzo,') && modoMar === 'Casa entera, bajo petición · nov–mar',
+    '003 CA-30 · la entradilla y el JS (el rótulo y el mensaje de la casa entera) dicen los meses de las temporadas de casa.json', { entradilla, modoMar });
+  // CA-4: con solo la llegada, el botón sigue sin navegar
+  await pulsar(page, '2027-03-30');
+  const quieto2 = await quieta(page, '#motor-ver');
+  const msg2 = (await MOTOR(page)).msg;
+  comprobar(quieto2 && msg2 === 'Falta el día de salida.', '003 CA-4 · con la llegada y sin la salida, el botón no navega y dice «Falta el día de salida.»', { quieto2, msg2 });
+  // CA-33: del 30 de marzo al 2 de abril, que cruza el cambio de temporada
+  await pulsar(page, '2027-04-02');
+  const cruce = await MOTOR(page);
+  comprobar(cruce.ini === '2027-03-30' && cruce.fin === '2027-04-02' && !cruce.msg && /3 noches/.test(cruce.estancia) && /online solo la Casa Pequena/.test(cruce.avisos) && !/cambio de temporada/.test(cruce.avisos + cruce.msg),
+    '003 CA-33 · del 30 de marzo al 2 de abril se acepta (3 noches, sin aviso de cambio de temporada) y enseña el mensaje de la casa entera', cruce);
+  // CA-5 (y no): una estancia de julio no enseña el mensaje de la casa entera
+  await irMes(page, 6);
+  await pulsar(page, '2027-07-10', '2027-07-13');
+  const julio = await MOTOR(page);
+  comprobar(julio.ini === '2027-07-10' && julio.fin === '2027-07-13' && julio.ver === 'false' && !(await page.$('#motor-avisos .motor__entera')) && !/casa grande entera/.test(julio.avisos),
+    '003 CA-5 · una estancia de julio no enseña el mensaje de la casa entera', julio);
+  // CA-4: con fechas, el botón lleva a /reserva-aqui/ y deja la marca de la sesión (allí Mr Plan se pide y la ruta de PD-8 lo corta)
+  const pedido = page.waitForRequest((q) => q.url() === MP.buscador.script, { timeout: 8000 }).catch(() => null);
+  await page.click('#motor-ver');
+  await page.waitForURL((u) => u.pathname === '/reserva-aqui/', { timeout: 8000 }).catch(() => {});
+  const u = new URL(page.url());
+  const marca = await page.evaluate(() => { try { return sessionStorage.getItem('cdc-mrplan'); } catch (e) { return 'sin sessionStorage'; } });
+  comprobar(u.pathname + u.search + u.hash === '/reserva-aqui/?llegada=2027-07-10&noches=3#buscador' && marca === '1',
+    '003 CA-4 · del 10 al 13 de julio, «Ver disponibilidad y precio» lleva a reserva-aqui/?llegada=2027-07-10&noches=3#buscador y deja la marca cdc-mrplan = 1', { url: u.pathname + u.search + u.hash, marca });
+  const q = await pedido;
+  if (q) await q.response().catch(() => null);   // a que la ruta la termine
+  const fallo = q ? q.failure() : null;
+  comprobar(!!q && ctx._mrplan.includes(MP.buscador.script) && !!fallo, '003 CA-28 · con la marca, /reserva-aqui/ pide el script de Mr Plan y la ruta de PD-8 lo corta (no sale a la red)', { pedido: q && q.url(), fallo });
+  comprobar(page._errores.length === 0, '003 · reloj a 01-03-2027: sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-7, reloj a 01-03-2027: «Has elegido…» con ?tipo= válido, en singular, y nada con uno malo; CA-8 con un mes abierto
+  const { ctx, page } = await calendario('2027-03-01', { buscar: '?tipo=torre#reserva' });
+  await irMes(page, 6);
+  await pulsar(page, '2027-07-10', '2027-07-13');
+  const torre = await MOTOR(page);
+  comprobar(torre.avisos.includes('Has elegido La Torre: al ver la disponibilidad, búscalo en la lista.'), '003 CA-7 · reloj a 01-03-2027, ?tipo=torre#reserva y una estancia de julio: «Has elegido La Torre: al ver la disponibilidad, búscalo en la lista.»', torre.avisos);
+  await page.click('#motor-ver');
+  await page.waitForURL((u) => u.pathname === '/reserva-aqui/', { timeout: 8000 }).catch(() => {});
+  const u = new URL(page.url());
+  comprobar(u.pathname + u.search + u.hash === '/reserva-aqui/?llegada=2027-07-10&noches=3&tipo=torre#buscador', '003 CA-7 · y la navegación lleva &tipo=torre', u.pathname + u.search + u.hash);
+  await aLaPortada(page, '?tipo=clasica#reserva');
+  const clasica = await MOTOR(page);
+  comprobar(clasica.avisos.includes('Has elegido Clásica: al ver la disponibilidad, búscalo en la lista.'), '003 CA-7 · ?tipo=clasica dice «Clásica», en singular', clasica.avisos);
+  // CA-8: el anillo lleva a un mes abierto
+  const jul = await anillo(page, 6);
+  comprobar(jul.tit[0] === 'Julio de 2027' && !jul.msg, '003 CA-8 · reloj a 01-03-2027: julio en el anillo lleva el calendario a julio de 2027', jul);
+  comprobar(page._errores.length === 0, '003 CA-7 · ?tipo= válido: sin errores', page._errores);
+  const malos = {};
+  for (const tipo of ['zzq7x', '%3Cscript%3E']) {
+    page._errores.length = 0;
+    await aLaPortada(page, `?tipo=${tipo}#reserva`);
+    const m = await MOTOR(page);
+    const html = await page.content();
+    if (/Has elegido|se reserva/.test(m.avisos) || /zzq7x/.test(html) || page._errores.length) malos[tipo] = { avisos: m.avisos, zzq7x: /zzq7x/.test(html), errores: [...page._errores] };
   }
-  if (cruce) {
-    await page.click(`#motor [data-k="${cruce[0]}"]`); await page.click(`#motor [data-k="${cruce[1]}"]`);
-    comprobar(/cambio de temporada/.test(await M(() => document.querySelector('#motor .motor__msg').textContent)), `cruzar de temporada (${cruce.join(' → ')}) avisa del cambio de temporada`);
-  } else mal('cruce de temporada: no hay a la vista ningún cambio de temporada con noches libres a los dos lados');
-  // Navidad cerrada: el diciembre que se vea (con noviembre delante si diciembre todavía no se abre)
-  let navidad = null;
-  for (const m of [11, 10]) {
-    await M((x) => window.CASALmotor.irMes(x), m);
-    navidad = await M(() => { const b = document.querySelector('#motor [data-k$="-12-24"]'); return b ? { k: b.dataset.k, dis: b.getAttribute('aria-disabled'), et: b.getAttribute('aria-label') } : null; });
-    if (navidad) break;
-  }
-  comprobar(navidad && navidad.dis === 'true' && /cerrad/.test(navidad.et), 'el 24 de diciembre sale cerrado', navidad);
-  // habitaciones: una clásica dos noches en el próximo mes de habitaciones
-  await M(() => window.CASALmotor.elegirTipo('clasica'));
-  await page.waitForTimeout(200);
-  const hab = await M(() => ({ st: JSON.parse(JSON.stringify(window.__motor.st)), txt: document.querySelector('.motor__res').textContent }));
-  comprobar(hab.st.filtro === 'clasica' && hab.st.sel.clasica === 1 && /116 €/.test(hab.txt) && /29 €/.test(hab.txt), 'una clásica 2 noches: 116 € y anticipo de 29 €', hab.st.sel);
-  // pasos
-  await page.click('#motor [data-acc="seguir"]');
-  await page.click('#motor button[type="submit"]');
-  comprobar(/Falta el nombre, un correo válido, un móvil/.test(await M(() => document.getElementById('m-error').textContent)) && await M(() => document.activeElement.id === 'm-nombre'), 'datos: avisa de lo que falta y pone el foco en el primero');
-  await page.fill('#m-nombre', 'Lucía Prueba'); await page.fill('#m-correo', 'lucia@ejemplo.es'); await page.fill('#m-tel', '600 000 000'); await page.check('#m-ok');
-  await page.click('#motor button[type="submit"]');
-  comprobar(/Anticipo ahora \(25 %\)29 €/.test(await M(() => document.querySelector('.motor__res').textContent.replace(/\s+/g, ''))) || /29 €/.test(await M(() => document.querySelector('.motor__res').textContent)), 'pago: se cobra solo el anticipo');
-  await page.click('#m-bizum'); await page.click('#motor [data-acc="pagar"]');
-  comprobar(/^CDC-\d{6}-\d{3}$/.test(await M(() => document.querySelector('.confirmacion__loc').textContent)), 'confirmación con localizador CDC-…');
-  comprobar(/no se ha enviado ni cobrado nada/.test(await M(() => document.querySelector('.confirmacion').textContent)), 'la confirmación dice que es una demostración');
-  await cap(page, '05-motor');
-  comprobar(page._errores.length === 0, 'sin errores', page._errores);
+  comprobar(Object.keys(malos).length === 0, '003 CA-7 · ?tipo=zzq7x y ?tipo=<script> no enseñan ninguna línea de tipo, zzq7x no aparece en el HTML y no hay errores en la consola', malos);
+  await ctx.close();
+}
+{
+  // CA-6, reloj a 15-01-2027: abre_online en el datos-casa de la página (PD-9); con null, nada
+  const { ctx, page } = await calendario('2027-01-15');
+  const junio = async () => { await irMes(page, 5); await pulsar(page, '2027-06-10', '2027-06-12'); return MOTOR(page); };
+  const sinAbre = await junio();
+  const cambiado = await conCasa(ctx, (c) => { c.reservas.abre_online = '2027-02-10'; });
+  await aLaPortada(page);
+  const conAbre = await junio();
+  comprobar(cambiado() && conAbre.fin === '2027-06-12' && conAbre.avisos.includes('Las habitaciones de abril a octubre se abren a reserva el 10 de febrero. Mientras, por teléfono o WhatsApp.') && sinAbre.fin === '2027-06-12' && !/se abren a reserva/.test(sinAbre.avisos),
+    '003 CA-6 · con abre_online 2027-02-10 (datos-casa cambiado) y el reloj a 15-01-2027, una estancia de junio enseña «Las habitaciones de abril a octubre se abren a reserva el 10 de febrero…»; con null, no', { cambiado: cambiado(), sinAbre: sinAbre.avisos, conAbre: conAbre.avisos });
+  comprobar(page._errores.length === 0, '003 CA-6 · sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-30 en el JS: con habitaciones.desde 05-01 y entera.hasta 04-30 en el datos-casa de la página (PD-9), reloj a 01-03-2027
+  const { ctx, page, cambiado } = await calendario('2027-03-01', { buscar: '?tipo=torre#reserva', casa: (c) => { c.temporadas.habitaciones.desde = '05-01'; c.temporadas.entera.hasta = '04-30'; } });
+  const mar = await MOTOR(page);
+  await irMes(page, 4);
+  const may = await MOTOR(page);
+  // el anillo: abril pasa a ser de la casa entera y el arco de las habitaciones empieza en mayo
+  const abr = await anillo(page, 3);
+  const lado = await ladoAnillo(page);
+  const pol = (r, mes) => { const a = (mes / 12) * 2 * Math.PI - Math.PI / 2, f = (n) => Math.round(n * 100) / 100; return `${f(220 + r * Math.cos(a))} ${f(220 + r * Math.sin(a))}`; };
+  const arco = await page.evaluate(() => [...document.querySelectorAll('#anyo-rueda path')].find((p) => p.getAttribute('stroke') === '#cfa865')?.getAttribute('d') || '');
+  await pulsar(page, '2027-04-10', '2027-04-12');
+  const estancia = await MOTOR(page);
+  comprobar(cambiado() && mar.modo === 'Casa entera, bajo petición · nov–abr' && may.modo === 'Habitaciones · may–oct' && abr.tit[0] === 'Abril de 2027',
+    '003 CA-30 · con habitaciones desde 05-01 y entera hasta 04-30 (datos-casa cambiado), el rótulo dice «Casa entera, bajo petición · nov–abr» y «Habitaciones · may–oct»', { cambiado: cambiado(), mar: mar.modo, may: may.modo, abr: abr.tit });
+  comprobar(estancia.avisos.includes('De noviembre a abril, online solo la Casa Pequena.') && estancia.avisos.includes('La Torre se reserva de mayo a octubre.') && !/Mientras, por teléfono/.test(estancia.avisos),
+    '003 CA-30 · y los mensajes de temporada de una estancia de abril: «De noviembre a abril, online solo la Casa Pequena…» y «La Torre se reserva de mayo a octubre.»', estancia.avisos);
+  comprobar(lado === `La casa grande entera, hasta ${PLAZAS} personas, bajo petición` && arco.startsWith('M' + pol(180, 4) + ' '),
+    '003 CA-30 · y el anillo: abril es de la casa entera y el arco de las habitaciones empieza en mayo', { lado, arco, esperado: 'M' + pol(180, 4) });
+  comprobar(page._errores.length === 0, '003 CA-30 · sin errores', page._errores);
   await ctx.close();
 }
 
@@ -717,14 +1151,17 @@ console.log('\n8. Densidades, foco, fotos y contraste');
   comprobar(page._errores.length === 0, 'sin errores', page._errores);
   await ctx.close();
 }
-{
-  // páginas legales y 404
-  const { ctx, page } = await nueva();
-  for (const f of ['aviso-legal/', 'privacidad/', 'cookies/', 'accesibilidad/', '404.html']) {
-    await page.goto(BASE + f);
-    comprobar(await page.evaluate(() => document.querySelector('h1') && document.body.scrollWidth <= innerWidth), `${f} se abre y no desborda`);
+for (const [w, h] of [[360, 640], [390, 844], [1440, 900]]) {
+  // cada página (las de mapa-url.json y el 404) se abre con su h1 y no desborda, en los dos móviles y en escritorio (spec 002 T18)
+  const { ctx, page } = await nueva(w < 1000 ? { ...MOVIL, viewport: { width: w, height: h } } : {}, { script: sinCookies });
+  const malas = {};
+  for (const f of PAGINAS) {
+    await page.goto(BASE + URL_DE(f));
+    const d = await page.evaluate(() => ({ h1: !!document.querySelector('h1'), ancho: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), vw: innerWidth }));
+    if (!d.h1 || d.ancho > d.vw) malas[URL_DE(f) || '/'] = d;
   }
-  comprobar(page._errores.length === 0, 'legales: sin errores', page._errores);
+  comprobar(Object.keys(malas).length === 0, `${w}×${h}: las ${PAGINAS.length} páginas se abren y no desbordan`, malas);
+  comprobar(page._errores.length === 0, `${w}×${h}: sin errores al abrirlas`, page._errores);
   await ctx.close();
 }
 
@@ -734,23 +1171,26 @@ console.log('\n8. Densidades, foco, fotos y contraste');
 if (toca(9)) {
 console.log('\n9. Prefijo del escaparate, 404 y cookies entre páginas');
 const PASADAS = [['sin prefijo', '/'], ['con el prefijo ' + PREFIJO, PREFIJO]];   // las dos, en el mismo navegador (§9)
-const soloEstados = (errores) => errores.filter((e) => /^\d{3} /.test(e));
 for (const [nombre, pre] of PASADAS) {
-  // CA-3: ninguna petición da 404 en las páginas de CA-1, y con el prefijo nada se pide fuera de él
   const { ctx, page } = await nueva({}, { script: sinCookies });
-  const fuera = [];
-  page.on('request', (r) => { const u = new URL(r.url()); if (u.origin === ORIGEN && !u.pathname.startsWith(pre)) fuera.push(u.pathname); });
-  const malas = {};
-  for (const f of PAGINAS.filter((x) => x !== '404.html')) {
-    page._errores.length = 0; fuera.length = 0;
-    const r = await page.goto(ORIGEN + pre + URL_DE(f));
-    // las fotos en diferido también se piden, sin tener que bajar por toda la página
-    await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }));
-    await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
-    const e = soloEstados(page._errores);
-    if (r.status() !== 200 || e.length || fuera.length) malas[pre + URL_DE(f)] = { estado: r.status(), errores: e, fueraDelPrefijo: [...fuera] };
+  if (pre === PREFIJO) {
+    /* CA-3 (001) y CA-4 (002), con el prefijo: cada página y sus recursos (las
+       fotos en diferido también), sin bajar por ella (spec 002 §9, la carga de
+       la CPU): estado 200, ninguna petición da 404 y nada se pide fuera del
+       prefijo. Sin prefijo lo mira la pasada con la rueda (sección 15). */
+    const fuera = [];
+    page.on('request', (r) => { const u = new URL(r.url()); if (u.origin === ORIGEN && !u.pathname.startsWith(pre)) fuera.push(u.pathname); });
+    const malas = {};
+    for (const f of PAGINAS.filter((x) => x !== '404.html')) {
+      page._errores.length = 0; fuera.length = 0;
+      const r = await page.goto(ORIGEN + pre + URL_DE(f));
+      await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }));
+      await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+      const e = soloEstados(page._errores);
+      if (r.status() !== 200 || e.length || fuera.length) malas[pre + URL_DE(f)] = { estado: r.status(), errores: e, fueraDelPrefijo: [...fuera] };
+    }
+    comprobar(Object.keys(malas).length === 0, `CA-3 y CA-4 · ${nombre}: las ${PAGINAS.length - 1} páginas dan 200, ninguna petición da 404 y nada se pide fuera del prefijo`, malas);
   }
-  comprobar(Object.keys(malas).length === 0, `CA-3 · ${nombre}: ninguna petición da 404 en las ${PAGINAS.length - 1} páginas`, malas);
   // CA-2 bis: la 404 de una subcarpeta, con sus estilos y su logo, y «Volver a la portada» a la portada buena
   const r = await page.goto(ORIGEN + pre + 'tu-habitacion/no-existe');
   const no = await page.evaluate(() => {
@@ -868,49 +1308,72 @@ console.log('\n10. Anillo con otra piscina y carrusel de estancias');
 if (toca(11)) {
 console.log('\n11. Dibujo de la casa y «Ver fechas»');
 {
-  // CA-15: cada ventana abre su panel, con lo que dice datos/habitaciones.json (con el ratón y con Intro)
+  // CA-15: cada parte del plano y de los dos lados abre su panel, con lo que dice datos/habitaciones.json (con el ratón y con Intro)
   const H = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'habitaciones.json'), 'utf8'));
   const { ctx, page } = await nueva({}, { script: sinCookies });
+  // el reloj a 01-03-2027 (queda temporada de habitaciones en la ventana): así la línea del tipo de 003 CA-36 es una sola
+  await page.clock.install({ time: new Date('2027-03-01T12:00:00') });
   await page.goto(BASE);
   await esperarCortina(page);
   await bajarA(page, '.seccion', 120);
-  const ks = await page.$$eval('.seccion .zona', (gs) => gs.map((g) => g.dataset.k));
-  const malas = [];
-  for (const [n, k] of ks.entries()) {
-    if (n % 2) { await page.focus(`.seccion .zona[data-k="${k}"]`); await page.keyboard.press('Enter'); }
-    else await page.locator(`.seccion .zona[data-k="${k}"] .hueco`).first().click();   // en su ventana: el centro de una zona de dos ventanas cae en el muro
+  // cada parte con su lado (null en el plano): las de un lado cerrado se tocan tras abrir su pestaña
+  const partes = await page.$$eval('.seccion .zona', (gs) => gs.map((g) => ({ k: g.dataset.k, lado: g.closest('.lado')?.id || null })));
+  const abrirSuLado = async (lado) => { if (lado && (await page.getAttribute(`[aria-controls="${lado}"]`, 'aria-selected')) !== 'true') await page.click(`[aria-controls="${lado}"]`); };
+  const malas = [], sinVerFechas = [];
+  for (const [n, { k, lado }] of partes.entries()) {
+    await abrirSuLado(lado);
+    const g = page.locator('.seccion .zona').nth(n);
+    if (n % 2) { await g.focus(); await page.keyboard.press('Enter'); }
+    else await g.locator('.tej, .luz').first().click();   // en su edificio o su ventana: el centro de una zona de varias ventanas cae en el muro
     const p = await page.evaluate((x) => {
       const ficha = document.querySelector('#seccion-panel .seccion__ficha');
-      return { zona: ficha?.dataset.zona, nombre: document.getElementById('sp-nombre')?.textContent, habs: [...document.querySelectorAll('#seccion-panel .seccion__habs li b')].map((b) => b.textContent), texto: document.getElementById('sp-texto')?.textContent || '', activa: document.querySelector(`.seccion .zona[data-k="${x}"]`).classList.contains('activa') };
+      return { zona: ficha?.dataset.zona, nombre: document.getElementById('sp-nombre')?.textContent, habs: [...document.querySelectorAll('#seccion-panel .seccion__habs li b')].map((b) => b.textContent), texto: document.getElementById('sp-texto')?.textContent || '', foto: !!document.getElementById('sp-foto'),
+        fotosHabs: [...document.querySelectorAll('#seccion-panel .seccion__habs img')].length,
+        activas: [...document.querySelectorAll(`.seccion .zona[data-k="${x}"]`)].every((z) => z.classList.contains('activa')), otras: document.querySelectorAll(`.seccion .zona.activa:not([data-k="${x}"])`).length,
+        verFechas: [...document.querySelectorAll('#seccion-panel .seccion__acc button[data-tipo]')].map((b) => b.textContent), precio: !!document.querySelector('#seccion-panel .seccion__precio') };
     }, k);
     const z = H.zonas[k];
-    const bien = z && p.zona === k && p.activa && p.nombre === z.titulo
-      && (z.habitaciones.length ? p.habs.length === z.habitaciones.length && z.habitaciones.every((h, i) => h.nombre === p.habs[i]) : p.habs.length === 0 && p.texto.length > 0 && p.texto === z.frase.trim());
-    if (!bien) malas.push({ k, como: n % 2 ? 'Intro' : 'clic', ...p });
+    // 003 CA-36: un «Ver fechas de {nombre}» por cada tipo de la zona que esté en habitaciones.json, y ningún precio
+    const verFechas = z ? [...new Set(z.habitaciones.map((x) => x.tipo))].filter((tp) => H.tipos[tp]).map((tp) => `Ver fechas de ${H.tipos[tp].nombre}`) : [];
+    if (p.verFechas.join('|') !== verFechas.join('|') || p.precio) sinVerFechas.push({ k, visto: p.verFechas, esperado: verFechas, precio: p.precio });
+    const bien = z && p.zona === k && p.activas && p.otras === 0 && p.nombre === z.titulo && p.foto === !!z.foto
+      && (z.habitaciones.length ? p.habs.length === z.habitaciones.length && z.habitaciones.every((h, i) => h.nombre === p.habs[i]) && p.fotosHabs === z.habitaciones.filter((h) => h.foto).length
+        : p.habs.length === 0 && (z.frase.trim() ? p.texto === z.frase.trim() : !!z.foto && p.texto === ''));
+    if (!bien) malas.push({ k, lado, como: n % 2 ? 'Intro' : 'clic', ...p });
   }
-  comprobar(ks.length === Object.keys(H.zonas).length && malas.length === 0, `CA-15 · las ${ks.length} ventanas del dibujo abren su panel con una habitación o estancia de habitaciones.json (clic e Intro)`, malas.length ? malas : ks);
+  const ks = [...new Set(partes.map((x) => x.k))];
+  comprobar(ks.length === Object.keys(H.zonas).length && malas.length === 0, `CA-15 · las ${partes.length} partes del plano y de los dos lados abren su panel con lo de habitaciones.json (clic e Intro; la terraza común, en las dos)`, malas.length ? malas : ks);
+  comprobar(sinVerFechas.length === 0, `003 CA-36 · el panel de cada parte enseña un «Ver fechas de {nombre}» por cada tipo de la zona, sin precio`, sinVerFechas);
+  // y «Ver fechas de La Torre» lleva el calendario a ese tipo, con la misma línea que ?tipo=torre (spec 003 §3.8)
+  const zTorre = partes.find((x) => H.zonas[x.k]?.habitaciones.some((h) => h.tipo === 'torre'));
+  if (zTorre) { await abrirSuLado(zTorre.lado); await page.locator(`.seccion .zona[data-k="${zTorre.k}"] .luz`).first().click(); }
+  const clic = zTorre ? await page.click('#seccion-panel .seccion__acc button[data-tipo="torre"]').then(() => null, (e) => e.message.split('\n')[0]) : 'ninguna zona con La Torre';
+  const linea = await page.evaluate(() => document.getElementById('motor-avisos')?.textContent || '');
+  comprobar(!clic && linea.includes('Has elegido La Torre: al ver la disponibilidad, búscalo en la lista.'), '003 CA-36 · «Ver fechas de La Torre» del panel lleva el calendario a ese tipo, con «Has elegido La Torre…» (reloj a 01-03-2027)', { clic, linea });
   comprobar(page._errores.length === 0, 'CA-15 · sin errores', page._errores);
   await ctx.close();
 }
 {
-  // CA-13: el «Ver fechas» de cada ficha de /tu-habitacion/ abre el motor de la portada con su tipo elegido
+  // CA-13 (con la 003): el «Ver fechas» de cada ficha de /tu-habitacion/ abre el calendario de la portada con la línea
+  // «Has elegido…» de su tipo (003 CA-7). Con el reloj a 01-03-2027, para que quede ventana de habitaciones
+  const T = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'habitaciones.json'), 'utf8')).tipos;
   const { ctx, page } = await nueva({}, { script: sinCookies });
+  await page.clock.install({ time: new Date('2027-03-01T12:00:00') });
   const malas = [];
-  const tipos = ['clasica', 'confort', 'torre', 'terraza', 'familiar'];
+  const tipos = Object.keys(T);
   for (const tipo of tipos) {
     await page.goto(BASE + 'tu-habitacion/');
     await page.click(`a[href="../?tipo=${tipo}#reserva"]`);
     await page.waitForURL((u) => u.pathname === '/' && u.searchParams.get('tipo') === tipo && u.hash === '#reserva', { timeout: 8000 }).catch(() => {});
     await page.waitForLoadState('load');
     await page.waitForFunction(() => { const r = document.getElementById('reserva').getBoundingClientRect(); return r.top < innerHeight * 0.5 && r.bottom > 0; }, null, { timeout: 4000 }).catch(() => {});
-    const m = await page.evaluate((x) => {
-      const st = window.__motor?.st;
+    const m = await page.evaluate(() => {
       const r = document.getElementById('reserva').getBoundingClientRect();
-      return { url: location.pathname + location.search + location.hash, filtro: st?.filtro, sel: st?.sel[x] || 0, noches: st?.ini && st?.fin ? 1 : 0, chip: document.querySelector(`#motor .motor__filtro [data-filtro="${x}"]`)?.getAttribute('aria-pressed'), aLaVista: r.top < innerHeight * 0.5 && r.bottom > 0 };
-    }, tipo);
-    if (!(m.filtro === tipo && m.sel >= 1 && m.noches && m.chip === 'true' && m.aLaVista)) malas.push({ tipo, ...m });
+      return { url: location.pathname + location.search + location.hash, tipo: window.__motor?.st.tipo, avisos: document.getElementById('motor-avisos')?.textContent || '', aLaVista: r.top < innerHeight * 0.5 && r.bottom > 0 };
+    });
+    if (!(m.tipo === tipo && m.avisos.includes(`Has elegido ${T[tipo].singular}: al ver la disponibilidad, búscalo en la lista.`) && m.aLaVista)) malas.push({ tipo, ...m });
   }
-  comprobar(malas.length === 0, `CA-13 · los ${tipos.length} «Ver fechas» de /tu-habitacion/ abren el motor de la portada con su tipo elegido y una habitación propuesta`, malas);
+  comprobar(tipos.length === 5 && malas.length === 0, `CA-13 (con la 003) · los ${tipos.length} «Ver fechas» de /tu-habitacion/ abren el calendario de la portada con «Has elegido {tipo}…» de su tipo, en singular`, malas);
   comprobar(page._errores.length === 0, 'CA-13 · sin errores', page._errores);
   await ctx.close();
 }
@@ -921,7 +1384,9 @@ console.log('\n11. Dibujo de la casa y «Ver fechas»');
 if (toca(12)) {
 console.log('\n12. Leyendas del Pico y mapa de alrededores');
 {
-  // CA-16: las pestañas de las leyendas, con el teclado (flechas que dan la vuelta, una sola en el Tab)
+  /* CA-16 (001) y CA-27 (002): las pestañas de las leyendas, con el teclado
+     (flechas que dan la vuelta, una sola en el Tab), ahora que las seis están
+     en el HTML y comun.js solo maneja las pestañas */
   const { ctx, page } = await nueva({}, { script: sinCookies });
   await page.goto(BASE + 'pico-sacro-v2/');
   const L = () => page.evaluate(() => {
@@ -936,10 +1401,10 @@ console.log('\n12. Leyendas del Pico y mapa de alrededores');
     pasos.push({ tecla, esperado, ...(await L()) });
   }
   const malos = pasos.filter((p) => p.n !== 6 || p.foco !== p.esperado || p.sel !== p.esperado || p.enTab !== 1 || p.tit !== p.nombre);
-  comprobar(malos.length === 0, 'CA-16 · /pico-sacro-v2/: las 6 leyendas se recorren con las flechas (dan la vuelta) y la hoja dice la elegida', malos.length ? malos : undefined);
+  comprobar(malos.length === 0, 'CA-16 (001) y CA-27 (002) · /pico-sacro-v2/: las 6 leyendas se recorren con las flechas (dan la vuelta) y la hoja dice la elegida', malos.length ? malos : undefined);
   await page.keyboard.press('Tab');
-  comprobar(await page.evaluate(() => !document.activeElement.closest('#leyendas-lista')), 'CA-16 · el Tab sale de la lista de leyendas (solo la elegida entra en el orden del Tab)');
-  comprobar(page._errores.length === 0, 'CA-16 · sin errores', page._errores);
+  comprobar(await page.evaluate(() => !document.activeElement.closest('#leyendas-lista')), 'CA-16 (001) y CA-27 (002) · el Tab sale de la lista de leyendas (solo la elegida entra en el orden del Tab)');
+  comprobar(page._errores.length === 0, 'CA-16 (001) y CA-27 (002) · sin errores', page._errores);
   await ctx.close();
 }
 {
@@ -1014,7 +1479,9 @@ for (const pagina of ['', 'entorno/']) {
       for (let v = 0; v < 40; v++) { if (await page.evaluate((k) => { const im = document.querySelectorAll('.estancias__foto img')[k]; return im.complete && im.naturalWidth > 0; }, i)) { cargadas++; break; } await page.waitForTimeout(100); }
     }
     comprobar(!fila.js && fila.n === 7 && fila.vis === 7 && fila.desliza && fila.mando === 'none' && cargadas === 7, 'CA-21 · sin JS, las 7 fotos del carrusel se ven en una fila con scroll lateral (sin botones)', { ...fila, cargadas });
-    comprobar(await page.evaluate(() => !!document.querySelector('#seccion-panel .seccion__ficha #sp-nombre')), 'sin JS, el panel del dibujo enseña la ventana que trae el HTML (§9)');
+    comprobar(await page.evaluate(() => !!document.querySelector('#seccion-panel .seccion__ficha #sp-nombre')), 'sin JS, el panel del dibujo enseña la parte que trae el HTML (§9)');
+    const lados = await page.evaluate(() => ({ pests: getComputedStyle(document.querySelector('.lados__pests')).display, vistos: [...document.querySelectorAll('.lado')].filter((l) => getComputedStyle(l).display !== 'none' && l.getBoundingClientRect().height > 100).length, nombres: [...document.querySelectorAll('.lado__nombre')].filter((x) => getComputedStyle(x).display !== 'none').length }));
+    comprobar(lados.pests === 'none' && lados.vistos === 2 && lados.nombres === 2, '§3.4.4 · sin JS, los dos lados de la casa se ven uno debajo del otro, con su nombre y sin pestañas', lados);
   }
   await page.evaluate(() => document.querySelector('.alr-mapa').scrollIntoView({ block: 'center' }));
   const mapa = await page.evaluate(() => {
@@ -1040,42 +1507,6 @@ console.log('\n14. Contraste de lo nuevo');
      que tiene detrás, con sus transparencias) de cada texto de las piezas
      nuevas. Las 17 parejas de tokens se miden en la sección 8. En el SVG del
      mapa, el fondo de la etiqueta es su halo (paint-order: stroke). */
-  const MEDIR = (sel) => {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 1;
-    const cx = cv.getContext('2d', { willReadFrequently: true });
-    const rgba = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
-    const sobre = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
-    const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const fondo = (el) => {
-      const capas = [];
-      for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
-        const s = getComputedStyle(e);
-        // una foto o un degradado detrás: no se sabe qué color toca a cada letra, así que no se da por bueno
-        if (s.backgroundImage !== 'none') return { imagen: e.className || e.tagName };
-        const c = rgba(s.backgroundColor);
-        if (c[3] > 0) { capas.push(c); if (c[3] >= 1) break; }
-      }
-      return { c: capas.reduceRight((b, a) => sobre(a, b), [255, 255, 255, 1]) };
-    };
-    const res = [];
-    for (const raizSel of document.querySelectorAll(sel)) for (const el of [raizSel, ...raizSel.querySelectorAll('*')]) {
-      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
-      const r = el.getBoundingClientRect(), s = getComputedStyle(el);
-      if (r.width < 3 || r.height < 3 || s.visibility !== 'visible' || el.closest('[hidden]')) continue;
-      let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
-      if (op < 0.05) continue;
-      const enSvg = el instanceof SVGElement;
-      const tinta = rgba(enSvg ? s.fill : s.color); tinta[3] *= op;
-      let detras;
-      if (enSvg && /^stroke/.test(s.paintOrder) && s.stroke !== 'none' && parseFloat(s.strokeWidth) >= 2) detras = { c: sobre(rgba(s.stroke), fondo(el.closest('svg')).c || [255, 255, 255, 1]) };
-      else detras = fondo(el);
-      const texto = el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40);
-      if (detras.imagen) { res.push({ texto, imagen: detras.imagen }); continue; }
-      res.push({ texto, r: Math.round(ratio(sobre(tinta, detras.c), detras.c) * 100) / 100 });
-    }
-    return res;
-  };
   const PIEZAS = [
     ['', '#estancias-pie', 'el pie del carrusel'],
     ['', '.alr-mapa__svg', 'las etiquetas del mapa (portada)'],
@@ -1084,13 +1515,29 @@ console.log('\n14. Contraste de lo nuevo');
     ['pico-sacro-v2/', '.portadilla, .te-quedas', 'portadilla y «¿Te quedas?» de /pico-sacro-v2/'],
     ['entorno/', '.portadilla, .te-quedas', 'portadilla y «¿Te quedas?» de /entorno/'],
     ['no-existe/', 'main.no', 'la 404'],
+    // spec 002 CA-22: lo nuevo de las páginas interiores
+    ['casa-pequena-do-casal/', '.sigue-leyendo', '«Sigue leyendo» de /casa-pequena-do-casal/'],
+    ['pazo-de-oca-v2/', '.sigue-leyendo', '«Sigue leyendo» de /pazo-de-oca-v2/'],
+    ['entorno/', '.tarjetas', 'las tarjetas de /entorno/'],
+    ['tu-habitacion/', '.cita', 'la cita de /tu-habitacion/'],
+    ['pazo-de-ortigueira-v2/', '.cita', 'la cita de /pazo-de-ortigueira-v2/'],
+    ['entorno/', '.pie', 'el pie con sus grupos'],
+    ['experiencias/', '[data-pendiente]', 'el bloque pendiente de /experiencias/'],
+    ['tus-rincones-favoritos/', '[data-pendiente]', 'el bloque pendiente de /tus-rincones-favoritos/'],
+    // el menú del móvil solo se abre en el móvil: sus grupos y la franja del teléfono, abierto
+    ['entorno/', '.menu-movil', 'el menú del móvil abierto, con sus grupos y la franja del teléfono', { menu: true }],
   ];
   const { ctx, page } = await nueva({}, { script: sinCookies });
   for (const ancho of [1280, 390]) {
     await page.setViewportSize({ width: ancho, height: 844 });
-    for (const [pagina, sel, nombre] of PIEZAS) {
+    for (const [pagina, sel, nombre, { menu = false } = {}] of PIEZAS) {
+      if (menu && ancho > 999) continue;
       await page.goto(BASE + pagina);
       await page.waitForLoadState('load');
+      if (menu) {
+        await page.click('#menu-btn');
+        await page.waitForFunction(() => document.body.classList.contains('menu') && getComputedStyle(document.getElementById('menu-movil')).opacity === '1', null, { timeout: 4000 }).catch(() => {});
+      }
       const medidas = await page.evaluate(MEDIR, sel);
       const malas = medidas.filter((m) => m.imagen || !(m.r >= 4.5));
       const justo = medidas.filter((m) => m.r).sort((a, b) => a.r - b.r)[0];
@@ -1106,25 +1553,199 @@ console.log('\n14. Contraste de lo nuevo');
 if (toca(15)) {
 console.log('\n15. Consola de cada página');
 {
-  // CA-25: cero errores en la consola al cargar y recorrer (hasta el pie) cada página de CA-1, con JavaScript y movimiento reducido
+  /* La única pasada con la rueda hasta el pie (spec 002 §9), sin prefijo, por
+     cada página de mapa-url.json:
+     - CA-25 (001) y CA-21 (002): cero errores en la consola al cargarla y
+       recorrerla, con JavaScript y movimiento reducido;
+     - CA-3 (001) y CA-4 (002), sin prefijo: la página da 200 (/404.html se
+       pide como archivo) y ninguna petición, tampoco las fotos en diferido,
+       da 404;
+     - 003 CA-9: ninguna petición a Mr Plan, RuralGest ni YouTube al cargarla
+       ni al bajar hasta el pie (la portada, /reserva-aqui/ y
+       confirmacion.html, sin la marca, incluidas: el contexto es nuevo y
+       aquí no se pulsa nada);
+     - 003 CA-20 (la 002 §8 con la 003): con la página entera ya pintada,
+       ningún campo de formulario fuera del aviso de cookies y de #mrplan o
+       #mrplan-cesta (con el widget simulado dentro, en la sección 20). */
   const { ctx, page } = await nueva({}, { script: sinCookies });
-  const malas = {};
+  const malas = {}, estados = {}, aMrPlan = {}, campos = {};
   for (const f of PAGINAS) {
     page._errores.length = 0;
-    await page.goto(BASE + URL_DE(f));
+    const pedidas = ctx._mrplan.length;
+    const r = await page.goto(BASE + URL_DE(f));
     await page.waitForLoadState('load');
     await bajarTodo(page);
-    if (page._errores.length) malas[URL_DE(f) || '/'] = [...page._errores];
+    // las fotos que aún venían de camino, antes de pasar a la siguiente (si no, su estado se apuntaría a otra página)
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
+    const e = soloEstados(page._errores), consola = page._errores.filter((x) => !e.includes(x));
+    if (r.status() !== 200 || e.length) estados[URL_DE(f) || '/'] = { estado: r.status(), errores: e };
+    if (consola.length) malas[URL_DE(f) || '/'] = consola;
+    if (ctx._mrplan.length > pedidas) aMrPlan[URL_DE(f) || '/'] = ctx._mrplan.slice(pedidas);
+    const fuera = await page.evaluate(() => [...document.querySelectorAll('form, input, select, textarea')].filter((x) => !x.closest('#cookies, #mrplan, #mrplan-cesta')).map((x) => x.outerHTML.slice(0, 80)));
+    if (fuera.length) campos[URL_DE(f) || '/'] = fuera;
   }
-  comprobar(Object.keys(malas).length === 0, `CA-25 · las ${PAGINAS.length} páginas de CA-1, con JS y movimiento reducido: cero errores en la consola al cargarlas y bajar hasta el pie`, malas);
+  comprobar(Object.keys(estados).length === 0, `CA-3 y CA-4 · sin prefijo: las ${PAGINAS.length} páginas dan 200 y ninguna petición da 404, bajando hasta el pie`, estados);
+  comprobar(Object.keys(malas).length === 0, `CA-25 (001) y CA-21 (002) · las ${PAGINAS.length} páginas, con JS y movimiento reducido: cero errores en la consola al cargarlas y bajar hasta el pie`, malas);
+  comprobar(PAGINAS.includes('reserva-aqui/index.html') && PAGINAS.includes('confirmacion.html') && Object.keys(aMrPlan).length === 0,
+    `003 CA-9 · las ${PAGINAS.length} páginas (la portada, /reserva-aqui/ y confirmacion.html sin la marca, incluidas): ninguna petición a mrplan.es, mrplan.io, ruralgest.net ni youtube.com al cargarlas ni al bajar hasta el pie`, aMrPlan);
+  comprobar(Object.keys(campos).length === 0, `003 CA-20 · las ${PAGINAS.length} páginas, ya pintadas: ningún <form>, <input>, <select> ni <textarea> fuera del aviso de cookies y de #mrplan o #mrplan-cesta (002 §8, con la 003)`, campos);
   await ctx.close();
 }
 
 }
 
-/* ================= 16. movimiento: la cortina entre páginas (al final, la única prueba con movimiento nueva) ================= */
+/* ================= 16. el mapa de Google, solo al pulsar (portada y /contactar/) ================= */
 if (toca(16)) {
-console.log('\n16. La cortina entre páginas');
+console.log('\n16. El mapa de Google, solo al pulsar');
+{
+  /* spec 002 CA-14 y CA-15: en /contactar/ y en la portada, con y sin las
+     cookies aceptadas, el HTML no trae ningún iframe y no se pide nada a Google
+     (tampoco al llegar a «Cómo llegar») hasta pulsar «Ver el mapa»; sin
+     aceptarlas, sale el aviso, como en la portada. Al pulsar, el iframe sale y
+     se pide (nueva() lo sirve en local), y no hay errores de consola. Las
+     letras de Google Fonts no cuentan: son las de la página, no el mapa. */
+  const GOOGLE = (host) => /(^|\.)(google\.[a-z.]+|googleapis\.com|gstatic\.com|googleusercontent\.com|ggpht\.com)$/.test(host) && !/^fonts\.(googleapis|gstatic)\.com$/.test(host);
+  for (const pagina of ['contactar/', '']) {
+    const nombre = pagina ? '/' + pagina : 'la portada';
+    const html = await (await fetch(BASE + pagina)).text();
+    comprobar(!/<iframe\b/i.test(html) && /id="mapa-btn"/.test(html), `CA-14 · ${nombre}: el HTML no trae ningún iframe y sí el botón «Ver el mapa»`);
+    for (const aceptadas of [true, false]) {
+      const como = aceptadas ? 'con las cookies aceptadas' : 'sin aceptar las cookies';
+      const { ctx, page } = await nueva({}, aceptadas ? { script: sinCookies } : {});
+      const aGoogle = [];
+      page.on('request', (q) => { const u = new URL(q.url()); if (GOOGLE(u.hostname)) aGoogle.push(u.host + u.pathname); });
+      await page.goto(BASE + pagina);
+      if (!pagina) await esperarCortina(page, 200);
+      if (!aceptadas) await page.waitForSelector('#cookies:not([hidden])', { timeout: 8000 }).catch(() => {});
+      const aviso = await page.evaluate(() => !document.getElementById('cookies').hidden);
+      await bajarA(page, '#mapa', 120);
+      await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
+      const antes = { iframes: await page.evaluate(() => document.querySelectorAll('iframe').length), google: [...aGoogle], aviso };
+      comprobar(antes.iframes === 0 && antes.google.length === 0 && aviso === !aceptadas, `CA-14 · ${nombre}, ${como}: ni iframe ni petición a Google al llegar al mapa${aceptadas ? '' : ', y sale el aviso de cookies'}`, antes);
+      const pedido = page.waitForRequest((q) => /(^|\.)google\.[a-z.]+$/.test(new URL(q.url()).hostname) && /\/maps/.test(new URL(q.url()).pathname), { timeout: 8000 }).catch(() => null);
+      // si algo tapa el botón (el aviso de cookies), que sea un fallo de aquí y no corte la pasada
+      const clic = await page.click('#mapa-btn', { timeout: 8000 }).then(() => null, (e) => e.message.split('\n')[0]);
+      const q = clic ? null : await pedido;
+      const despues = await page.evaluate(() => ({ iframe: document.querySelector('#mapa iframe')?.getAttribute('src') || null, boton: !!document.getElementById('mapa-btn') }));
+      comprobar(!clic && !!q && /google\.[a-z.]+\/maps\?/.test(despues.iframe || '') && !despues.boton, `CA-14 y CA-15 · ${nombre}, ${como}: al pulsar «Ver el mapa» el mapa de Google sale y se pide`, { ...despues, pedido: q ? q.url() : null, clic });
+      comprobar(page._errores.length === 0, `CA-15 · ${nombre}, ${como}: sin errores de consola`, page._errores);
+      await ctx.close();
+    }
+  }
+}
+
+}
+
+/* ================= 17. el menú del móvil a 390 × 844 ================= */
+if (toca(17)) {
+console.log('\n17. Menú del móvil');
+for (const pagina of ['entorno/', '']) {
+  /* spec 002 CA-25: con el teclado (Intro en el botón) se abre; la lista se
+     desplaza con la rueda hasta el último enlace de «Alrededores», que queda
+     entero a la vista y sin tapar, con la franja del teléfono siempre en la
+     pantalla y la página de detrás quieta; Escape lo cierra y el foco vuelve
+     al botón (desde el último enlace, que es donde estaría quien lo recorre). */
+  const nombre = pagina ? '/' + pagina : 'la portada';
+  const { ctx, page } = await nueva(MOVIL, { script: sinCookies });
+  await page.goto(BASE + pagina);
+  if (!pagina) await esperarCortina(page, 200);
+  const ULTIMO = '#menu-movil ul[aria-labelledby="menu-grupo-entorno"] li:last-child a';
+  const estado = () => page.evaluate((sel) => {
+    const tel = document.querySelector('.menu-movil__tel').getBoundingClientRect(), lista = document.querySelector('.menu-movil__lista');
+    const l = lista.getBoundingClientRect(), a = document.querySelector(sel), r = a.getBoundingClientRect();
+    const enMedio = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2);
+    return {
+      telVisible: tel.top >= 0 && tel.bottom <= innerHeight + 0.5 && tel.height > 20,
+      ultimoEntero: r.top >= l.top - 0.5 && r.bottom <= Math.min(l.bottom, tel.top) + 0.5 && !!enMedio && (enMedio === a || a.contains(enMedio)),
+      desplazada: Math.round(lista.scrollTop), cabe: lista.scrollHeight <= lista.clientHeight, scrollY: Math.round(scrollY),
+    };
+  }, ULTIMO);
+  const y0 = await page.evaluate(() => scrollY);
+  await page.focus('#menu-btn');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.body.classList.contains('menu') && getComputedStyle(document.getElementById('menu-movil')).opacity === '1', null, { timeout: 4000 }).catch(() => {});
+  const abierto = await page.evaluate(() => ({ clase: document.body.classList.contains('menu'), expandido: document.getElementById('menu-btn').getAttribute('aria-expanded'), oculto: document.getElementById('menu-movil').getAttribute('aria-hidden'), vis: getComputedStyle(document.getElementById('menu-movil')).visibility }));
+  const e0 = await estado();
+  comprobar(abierto.clase && abierto.expandido === 'true' && abierto.oculto === 'false' && abierto.vis === 'visible' && e0.telVisible, `CA-25 · ${nombre}, 390 × 844: el menú se abre con el teclado y la franja del teléfono se ve`, { ...abierto, ...e0 });
+  // con la rueda sobre la lista, hasta que el último de «Alrededores» se vea entero (y el teléfono, en cada paso)
+  const pasos = [e0];
+  await page.mouse.move(195, 300);
+  for (let i = 0; i < 30 && !pasos[pasos.length - 1].ultimoEntero; i++) {
+    await page.mouse.wheel(0, 260);
+    await page.waitForTimeout(80);
+    pasos.push(await estado());
+  }
+  const fin = pasos[pasos.length - 1];
+  comprobar(!e0.cabe && fin.ultimoEntero && fin.desplazada > 0 && pasos.every((p) => p.telVisible) && fin.scrollY === Math.round(y0), `CA-25 · ${nombre}: la lista se desplaza hasta el último de «Alrededores», que se ve entero, con el teléfono siempre a la vista y la página quieta`, { pasos: pasos.length, inicio: e0, fin, y0 });
+  await page.focus(ULTIMO);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('menu-movil')).visibility === 'hidden', null, { timeout: 4000 }).catch(() => {});
+  const cerrado = await page.evaluate(() => ({ clase: document.body.classList.contains('menu'), expandido: document.getElementById('menu-btn').getAttribute('aria-expanded'), oculto: document.getElementById('menu-movil').getAttribute('aria-hidden'), vis: getComputedStyle(document.getElementById('menu-movil')).visibility, foco: document.activeElement?.id || document.activeElement?.tagName }));
+  comprobar(!cerrado.clase && cerrado.expandido === 'false' && cerrado.oculto === 'true' && cerrado.vis === 'hidden' && cerrado.foco === 'menu-btn', `CA-25 · ${nombre}: Escape cierra el menú y el foco vuelve al botón`, cerrado);
+  comprobar(page._errores.length === 0, `CA-25 · ${nombre}: sin errores`, page._errores);
+  await ctx.close();
+}
+
+}
+
+/* ================= 18. sin JavaScript: las páginas interiores ================= */
+if (toca(18)) {
+console.log('\n18. Sin JavaScript, las páginas interiores');
+{
+  /* spec 002 CA-24: sin JavaScript, cada página que no es la portada (la
+     portada la mira la sección 13) enseña todo el texto de su <main> (ningún
+     texto sin caja, invisible o transparente; el que solo es para el lector
+     de pantalla, .vh, tiene caja de 1 px y cuenta como visto), su «Sigue
+     leyendo» y los enlaces del pie. En /pico-sacro-v2/, las seis leyendas,
+     una detrás de otra. */
+  const { ctx, page } = await nueva({ javaScriptEnabled: false });
+  const malas = {};
+  let conSigue = 0;
+  for (const f of PAGINAS.filter((x) => x !== 'index.html')) {
+    await page.goto(BASE + URL_DE(f));
+    const d = await page.evaluate(() => {
+      const visto = (el) => {
+        if (!el.getClientRects().length) return false;
+        if (getComputedStyle(el).visibility !== 'visible') return false;
+        for (let e = el; e; e = e.parentElement) if (+getComputedStyle(e).opacity < 0.05) return false;
+        return true;
+      };
+      /* Dos escondidos a propósito, que no pierden texto: las pestañas de las
+         leyendas (sin JS se leen sus hojas, con el mismo título; abajo se mira
+         que se ven las seis) y el mapa de alrededores de la otra anchura (lo
+         elige el CSS, con o sin JS; la sección 13 mira el que se ve). */
+      const aProposito = (el) => el.closest('#leyendas-lista') || (el.closest('svg.alr-mapa__svg') && getComputedStyle(el.closest('svg.alr-mapa__svg')).display === 'none');
+      const ocultos = [];
+      const tw = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        if (!n.textContent.trim() || n.parentElement.closest('script, style, noscript, template') || aProposito(n.parentElement)) continue;
+        if (!visto(n.parentElement)) ocultos.push(n.textContent.trim().replace(/\s+/g, ' ').slice(0, 50));
+      }
+      const sigue = [...document.querySelectorAll('.sigue-leyendo a')];
+      const pie = [...document.querySelectorAll('#pie a')];
+      return { js: document.documentElement.classList.contains('js'), ocultos, sigue: sigue.length, sigueOcultos: sigue.filter((a) => !visto(a)).length, pie: pie.length, pieOcultos: pie.filter((a) => !visto(a)).map((a) => a.textContent.trim()) };
+    });
+    if (d.sigue) conSigue++;
+    // la 404 no lleva pie (404.src.html no incluye el parcial); las demás llevan el pie, con
+    // todos sus enlaces a la vista (lo que lleva dentro lo miran las pruebas de construcción)
+    if (d.js || d.ocultos.length || d.sigueOcultos || (f !== '404.html' && d.pie === 0) || d.pieOcultos.length) malas[URL_DE(f) || '/'] = d;
+  }
+  comprobar(Object.keys(malas).length === 0 && conSigue > 0, `CA-24 · sin JS, las ${PAGINAS.length - 1} páginas que no son la portada enseñan todo su texto, su «Sigue leyendo» (${conSigue} lo llevan) y los enlaces del pie`, malas);
+  await page.goto(BASE + 'pico-sacro-v2/');
+  const ley = await page.evaluate(() => {
+    const hojas = [...document.querySelectorAll('#leyendas-hojas .leyendas__hoja')];
+    const visto = (el) => { const r = el.getBoundingClientRect(); return r.width > 50 && r.height > 20 && getComputedStyle(el).visibility === 'visible' && getComputedStyle(el).display !== 'none'; };
+    return { n: hojas.length, vistas: hojas.filter(visto).length, titulos: hojas.map((h) => h.querySelector('h3')?.textContent.trim()), lista: getComputedStyle(document.getElementById('leyendas-lista')).display };
+  });
+  comprobar(ley.n === 6 && ley.vistas === 6 && ley.titulos.every(Boolean) && ley.lista === 'none', 'CA-24 · /pico-sacro-v2/ sin JS: las seis leyendas se ven, una detrás de otra (sin la lista de pestañas)', ley);
+  await ctx.close();
+}
+
+}
+
+/* ================= 19. movimiento: la cortina entre páginas (al final, la única prueba con movimiento nueva) ================= */
+if (toca(19)) {
+console.log('\n19. La cortina entre páginas');
 /* Vigía: ¿se ha visto la cortina en algún fotograma de esta carga? */
 const VIGIA = () => {
   window.__cortinaVista = false;
@@ -1187,6 +1808,441 @@ let cortinaEnPortada = false;
 
 }
 
+/* ================= 20. reservar: /reserva-aqui/ y confirmacion.html (spec 003 §3.3, §3.4) ================= */
+if (toca(20)) {
+console.log('\n20. Reservar: /reserva-aqui/ y confirmacion.html');
+/* Siempre con Mr Plan simulado (PD-8): 'falso' pinta un texto y un <input>
+   dentro del contenedor, con una copia de los atributos del widget en data-;
+   'caido' corta el script; 'vacio' responde un script que no pinta nada;
+   'tarde', el falso a los 20 s. Las fechas, con el reloj del navegador
+   puesto antes del goto. */
+const NOTA = 'Al pulsar, se abre el buscador de reservas de Mr Plan. Guarda datos en tu navegador y carga YouTube, que instala cookies para medir visitas y personalizar publicidad. Más información';
+const MSG_BUSCADOR = 'El buscador de reservas no ha cargado.';
+const MSG_CESTA = 'Tu reserva no ha cargado.';
+const SI_PAGADO = 'Si ya has pagado, te llegará el correo de confirmación; si no, llámanos.';
+/* La marca de la sesión puesta al abrir la pestaña, como quien ya pulsó con la
+   nota delante en esta sesión. Solo la primera vez: la pestaña puede borrarla
+   después y una recarga no la vuelve a poner (CA-38). */
+const conMarca = () => {
+  try { localStorage.setItem('casal-cookies', 'si'); } catch (e) {}
+  try { if (!sessionStorage.getItem('prueba-marca')) { sessionStorage.setItem('cdc-mrplan', '1'); sessionStorage.setItem('prueba-marca', '1'); } } catch (e) {}
+};
+const marcaDe = (page) => page.evaluate(() => { try { return sessionStorage.getItem('cdc-mrplan'); } catch (e) { return 'sin sessionStorage'; } });
+// lo que pinta mrplan.js delante del contenedor, el widget (atributos en minúscula, como los da el DOM) y el mensaje de fallo
+const ZONA = (page) => page.evaluate(() => {
+  const txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
+  const cont = document.getElementById('mrplan') || document.getElementById('mrplan-cesta');
+  const w = document.querySelector('#mrplan .TEwsWidgetInc');
+  const falso = document.querySelector('.mrplan-falso');
+  const boton = document.querySelector('.mrplan__pedir button');
+  const fallo = document.querySelector('.mrplan__fallo');
+  const tit = fallo && fallo.querySelector('.mrplan__fallo-tit');
+  const f = document.activeElement;
+  return {
+    fechas: txt(document.querySelector('.mrplan__fechas')) || null,
+    cambiar: document.querySelector('.mrplan__fechas a')?.getAttribute('href') || null,
+    tipo: txt(document.querySelector('.mrplan__tipo')) || null,
+    avisos: [...document.querySelectorAll('.mrplan__aviso')].map(txt),
+    boton: boton ? txt(boton) : null,
+    widget: w ? Object.fromEntries([...w.attributes].map((a) => [a.name, a.value])) : null,
+    falso: falso ? { dentro: falso.closest('#mrplan, #mrplan-cesta')?.id || null, datos: Object.fromEntries([...falso.attributes].filter((a) => a.name.startsWith('data-')).map((a) => [a.name.slice(5), a.value])) } : null,
+    oculto: cont ? cont.hidden : null,
+    hijos: cont ? cont.children.length : 0,
+    fallo: fallo ? { tit: txt(tit), texto: txt(fallo), tel: !!fallo.querySelector('a[href="tel:+34698148323"]'), wa: !!fallo.querySelector('a[href="https://wa.me/34698148323"][target="_blank"][rel~="noopener"]'), botones: [...fallo.querySelectorAll('button')].map(txt) } : null,
+    foco: tit && f === tit ? 'mensaje' : f && f !== document.body ? (f.id || f.className || f.tagName) : 'body',
+  };
+});
+/* La nota de consentimiento del botón `sel` (CA-32): la que nombra su
+   aria-describedby, su texto, si va antes en el documento y adónde lleva su enlace. */
+const NOTA_DE = (page, sel) => page.evaluate((s) => {
+  const b = document.querySelector(s);
+  if (!b) return { boton: null };
+  const id = b.getAttribute('aria-describedby'), n = id && document.getElementById(id), a = n && n.querySelector('a');
+  return { boton: b.textContent.trim(), id, texto: n ? n.textContent.replace(/\s+/g, ' ').trim() : null, antes: !!n && !!(n.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), enlace: a ? new URL(a.href).pathname : null };
+}, sel);
+const notaBien = (n, boton, cookies = '/cookies/') => n.boton === boton && n.texto === NOTA && n.antes && n.enlace === cookies;
+// lo que /reserva-aqui/ y confirmacion.html no cargan nunca (CA-19)
+const NO_CARGAN = /gsap|ScrollTrigger|lenis|three@|three\.module|pico3d\.js|open-meteo|google\.[a-z.]+\/maps|maps\.googleapis|maps\.gstatic/i;
+const camposFuera = (page) => page.evaluate(() => ({
+  fuera: [...document.querySelectorAll('form, input, select, textarea')].filter((x) => !x.closest('#cookies, #mrplan, #mrplan-cesta')).map((x) => x.outerHTML.slice(0, 80)),
+  dentro: document.querySelectorAll('#mrplan input, #mrplan-cesta input').length,
+}));
+/* Una de las dos páginas, en un contexto nuevo: con `dia`, el reloj puesto
+   antes del goto; con `marca`, la marca de la sesión ya puesta. page._pedidas
+   lleva todo lo que pide la pestaña desde el principio. */
+async function reservar(ruta, { dia = null, mrplan = 'falso', marca = false, op = {}, script = null } = {}) {
+  const { ctx, page } = await nueva(op, { script: script || (marca ? conMarca : sinCookies), mrplan });
+  page._pedidas = [];
+  page.on('request', (q) => page._pedidas.push(q.url()));
+  if (dia) await page.clock.install({ time: new Date(`${dia}T12:00:00`) });
+  const r = await abrir(page, ruta);
+  return { ctx, page, r };
+}
+// con la marca, el script de Mr Plan entra antes del load (un <script> que se mete antes del load lo retrasa): el goto ya lo espera
+async function abrir(page, ruta) {
+  const r = await page.goto(/^https?:/.test(ruta) ? ruta : BASE + ruta);
+  await page.waitForSelector('.mrplan__zona', { state: 'attached' });
+  return r;
+}
+{
+  // CA-9, CA-32 («Abrir el buscador»), CA-20 y CA-19 en /reserva-aqui/ sin marca ni fechas: nada de Mr Plan hasta pulsar, y al pulsar el script una sola vez
+  const { ctx, page } = await reservar('reserva-aqui/', { dia: '2027-03-01' });
+  await bajarTodo(page);
+  const z0 = await ZONA(page);
+  const n0 = await NOTA_DE(page, '.mrplan__pedir button');
+  comprobar(ctx._mrplan.length === 0 && z0.boton === 'Abrir el buscador' && !z0.widget && !z0.fechas && (await marcaDe(page)) === null,
+    '003 CA-9 · /reserva-aqui/ sin la marca: ninguna petición a Mr Plan, RuralGest ni YouTube al cargar ni al bajar hasta el pie, y sale «Abrir el buscador» sin widget', { pedidas: ctx._mrplan, ...z0 });
+  comprobar(notaBien(n0, 'Abrir el buscador'), '003 CA-32 · «Abrir el buscador» lleva la nota de §3.2, literal, antes en el documento y enlazada con aria-describedby (su enlace, a /cookies/)', n0);
+  await page.click('.mrplan__pedir button');
+  await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const z1 = await ZONA(page);
+  comprobar(ctx._mrplan.length === 1 && ctx._mrplan[0] === MP.buscador.script && z1.falso?.dentro === 'mrplan' && !z1.boton && (await marcaDe(page)) === '1',
+    '003 CA-9 · al pulsar «Abrir el buscador», el script de datos/mrplan.json se pide una sola vez, el widget simulado pinta dentro de #mrplan y queda la marca', { pedidas: ctx._mrplan, falso: z1.falso, boton: z1.boton });
+  comprobar(z1.widget && z1.widget.tews_autoload === '0' && z1.widget.tews_fecha_ini === '' && z1.widget.tews_n_noches === String(MP.noches_por_defecto),
+    `003 CA-10 · sin fechas, el widget lleva TEws_autoload="0", TEws_fecha_ini vacío y TEws_n_noches="${MP.noches_por_defecto}" (noches_por_defecto)`, z1.widget);
+  const c = await camposFuera(page);
+  comprobar(c.dentro > 0 && c.fuera.length === 0, '003 CA-20 · /reserva-aqui/ con el widget simulado (que mete un <input>): solo hay campos dentro de #mrplan', c);
+  await bajarTodo(page);
+  const noCargan = page._pedidas.filter((u) => NO_CARGAN.test(u));
+  comprobar(page._pedidas.length > 0 && noCargan.length === 0, '003 CA-19 · /reserva-aqui/, antes y después de cargar el widget y bajando hasta el pie: no pide GSAP, Three.js, Lenis, Google Maps ni Open-Meteo', noCargan);
+  comprobar(page._errores.length === 0, '003 CA-9 · /reserva-aqui/: sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-10 y CA-7 (/reserva-aqui/), con la marca: el widget sin botón, con sus atributos; con el prefijo; y CA-27 con lang="fr"
+  const { ctx, page } = await reservar('reserva-aqui/?llegada=2027-07-10&noches=3&tipo=torre', { dia: '2027-03-01', marca: true });
+  await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const z = await ZONA(page);
+  const w = z.widget || {};
+  const esperados = { tews_fecha_ini: '10/07/2027', tews_n_noches: '3', tews_autoload: '1', tews_id_idioma: '0', tews_id_elemento: '5678', url_confirmacion: ORIGEN + '/confirmacion.html' };
+  const distintos = Object.entries(esperados).filter(([k, v]) => w[k] !== v || z.falso?.datos[k] !== v).map(([k, v]) => ({ k, esperado: v, widget: w[k], visto: z.falso?.datos[k] }));
+  comprobar(!z.boton && z.falso?.dentro === 'mrplan' && ctx._mrplan.length === 1 && distintos.length === 0,
+    '003 CA-10 · con la marca y ?llegada=2027-07-10&noches=3 (reloj a 01-03-2027), /reserva-aqui/ carga el widget sin botón: TEws_fecha_ini="10/07/2027", TEws_n_noches="3", TEws_autoload="1", TEws_id_idioma="0", TEws_id_elemento="5678" y url_confirmacion absoluto a /confirmacion.html (los lee el script de Mr Plan)', { boton: z.boton, pedidas: ctx._mrplan, distintos });
+  const otros = Object.entries(MP.buscador.atributos).filter(([k, v]) => w[k.toLowerCase()] !== v).map(([k]) => k);
+  comprobar(w.id === MP.buscador.id && otros.length === 0 && z.hijos === 3, `003 CA-10 · el widget lleva el id y los ${Object.keys(MP.buscador.atributos).length} atributos de datos/mrplan.json, y el contenedor el de resultados y el script`, { id: w.id, otros, hijos: z.hijos });
+  comprobar(/^Del .+ 10 de julio de 2027 al .+ 13 de julio de 2027 · 3 noches Cambiar fechas$/.test(z.fechas || '') && z.cambiar === '../#reserva' && z.tipo === 'Has elegido La Torre: al ver la disponibilidad, búscalo en la lista.',
+    '003 CA-7 · /reserva-aqui/ repite la línea del calendario: «Del … 10 de julio de 2027 al … 13 de julio de 2027 · 3 noches», «Cambiar fechas» a la portada y «Has elegido La Torre…»', { fechas: z.fechas, cambiar: z.cambiar, tipo: z.tipo });
+  await abrir(page, 'reserva-aqui/?llegada=2027-07-10&noches=3&tipo=clasica');
+  const cla = await ZONA(page);
+  comprobar(cla.tipo === 'Has elegido Clásica: al ver la disponibilidad, búscalo en la lista.', '003 CA-7 · /reserva-aqui/ con ?tipo=clasica dice «Clásica», en singular', cla.tipo);
+  // con la marca y sin parámetros, también sin botón, con TEws_autoload="0"
+  await abrir(page, 'reserva-aqui/');
+  await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const sin = await ZONA(page);
+  comprobar(!sin.boton && sin.falso && sin.widget?.tews_autoload === '0' && sin.widget?.tews_fecha_ini === '' && !sin.fechas, '003 CA-10 · con la marca y sin parámetros, el widget se carga sin botón con TEws_autoload="0"', { boton: sin.boton, widget: sin.widget && { autoload: sin.widget.tews_autoload, fecha: sin.widget.tews_fecha_ini } });
+  // con el prefijo del escaparate
+  await abrir(page, ORIGEN + PREFIJO + 'reserva-aqui/?llegada=2027-07-10&noches=3');
+  await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const pre = await ZONA(page);
+  comprobar(pre.widget?.url_confirmacion === ORIGEN + PREFIJO + 'confirmacion.html' && pre.falso?.datos.url_confirmacion === pre.widget?.url_confirmacion,
+    `003 CA-10 · con el prefijo del escaparate, url_confirmacion lleva ${PREFIJO}confirmacion.html`, pre.widget?.url_confirmacion);
+  // CA-27: una copia de la página con lang="fr" (route) elige TEws_id_idioma="3"
+  let fr = false;
+  await ctx.route((u) => u.origin === ORIGEN && u.pathname === '/reserva-aqui/', async (r) => {
+    const res = await r.fetch();
+    const html = (await res.text()).replace(/<html lang="es"/, () => { fr = true; return '<html lang="fr"'; });
+    await r.fulfill({ response: res, body: html });
+  });
+  await abrir(page, 'reserva-aqui/?llegada=2027-07-10&noches=3');
+  await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const zfr = await ZONA(page);
+  comprobar(fr && MP.idiomas.fr === 3 && zfr.widget?.tews_id_idioma === '3' && zfr.falso?.datos.tews_id_idioma === '3', '003 CA-27 · una copia de /reserva-aqui/ con lang="fr" pone TEws_id_idioma="3" (idiomas de datos/mrplan.json)', { cambiada: fr, idioma: zfr.widget?.tews_id_idioma });
+  comprobar(page._errores.length === 0, '003 CA-10 · sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-12: /reserva-aqui/ sin marca con parámetros malos (reloj a 01-03-2027): «Abrir el buscador» y ninguna línea de fechas
+  const { ctx, page } = await reservar('reserva-aqui/', { dia: '2027-03-01' });
+  const CASOS = [
+    ['llegada=2027-02-30&noches=3', 'una fecha que no existe'],
+    ['llegada=2027-07-10&noches=0', 'noches=0'],
+    ['llegada=2027-07-10&noches=91', 'noches=91 (más de noches_max)'],
+    ['llegada=2027-07-10&noches=abc', 'noches=abc'],
+    ['llegada=2027-07-10&noches=2zzq7x', 'noches=2zzq7x'],
+    ['llegada=2027-12-23&noches=3', 'una estancia con la noche cerrada del 24'],
+    ['llegada=2027-02-10&noches=2', 'una llegada pasada', 'pasada'],
+  ];
+  const malos = [];
+  for (const [q, nombre, pasada] of CASOS) {
+    await abrir(page, 'reserva-aqui/?' + q);
+    const z = await ZONA(page);
+    const html = await page.content();
+    const avisoBien = pasada ? z.avisos.includes('Esas fechas ya han pasado: elige otras.') : !z.avisos.includes('Esas fechas ya han pasado: elige otras.');
+    if (z.boton !== 'Abrir el buscador' || z.fechas || z.widget || !avisoBien || /zzq7x/.test(html)) malos.push({ nombre, ...z, zzq7x: /zzq7x/.test(html) });
+  }
+  comprobar(malos.length === 0 && ctx._mrplan.length === 0, `003 CA-12 · /reserva-aqui/ sin marca con ${CASOS.map((c) => c[1]).join(', ')}: «Abrir el buscador» sin línea de fechas (con la pasada, «Esas fechas ya han pasado…»), y zzq7x no sale en el HTML`, malos);
+  // y al pulsar con ?noches=2zzq7x, nada de la URL llega al widget
+  await abrir(page, 'reserva-aqui/?llegada=2027-07-10&noches=2zzq7x');
+  await page.click('.mrplan__pedir button');
+  await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const zz = await ZONA(page);
+  const enWidget = JSON.stringify(zz.widget || {}) + JSON.stringify(zz.falso || {});
+  comprobar(zz.widget && !/zzq7x/.test(enWidget) && !/zzq7x/.test(await page.content()) && zz.widget.tews_fecha_ini === '' && zz.widget.tews_autoload === '0',
+    '003 CA-12 · al pulsar con ?noches=2zzq7x, zzq7x no está en ningún atributo del widget, que va sin fechas', zz.widget);
+  comprobar(page._errores.length === 0, '003 CA-12 · sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-12, la salida más allá del último día de la ventana más uno: sin la noche cerrada del 31 (datos-casa cambiado, PD-9),
+  // del 30 de diciembre, 2 noches (sale el 1 de enero) vale y 3 noches (sale el 2) no
+  const { ctx, page } = await nueva({}, { script: sinCookies, mrplan: 'falso' });
+  const cambiado = await conCasa(ctx, (c) => { c.reservas.cerrada = c.reservas.cerrada.filter((x) => x !== '12-31'); }, '/reserva-aqui/');
+  await page.clock.install({ time: new Date('2027-03-01T12:00:00') });
+  await abrir(page, 'reserva-aqui/?llegada=2027-12-30&noches=2');
+  const dos = await ZONA(page);
+  await abrir(page, 'reserva-aqui/?llegada=2027-12-30&noches=3');
+  const tres = await ZONA(page);
+  comprobar(cambiado() && /^Del .+ 30 de diciembre de 2027 al .+ 1 de enero de 2028 · 2 noches/.test(dos.fechas || '') && dos.boton === 'Buscar estas fechas' && !tres.fechas && tres.boton === 'Abrir el buscador',
+    '003 CA-12 · sin la noche cerrada del 31, del 30 de diciembre con 2 noches (sale el 1 de enero) vale y con 3 (sale el 2, más allá del último día de la ventana más uno) sale «Abrir el buscador» sin línea de fechas', { cambiado: cambiado(), dos: [dos.fechas, dos.boton], tres: [tres.fechas, tres.boton, tres.avisos] });
+  comprobar(page._errores.length === 0 && ctx._mrplan.length === 0, '003 CA-12 · la ventana: sin errores ni peticiones a Mr Plan', { errores: page._errores, pedidas: ctx._mrplan });
+  await ctx.close();
+}
+{
+  // CA-11 con el script cortado (route.abort()): el mensaje en las dos páginas, el contenedor oculto sin vaciar y el foco en el mensaje
+  const { ctx, page } = await reservar('reserva-aqui/?llegada=2027-07-10&noches=3', { dia: '2027-03-01', marca: true, mrplan: 'caido' });
+  await page.waitForSelector('.mrplan__fallo', { timeout: 8000 }).catch(() => {});
+  const b = await ZONA(page);
+  const enDom = await page.evaluate(() => !!document.querySelector('#mrplan .TEwsWidgetInc'));
+  comprobar(b.fallo?.tit === MSG_BUSCADOR && b.fallo.texto.includes('Puede que lo bloquee una extensión del navegador o que Mr Plan no responda. Llámanos o escríbenos por WhatsApp al 698 148 323.') && b.fallo.tel && b.fallo.wa && b.fallo.botones.join() === 'Probar otra vez' && b.oculto === true && enDom && b.foco === 'mensaje',
+    '003 CA-11 · /reserva-aqui/ con Mr Plan cortado: «El buscador de reservas no ha cargado…» con tel: y WhatsApp y «Probar otra vez», el contenedor con hidden y sin vaciar, y el foco en el mensaje', { fallo: b.fallo, oculto: b.oculto, enDom, foco: b.foco });
+  await abrir(page, 'confirmacion.html');
+  await page.waitForSelector('.mrplan__fallo', { timeout: 8000 }).catch(() => {});
+  const c = await ZONA(page);
+  comprobar(c.fallo?.tit === MSG_CESTA && c.fallo.texto.includes('Puede que una extensión del navegador bloquee Mr Plan o que Mr Plan no responda.') && c.fallo.texto.includes(SI_PAGADO) && c.fallo.tel && c.fallo.wa && c.fallo.botones.length === 0 && c.oculto === true && c.hijos > 0 && c.foco === 'mensaje',
+    '003 CA-11 · confirmacion.html con Mr Plan cortado: «Tu reserva no ha cargado.» (C-32.4) con «Si ya has pagado…», tel: y WhatsApp, sin «Probar otra vez», el contenedor con hidden y sin vaciar, y el foco en el mensaje', { fallo: c.fallo, oculto: c.oculto, hijos: c.hijos, foco: c.foco });
+  comprobar(page._errores.length === 0, '003 CA-11 · cortado: sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-11 con un script que no pinta nada: el mensaje a los espera_ms (el clock los adelanta); un <style> solo no cuenta como cargado (C-32.3)
+  const { ctx, page } = await reservar('reserva-aqui/?llegada=2027-07-10&noches=3', { dia: '2027-03-01', marca: true, mrplan: 'vacio' });
+  await page.evaluate(() => { const s = document.createElement('style'); s.textContent = '.TEwsWidgetInc { color: inherit; }'; document.querySelector('#mrplan .TEwsWidgetInc').appendChild(s); });
+  // con margen: el reloj de Playwright sigue andando en tiempo real entre la carga y el runFor
+  await page.clock.runFor(MP.espera_ms - 5000);
+  const antes = await ZONA(page);
+  await page.clock.runFor(5500);
+  await page.waitForSelector('.mrplan__fallo', { timeout: 4000 }).catch(() => {});
+  const b = await ZONA(page);
+  comprobar(!antes.fallo && b.fallo?.tit === MSG_BUSCADOR && b.fallo.tel && b.fallo.wa && b.fallo.botones.join() === 'Probar otra vez' && b.oculto === true && b.hijos === 3 && b.foco === 'mensaje',
+    `003 CA-11 · /reserva-aqui/ con un script que no pinta nada y solo un <style> dentro del widget (C-32.3): nada a los ${(MP.espera_ms - 5000) / 1000} s y, a los ${MP.espera_ms / 1000} s, el mensaje, con el contenedor oculto sin vaciar y el foco en él`, { antes: antes.fallo, fallo: b.fallo, oculto: b.oculto, hijos: b.hijos, foco: b.foco });
+  await abrir(page, 'confirmacion.html');
+  await page.clock.runFor(MP.espera_ms + 500);
+  await page.waitForSelector('.mrplan__fallo', { timeout: 4000 }).catch(() => {});
+  const c = await ZONA(page);
+  comprobar(c.fallo?.tit === MSG_CESTA && c.fallo.texto.includes(SI_PAGADO) && c.fallo.botones.length === 0 && c.oculto === true && c.hijos > 0 && c.foco === 'mensaje',
+    '003 CA-11 · confirmacion.html con un script que no pinta nada: a los espera_ms, «Tu reserva no ha cargado.» sin «Probar otra vez», el contenedor oculto sin vaciar y el foco en el mensaje', { fallo: c.fallo, oculto: c.oculto, foco: c.foco });
+  comprobar(page._errores.length === 0, '003 CA-11 · vacío: sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-11 con el widget que pinta a los 20 s: el mensaje a los 15 s y, al pintar, fuera; el contenedor a la vista y el foco, que estaba en el mensaje, en él (C-32.1)
+  const { ctx, page } = await reservar('reserva-aqui/?llegada=2027-07-10&noches=3', { dia: '2027-03-01', marca: true, mrplan: 'tarde' });
+  await page.clock.runFor(MP.espera_ms);
+  await page.waitForSelector('.mrplan__fallo', { timeout: 4000 }).catch(() => {});
+  const a = await ZONA(page);
+  await page.clock.runFor(20000 - MP.espera_ms + 1000);
+  await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 4000 }).catch(() => {});
+  const b = await ZONA(page);
+  comprobar(a.fallo?.tit === MSG_BUSCADOR && a.foco === 'mensaje' && a.oculto === true && !b.fallo && b.falso?.dentro === 'mrplan' && b.oculto === false && b.foco === 'mrplan',
+    `003 CA-11 · con el widget que pinta a los 20 s: el mensaje sale a los ${MP.espera_ms / 1000} s con el foco en él, y al pintar se quita, el contenedor se ve y el foco pasa al contenedor (C-32.1)`, { a: { fallo: a.fallo?.tit, foco: a.foco, oculto: a.oculto }, b: { fallo: b.fallo, falso: !!b.falso, oculto: b.oculto, foco: b.foco } });
+  comprobar(page._errores.length === 0, '003 CA-11 · tarde: sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-31, CA-32 («Ver tu reserva»), CA-20 y CA-19 en confirmacion.html sin la marca; después CA-13 con la marca y ?id=123
+  const { ctx, page } = await reservar('confirmacion.html');
+  await bajarTodo(page);
+  const z0 = await ZONA(page);
+  const n0 = await NOTA_DE(page, '.mrplan__pedir button');
+  comprobar(ctx._mrplan.length === 0 && z0.boton === 'Ver tu reserva' && !z0.falso && notaBien(n0, 'Ver tu reserva'),
+    '003 CA-31 · confirmacion.html sin la marca: ninguna petición a Mr Plan, RuralGest ni YouTube al cargar ni al bajar, y sale «Ver tu reserva» con la nota encima', { pedidas: ctx._mrplan, boton: z0.boton, nota: n0 });
+  comprobar(notaBien(n0, 'Ver tu reserva'), '003 CA-32 · «Ver tu reserva» lleva la nota de §3.2, literal, antes en el documento y enlazada con aria-describedby', n0);
+  await page.click('.mrplan__pedir button');
+  await page.waitForSelector('#mrplan-cesta .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const z1 = await ZONA(page);
+  comprobar(ctx._mrplan.length === 1 && ctx._mrplan[0] === MP.confirmacion.script && z1.falso?.dentro === 'mrplan-cesta' && (await marcaDe(page)) === '1',
+    '003 CA-31 · al pulsar «Ver tu reserva» se pide el script de confirmacion.script (una vez), la cesta simulada pinta en #mrplan-cesta y queda la marca', { pedidas: ctx._mrplan, falso: z1.falso });
+  const c = await camposFuera(page);
+  comprobar(c.dentro > 0 && c.fuera.length === 0, '003 CA-20 · confirmacion.html con la cesta simulada (que mete un <input>): solo hay campos dentro de #mrplan-cesta', c);
+  // CA-13: con la marca, también con ?id=123 y sin redirigir
+  const pedidas = ctx._mrplan.length;
+  const r = await abrir(page, 'confirmacion.html?id=123');
+  await page.waitForSelector('#mrplan-cesta .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const z2 = await ZONA(page);
+  const conf = await page.evaluate(() => ({
+    clase: document.getElementById('mrplan-cesta')?.className,
+    noindex: document.querySelector('meta[name="robots"]')?.content,
+    descripcion: document.querySelector('meta[name="description"]')?.content,
+    privacidad: [...document.querySelectorAll('.sec-cab p a')].some((a) => a.textContent === 'Privacidad' && new URL(a.href).pathname === '/privacidad/'),
+  }));
+  comprobar(r.status() === 200 && page.url() === BASE + 'confirmacion.html?id=123' && !z2.boton && z2.falso?.dentro === 'mrplan-cesta' && ctx._mrplan.length === pedidas + 1 && ctx._mrplan[pedidas] === MP.confirmacion.script
+    && conf.clase === 'elp_Contenido TBudgetV2Inc_Confirmacion_evnt' && /^noindex/.test(conf.noindex || '') && !!conf.descripcion && conf.privacidad,
+  '003 CA-13 · confirmacion.html con la marca y ?id=123: 200 sin redirigir, pide el script de confirmacion.script al llegar, sin botón, en #mrplan-cesta con la clase elp_Contenido TBudgetV2Inc_Confirmacion_evnt; con noindex, su description y el enlace a Privacidad en su frase', { estado: r.status(), url: page.url(), boton: z2.boton, pedidas: ctx._mrplan.slice(pedidas), ...conf });
+  await bajarTodo(page);
+  const noCargan = page._pedidas.filter((u) => NO_CARGAN.test(u));
+  comprobar(page._pedidas.length > 0 && noCargan.length === 0, '003 CA-19 · confirmacion.html, sin la marca y con ella, bajando hasta el pie: no pide GSAP, Three.js, Lenis, Google Maps ni Open-Meteo', noCargan);
+  comprobar(page._errores.length === 0, '003 CA-31 y CA-13 · sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-32: los otros dos botones, «Ver disponibilidad y precio» (la portada) y «Buscar estas fechas» (/reserva-aqui/ con fechas, sin marca)
+  const { ctx, page } = await calendario('2027-03-01');
+  const nPortada = await NOTA_DE(page, '#motor-ver');
+  await abrir(page, 'reserva-aqui/?llegada=2027-07-10&noches=3');
+  const nBuscar = await NOTA_DE(page, '.mrplan__pedir button');
+  comprobar(notaBien(nPortada, 'Ver disponibilidad y precio') && notaBien(nBuscar, 'Buscar estas fechas'),
+    '003 CA-32 · «Ver disponibilidad y precio» y «Buscar estas fechas» llevan la nota de §3.2, literal, antes en el documento y enlazada con aria-describedby (los cuatro botones, con «Abrir el buscador» y «Ver tu reserva»)', { nPortada, nBuscar });
+  await ctx.close();
+}
+{
+  // CA-34: con sessionStorage que lanza al escribir, el botón de la portada navega igual y /reserva-aqui/ enseña el botón y carga al pulsar
+  const lanza = () => {
+    try { localStorage.setItem('casal-cookies', 'si'); } catch (e) {}
+    const poner = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (this === window.sessionStorage) throw new DOMException('sessionStorage bloqueado (prueba)', 'SecurityError'); return poner.call(this, k, v); };
+  };
+  const { ctx, page } = await calendario('2027-03-01', { script: lanza, mrplan: 'falso' });
+  await irMes(page, 6);
+  await pulsar(page, '2027-07-10', '2027-07-13');
+  await page.click('#motor-ver');
+  await page.waitForURL((u) => u.pathname === '/reserva-aqui/', { timeout: 8000 }).catch(() => {});
+  const u = new URL(page.url());
+  await page.waitForSelector('.mrplan__zona', { state: 'attached' });
+  const z0 = await ZONA(page);
+  const lanzaDeVerdad = await page.evaluate(() => { try { sessionStorage.setItem('x', '1'); return false; } catch (e) { return true; } });
+  await page.click('.mrplan__pedir button', { timeout: 8000 });
+  await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const z1 = await ZONA(page);
+  comprobar(lanzaDeVerdad && u.pathname + u.search === '/reserva-aqui/?llegada=2027-07-10&noches=3' && z0.boton === 'Buscar estas fechas' && !z0.widget && z1.falso?.dentro === 'mrplan' && page._errores.length === 0,
+    '003 CA-34 · con sessionStorage que lanza al escribir: el botón de la portada navega igual, /reserva-aqui/ enseña «Buscar estas fechas» y carga al pulsar, sin errores en la consola', { lanza: lanzaDeVerdad, url: u.pathname + u.search, boton: z0.boton, falso: z1.falso, errores: page._errores });
+  await ctx.close();
+}
+{
+  // CA-38: con la marca, «Preferencias de cookies» la borra y /reserva-aqui/ vuelve a enseñar el botón
+  const { ctx, page } = await reservar('reserva-aqui/', { marca: true });
+  await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 8000 }).catch(() => {});
+  const z0 = await ZONA(page);
+  const m0 = await marcaDe(page);
+  await page.click('#abrir-cookies');
+  const m1 = await marcaDe(page);
+  const pedidas = ctx._mrplan.length;
+  await page.reload();
+  await page.waitForSelector('.mrplan__zona', { state: 'attached' });
+  const z1 = await ZONA(page);
+  comprobar(m0 === '1' && !z0.boton && !!z0.falso && m1 === null && z1.boton === 'Abrir el buscador' && !z1.widget && ctx._mrplan.length === pedidas,
+    '003 CA-38 · con la marca, /reserva-aqui/ carga sin botón; «Preferencias de cookies» borra la marca y, al volver, sale otra vez «Abrir el buscador» sin pedir Mr Plan', { m0, m1, antes: z0.boton, despues: z1.boton, pedidas: ctx._mrplan.slice(pedidas) });
+  comprobar(page._errores.length === 0, '003 CA-38 · sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-38: en el calendario, una salida de más de noches_max no se acepta (reloj a 02-01-2027: del 10 de enero al 11 de abril son 91 noches)
+  const { ctx, page } = await calendario('2027-01-02');
+  await pulsar(page, '2027-01-10');
+  await irMes(page, 3);
+  await pulsar(page, '2027-04-11');
+  const de91 = await MOTOR(page);
+  await pulsar(page, '2027-04-10');
+  const de90 = await MOTOR(page);
+  const max = CASA_DATOS.reservas.noches_max;
+  comprobar(max === 90 && de91.ini === '2027-01-10' && !de91.fin && de91.msg === 'Para más de 90 noches, escríbenos o llámanos.' && de91.ver === 'true' && de90.fin === '2027-04-10' && /90 noches/.test(de90.estancia),
+    '003 CA-38 · del 10 de enero al 11 de abril (91 noches, más de noches_max) sale «Para más de 90 noches, escríbenos o llámanos.» y no se acepta; hasta el 10 (90), sí', { de91, de90: { fin: de90.fin, estancia: de90.estancia } });
+  comprobar(page._errores.length === 0, '003 CA-38 · el tope: sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // CA-14: las tres páginas de la 003 responden 200 con y sin prefijo (confirmacion.html, también con consulta), sin redirigir
+  const malas = [];
+  for (const pre of ['/', PREFIJO]) for (const p of ['reserva-aqui/', 'condiciones-de-reserva/', 'confirmacion.html', 'confirmacion.html?id=123']) {
+    const r = await fetch(ORIGEN + pre + p, { redirect: 'manual' });
+    if (r.status !== 200) malas.push(`${pre}${p} → ${r.status}`);
+  }
+  comprobar(malas.length === 0, `003 CA-14 · /reserva-aqui/, /condiciones-de-reserva/ y confirmacion.html (también con ?id=123) responden 200, sin redirigir, con y sin el prefijo ${PREFIJO}`, malas);
+}
+{
+  // CA-24: sin JavaScript, la portada enseña su <noscript> y /reserva-aqui/ el suyo, con «Cómo se paga» y «La casa entera»
+  const { ctx, page } = await nueva({ javaScriptEnabled: false });
+  const NOSCRIPT = (sel) => page.evaluate((s) => {
+    const p = document.querySelector(s);
+    if (!p) return null;
+    const c = p.cloneNode(true);
+    c.querySelectorAll('.vh').forEach((x) => x.remove());
+    const r = p.getBoundingClientRect();
+    return { texto: c.textContent.replace(/\s+/g, ' ').trim(), visto: r.width > 50 && r.height > 10 && getComputedStyle(p).visibility === 'visible', tel: !!p.querySelector('a[href="tel:+34698148323"]'), wa: !!p.querySelector('a[href="https://wa.me/34698148323"]') };
+  }, sel);
+  await page.goto(BASE);
+  const portada = await NOSCRIPT('#reserva noscript p');
+  comprobar(portada && portada.visto && portada.tel && portada.wa && portada.texto === 'Para elegir fechas hace falta JavaScript. Reserva por teléfono o WhatsApp al 698 148 323.',
+    '003 CA-24 · sin JS, la portada enseña «Para elegir fechas hace falta JavaScript…» con el teléfono y WhatsApp', portada);
+  await page.goto(BASE + 'reserva-aqui/');
+  const ra = await NOSCRIPT('#buscador noscript p');
+  const secs = await page.evaluate(() => ['como-se-paga', 'casa-entera'].map((id) => { const s = document.getElementById(id), r = s?.getBoundingClientRect(); return { id, visto: !!r && r.height > 80, condiciones: !!s?.querySelector('.condiciones'), tel: !!s?.querySelector('a[href^="tel:"]') }; }));
+  const boton = await page.evaluate(() => !!document.querySelector('.mrplan__pedir, .mrplan__zona'));
+  comprobar(ra && ra.visto && ra.tel && ra.wa && ra.texto === 'El buscador necesita JavaScript. Reserva por teléfono o WhatsApp al 698 148 323.' && !boton && secs[0].visto && secs[0].condiciones && secs[1].visto && secs[1].tel,
+    '003 CA-24 · sin JS, /reserva-aqui/ enseña «El buscador necesita JavaScript…» con el teléfono y WhatsApp, sin botón, y las secciones «Cómo se paga» (con las condiciones) y «La casa entera» (con el teléfono)', { noscript: ra, boton, secs });
+  await ctx.close();
+}
+/* CA-22 (y la pasada de los 360 px del prompt de T12): a 360, 390 y 1280 px,
+   sin desplazamiento horizontal (scrollWidth del documento <= innerWidth) en
+   la portada con el calendario y el panel con una estancia, /reserva-aqui/
+   (con fechas, con un aviso, con el mensaje de fallo), confirmacion.html (con
+   el botón y con el mensaje) y /condiciones-de-reserva/. A 390 y 1280, la
+   nota, los mensajes y los botones con contraste de 4,5:1 o más (MEDIR). */
+for (const [w, h] of [[360, 640], [390, 844], [1280, 800]]) {
+  const op = w < 1000 ? { ...MOVIL, viewport: { width: w, height: h } } : { viewport: { width: w, height: h } };
+  const { ctx, page } = await calendario('2027-03-01', { op, mrplan: 'caido' });
+  const desborda = {}, contraste = [];
+  const ancho = async (nombre) => { const d = await page.evaluate(() => ({ ancho: document.documentElement.scrollWidth, vw: innerWidth })); if (d.ancho > d.vw) desborda[nombre] = d; };
+  const medir = async (nombre, sel) => {
+    if (w === 360) return;
+    const m = await page.evaluate(MEDIR, sel);
+    if (!m.length) contraste.push({ nombre, sel, nada: true });
+    for (const x of m) if (x.imagen || !(x.r >= 4.5)) contraste.push({ nombre, ...x });
+  };
+  const MOTOR_TXT = '#motor-msg, #motor-avisos, #motor-nota, #motor-ver, #motor-estancia';
+  await page.click('#motor-ver', { force: true });   // sin fechas: «Elige primero el día de llegada.» en el mensaje
+  await medir('portada, sin fechas', MOTOR_TXT);
+  // una estancia de marzo (el mensaje de la casa entera), dentro de un mes: en el móvil se ve uno solo
+  await pulsar(page, '2027-03-20', '2027-03-23');
+  await ancho('portada, con una estancia');
+  await medir('portada, con una estancia', MOTOR_TXT);
+  await abrir(page, 'reserva-aqui/?llegada=2027-07-10&noches=3&tipo=torre');
+  await ancho('/reserva-aqui/ con fechas');
+  await medir('/reserva-aqui/ con fechas', '.mrplan__zona');
+  await abrir(page, 'reserva-aqui/?llegada=2027-02-10&noches=2');
+  await ancho('/reserva-aqui/ con una fecha pasada');
+  await medir('/reserva-aqui/ con una fecha pasada', '.mrplan__zona');
+  await page.click('.mrplan__pedir button');
+  await page.waitForSelector('.mrplan__fallo', { timeout: 8000 }).catch(() => {});
+  await ancho('/reserva-aqui/ con el mensaje de fallo');
+  await medir('/reserva-aqui/ con el mensaje de fallo', '.mrplan__zona');
+  await page.evaluate(() => { try { sessionStorage.removeItem('cdc-mrplan'); } catch (e) {} });
+  await abrir(page, 'confirmacion.html');
+  await ancho('confirmacion.html con el botón');
+  await medir('confirmacion.html con el botón', '.mrplan__zona');
+  await page.click('.mrplan__pedir button');
+  await page.waitForSelector('.mrplan__fallo', { timeout: 8000 }).catch(() => {});
+  await ancho('confirmacion.html con el mensaje de fallo');
+  await medir('confirmacion.html con el mensaje de fallo', '.mrplan__zona');
+  await page.goto(BASE + 'condiciones-de-reserva/');
+  await ancho('/condiciones-de-reserva/');
+  comprobar(Object.keys(desborda).length === 0, `003 CA-22 · ${w} × ${h}: sin desplazamiento horizontal en la portada (calendario y panel con una estancia), /reserva-aqui/ (con fechas, con aviso y con el mensaje de fallo), confirmacion.html (botón y mensaje) y /condiciones-de-reserva/`, desborda);
+  if (w !== 360) comprobar(contraste.length === 0, `003 CA-22 · ${w} × ${h}: la nota, los mensajes y los botones del calendario, de /reserva-aqui/ y de confirmacion.html, con contraste de 4,5:1 o más`, contraste);
+  comprobar(page._errores.length === 0, `003 CA-22 · ${w} × ${h}: sin errores`, page._errores);
+  await ctx.close();
+}
+
+}
+
+/* ================= Mr Plan simulado en toda la pasada (spec 003 PD-8, CA-28) ================= */
+console.log('\nMr Plan simulado');
+/* Ninguna petición a Mr Plan, RuralGest o YouTube ha tenido una respuesta que
+   no saliera de la ruta (que solo corta o responde con el script falso):
+   ninguna ha salido a la red. En la pasada entera tiene que haber alguna (el
+   botón del calendario lleva a /reserva-aqui/ con la marca, sección 5): si
+   no, la cuenta no estaría mirando nada. */
+comprobar(MRPLAN_RED.aLaRed.length === 0 && MRPLAN_RED.enRuta <= MRPLAN_RED.vistas && (SOLO || MRPLAN_RED.enRuta > 0),
+  `003 CA-28 · las ${MRPLAN_RED.vistas} peticiones de la pasada a Mr Plan, RuralGest o YouTube (${MRPLAN_RED.enRuta} atendidas por la ruta simulada): ninguna salió a la red`, MRPLAN_RED);
+
 } finally {
   await browser.close();
   servidor.close();
@@ -1194,21 +2250,17 @@ let cortinaEnPortada = false;
 
 /* Criterios de navegador de una spec (§10) que todavía no se comprueban: van
    aquí con pendiente('CA-x', '…') y la tarea que los convierte en
-   comprobación de verdad quita su línea. De la spec 001 no queda ninguno (T19). */
+   comprobación de verdad quita su línea. De la spec 001 no queda ninguno
+   (T19 de la 001) y de la 002 tampoco (T19 de la 002: CA-14 y CA-15 en la
+   sección 16, CA-21 en la 15, CA-22 en la 14, CA-24 en la 18, CA-25 en la 17
+   y CA-27 en la 12). */
 
-// spec 002 (T01): los navegador y estáticos de su tabla; los activan T18 y T19
-pendiente('CA-4', 'spec 002 · servidas con y sin el prefijo del escaparate, ninguna petición de ninguna página da 404 (T18)');
-pendiente('CA-14', 'spec 002 · en /contactar/ y la portada no hay iframe ni petición a Google hasta pulsar «Ver el mapa», con y sin cookies aceptadas; al pulsar, sale (T19)');
-pendiente('CA-15', 'spec 002 · el mapa sale al pulsar y no hay errores de consola en la portada ni en /contactar/ (T19)');
-pendiente('CA-19', 'spec 002 · AJENOS lleva los nombres de alojamientos de CA-9 y ninguna página construida tiene fotos de otros alojamientos ni generadas con IA (T18)');
-pendiente('CA-20', 'spec 002 · PAGINAS sale de mapa-url.json (las construidas y el 404), no de una lista escrita, y la pasada entera pasa con una sola pasada con desplazamiento (T18)');
-pendiente('CA-21', 'spec 002 · cero errores de consola al cargar y recorrer cada página, con JavaScript y con movimiento reducido (T19)');
-pendiente('CA-22', 'spec 002 · contraste de 4,5:1 o más en «Sigue leyendo», tarjetas del entorno, cita, grupos del pie y del menú móvil (con la franja del teléfono) y bloque pendiente (T19)');
-pendiente('CA-24', 'spec 002 · sin JavaScript, cada página enseña todo su texto, «Sigue leyendo» y el pie; en /pico-sacro-v2/ se ven las seis leyendas (T19)');
-pendiente('CA-25', 'spec 002 · menú móvil a 390 × 844: se abre, se desplaza hasta el último de «Alrededores» con el teléfono visible, Escape lo cierra y el foco vuelve al botón (T19)');
-pendiente('CA-27', 'spec 002 · las pestañas de las leyendas de /pico-sacro-v2/ se manejan con flechas del teclado, como CA-16 de la 001 (T19)');
-pendiente('§3.6', 'spec 002 · cada {{enlace:slug#ancla}} apunta a un id que existe en la página destino (T18)');
-pendiente('§8', 'spec 002 · los enlaces externos de <main> (fuera de #llegar, PD-8) llevan target="_blank" y rel con noopener (T18)');
+/* spec 003 (Reservas con Mr Plan): tampoco queda ninguno. Los de T11 (Mr Plan
+   simulado y el calendario de la portada) están en la sección 5, la 11 (CA-36,
+   el panel del dibujo) y CA-28 al final de la pasada; los de T12
+   (/reserva-aqui/ y confirmacion.html) en la 20, y CA-9 y CA-20 de todas las
+   páginas en la 15. CA-25 lo mide scripts/rendimiento.mjs (T13) y CA-26 es a
+   mano (P-32). */
 
 console.log(`\n${nOk} bien, ${fallos.length} mal, ${pendientes.length} pendientes${FINAL ? ' (con --final cuentan como fallo)' : ''}${SOLO ? ` · solo las secciones ${[...SOLO].join(', ')}: la pasada buena es la entera` : ''}`);
 if (fallos.length) { console.log(fallos.map((f) => ' - ' + f).join('\n')); process.exit(1); }

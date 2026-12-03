@@ -30,7 +30,7 @@
   { "ruta": "/hoteles-con-encanto-v2/", "accion": "301", "destino": "/entorno/", "spec": "001", "nota": "Otros alojamientos (se quita, D-016)" },
   { "ruta": "/condiciones-de-reserva/", "accion": "pagina", "destino": "/condiciones-de-reserva/", "spec": "003", "nota": "Condiciones" },
   { "ruta": "/reserva-aqui/", "accion": "pagina", "destino": "/reserva-aqui/", "spec": "003", "nota": "Widget de Mr Plan" },
-  { "ruta": "/confirmacion.html", "accion": "pagina", "destino": "/confirmacion.html", "spec": "003", "nota": "Vuelta de Mr Plan tras pagar (fichero, no carpeta; D-001)" },
+  { "ruta": "/confirmacion.html", "accion": "pagina", "destino": "/confirmacion.html", "spec": "003", "nota": "Vuelta de Mr Plan: cesta, datos y pago" },
   { "ruta": "/declaracion-de-privacidad-ue/", "accion": "301", "destino": "/privacidad/", "spec": "001", "nota": "Privacidad" },
   { "ruta": "/politica-de-cookie-ue/", "accion": "301", "destino": "/cookies/", "spec": "001", "nota": "Cookies" },
   { "ruta": "/condiciones-de-uso-privacidad-y-cookies/", "accion": "301", "destino": "/aviso-legal/", "spec": "001", "nota": "Legal antiguo" },
@@ -54,7 +54,7 @@
   { "ruta": "/entorno/pico-sacro/", "accion": "301", "destino": "/pico-sacro-v2/", "spec": "002", "nota": "Dirección vieja de Pico Sacro" },
   { "ruta": "/etapas-via-plata-camino-sanabres/", "accion": "301", "destino": "/via-de-la-plata-v2/", "spec": "002", "nota": "Dirección vieja de Vía de la Plata y Camino Sanabrés" },
   { "ruta": "/faqs/", "accion": "301", "destino": "/que-necesitas/", "spec": "002", "nota": "Dirección vieja de ¿Qué necesitas?" },
-  { "ruta": "/politica-de-cancelacion-de-reservas/", "accion": "pendiente", "destino": "/condiciones-de-reserva/", "spec": "003", "nota": "Dirección vieja de Condiciones de reserva" },
-  { "ruta": "/reservas.html", "accion": "pendiente", "destino": null, "spec": "003", "nota": "Dirección vieja de Reservas (su sistema viejo; el destino lo decide la 003)" },
-  { "ruta": "/casapequena/reservas.html", "accion": "pendiente", "destino": null, "spec": "003", "nota": "Dirección vieja de Reservas de la Casa Pequena (su sistema viejo; el destino lo decide la 003)" }
+  { "ruta": "/politica-de-cancelacion-de-reservas/", "accion": "301", "destino": "/condiciones-de-reserva/", "spec": "003", "nota": "Dirección vieja de Condiciones de reserva" },
+  { "ruta": "/reservas.html", "accion": "301", "destino": "/reserva-aqui/", "spec": "003", "nota": "Dirección vieja de Reservas (su sistema viejo)" },
+  { "ruta": "/casapequena/reservas.html", "accion": "301", "destino": "/reserva-aqui/", "spec": "003", "nota": "Dirección vieja de Reservas de la Casa Pequena (su sistema viejo)" }
 ]

@@ -1,9 +1,13 @@
 /* Genera las páginas a partir de sus fuentes (spec 001 §3.1, plan PD-5).
-   Fuentes: index.src.html (portada), paginas/<slug>.src.html (→ <slug>/index.html)
-   y 404.src.html (→ 404.html, en la raíz).
+   Fuentes: index.src.html (portada), paginas/<slug>.src.html (→ <slug>/index.html),
+   404.src.html (→ 404.html, en la raíz) y los <nombre>.src.html de la raíz que
+   son una entrada «pagina» de fichero en datos/mapa-url.json (→ <nombre>.html,
+   hoy solo confirmacion.html; spec 003 §3.4, plan PD-4.1).
    Pasos, en este orden:
      1. leer las fuentes y su comentario de datos <!--pagina {...}-->;
      2. <!-- @incluye nombre --> → parciales/nombre.html; {{pagina.…}} y {{actual:…}};
+        <!--lenis-->…<!--/lenis--> (parciales/scripts.html): fuera el bloque si
+        la página lleva "sinLenis": true, y si no, solo las marcas (003 PD-4.3);
      3. {{casa.…}} con datos/casa.json en el idioma de <html lang>, y el
         <script id="datos-casa"> en el <head> (scripts/lib/datos-casa.mjs);
      4. directivas: <!--grupos:pie-->, <!--grupos:menu--> y <!--sigue-leyendo-->
@@ -17,6 +21,8 @@
         <!--mapa:…--> (T16), <!--alrededores:lista--> y los datos de la regla
         (T17), y <!--panel:k--> y <!--nombres--> con
         datos/habitaciones.json (T09);
+        <!--datos:mrplan--> y <!--datos:tipos--> → <script type="application/json"
+        id="datos-mrplan"> y id="datos-tipos" (spec 003 §4, plan PD-4.2);
      5. <img data-foto="nombre"> → <picture> AVIF/WebP/JPG con {{raiz}}img/fotos/…;
      6. {{raiz}} → ./, ../ o ../../ según la profundidad (en la portada,
         {{raiz}}#x → #x);
@@ -31,10 +37,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { cargarMapa, escribirRedirecciones } from './scripts/lib/mapa-url.mjs';
+import { cargarMapa, escribirRedirecciones, fuenteDe } from './scripts/lib/mapa-url.mjs';
 import { cargarCasa, rellenar, incrustar, escritosAMano, ficherosAMirar } from './scripts/lib/datos-casa.mjs';
 import { ponerMapas, ponerAlrededores } from './scripts/lib/mapa-svg.mjs';
-import { cargarHabitaciones, ponerHabitaciones } from './scripts/lib/habitaciones.mjs';
+import { cargarHabitaciones, ponerHabitaciones, etiquetaTipos } from './scripts/lib/habitaciones.mjs';
+import { cargarMrplan, etiquetaMrplan } from './scripts/lib/mrplan.mjs';
 import { cargarPaginas, ponerGrupos } from './scripts/lib/paginas.mjs';
 import { ponerEnlaces, hrefsAMano } from './scripts/lib/enlaces.mjs';
 import { cargarSitios, ponerSitios } from './scripts/lib/sitios.mjs';
@@ -45,7 +52,7 @@ const FOTOS = new Map(JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/foto
 const leerTexto = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 
 /* ---------- 1. fuentes ---------- */
-function fuentes() {
+function fuentes(mapa) {
   const lista = [{ src: 'index.src.html', salida: 'index.html', profundidad: 0, portada: true }];
   const dirPag = path.join(RAIZ, 'paginas');
   if (fs.existsSync(dirPag)) {
@@ -55,9 +62,13 @@ function fuentes() {
     }
   }
   if (fs.existsSync(path.join(RAIZ, '404.src.html'))) lista.push({ src: '404.src.html', salida: '404.html', profundidad: 0, es404: true });
-  // cualquier otra fuente de la raíz ya no se construye: que no pase en silencio
-  for (const f of fs.readdirSync(RAIZ).filter((x) => x.endsWith('.src.html') && x !== 'index.src.html' && x !== '404.src.html')) {
-    console.warn(`aviso: ${f} no se construye (las páginas van en paginas/<slug>.src.html)`);
+  // una fuente de la raíz que es una entrada «pagina» de fichero del mapa (/confirmacion.html,
+  // la vuelta de Mr Plan, D-001) sale como fichero: profundidad 0 y sin ser la portada (003 PD-4.1).
+  // Cualquier otra no se construye: que no pase en silencio
+  for (const f of fs.readdirSync(RAIZ).filter((x) => x.endsWith('.src.html') && x !== 'index.src.html' && x !== '404.src.html').sort()) {
+    const deFichero = mapa && mapa.some((e) => e && e.accion === 'pagina' && fuenteDe(e.ruta) === f);
+    if (deFichero) lista.push({ src: f, salida: f.slice(0, -'.src.html'.length) + '.html', profundidad: 0, fichero: true });
+    else console.warn(`aviso: ${f} no se construye (las páginas van en paginas/<slug>.src.html; en la raíz, solo una entrada «pagina» de fichero de datos/mapa-url.json)`);
   }
   return lista;
 }
@@ -89,6 +100,36 @@ function rellenarPagina(html, datos) {
   html = html.replace(/\{\{pagina\.([a-z0-9_]+)(\|em)?\}\}/g, (m, k, em) => (d[k] == null ? m : em ? conCursiva(d[k]) : escapar(d[k])));   // si falta, lo caza la validación
   // menú: aria-current="page" en el enlace de la página (spec §3.1.6)
   return html.replace(/\{\{actual:([a-z0-9-]+)\}\}/g, (m, k) => (d.menu === k ? ' aria-current="page"' : ''));
+}
+
+/* Lenis (003 PD-4.3, C-26 a): en parciales/scripts.html va entre <!--lenis--> y
+   <!--/lenis-->. Con "sinLenis": true en <!--pagina …--> se quita el bloque, y la
+   página no puede cargarlo por otro lado; sin él, se quitan solo las marcas. */
+const RE_BLOQUE_LENIS = /<!--lenis-->[\s\S]*?<!--\/lenis-->\n?/g;
+function ponerLenis(html, datos, src) {
+  const sin = datos ? datos.sinLenis : undefined;
+  if (sin !== undefined && typeof sin !== 'boolean') throw new Error(`${src}: "sinLenis" en <!--pagina …--> es true o false`);
+  if (!sin) return html.replace(/<!--\/?lenis-->/g, '');
+  html = html.replace(RE_BLOQUE_LENIS, '');
+  if (/<script\b[^>]*\bsrc\s*=\s*["'][^"']*lenis[^"']*["']/i.test(html)) throw new Error(`${src}: lleva "sinLenis": true y aun así carga Lenis (lenis.min.js); quítalo (spec 003, C-26)`);
+  return html;
+}
+
+/* ---------- 4. datos en la página (003 PD-4.2) ---------- */
+const DATOS = {
+  mrplan: { fichero: 'datos/mrplan.json', etiqueta: (d) => d.mrplan && etiquetaMrplan(d.mrplan) },
+  tipos: { fichero: 'datos/habitaciones.json', etiqueta: (d) => d.habs && etiquetaTipos(d.habs) },
+};
+function ponerDatos(html, d, src) {
+  const vistos = new Set();
+  return html.replace(/<!--datos:([a-z0-9-]+)-->/g, (m, k) => {
+    if (!Object.hasOwn(DATOS, k)) throw new Error(`${src}: ${m} no existe (hay ${Object.keys(DATOS).map((x) => `<!--datos:${x}-->`).join(' y ')})`);
+    if (vistos.has(k)) throw new Error(`${src}: ${m} va dos veces (un id por página)`);
+    vistos.add(k);
+    const tag = DATOS[k].etiqueta(d);
+    if (!tag) throw new Error(`${src}: ${m} sin ${DATOS[k].fichero} válido`);
+    return tag;
+  });
 }
 
 /* ---------- 4. SVG en línea ---------- */
@@ -174,10 +215,12 @@ function construir() {
   try { sitios = cargarSitios(RAIZ); } catch (e) { errores.push(e.message); }                     // 002 §3.7
   let casa = null;
   try { casa = cargarCasa(RAIZ); } catch (e) { errores.push(e.message); }                         // §3.3
+  let mrplan = null;
+  try { mrplan = cargarMrplan(RAIZ); } catch (e) { errores.push(e.message); }                     // 003 §4
   let habs = null;
-  if (casa) try { habs = cargarHabitaciones(RAIZ, casa, FOTOS); } catch (e) { errores.push(e.message); }   // §3.4.4
-  const lista = fuentes();
-  // §3.3: fechas de la piscina y precios, solo desde datos/casa.json
+  try { habs = cargarHabitaciones(RAIZ, FOTOS); } catch (e) { errores.push(e.message); }           // §3.4.4
+  const lista = fuentes(mapa);
+  // §3.3: fechas de la piscina y plazas, solo desde datos/casa.json; ningún importe en euros (003 PD-5)
   if (casa) errores.push(...escritosAMano(casa, ficherosAMirar(lista.map((p) => p.src), RAIZ), RAIZ));
   const salidas = [];
   for (const p of lista) {
@@ -185,18 +228,20 @@ function construir() {
     if (p.slug && fs.existsSync(path.join(RAIZ, p.slug + '.html'))) errores.push(`${p.src}: sobra ${p.slug}.html en la raíz (la página sale a ${p.slug}/index.html)`);
     try {
       const cruda = leerTexto(path.join(RAIZ, p.src));
-      if (p.slug && mapa) { const aMano = hrefsAMano(cruda, p.src, mapa); if (aMano.length) throw new Error(aMano.join('\n  - ')); }   // 002 §3.6
+      if ((p.slug || p.fichero) && mapa) { const aMano = hrefsAMano(cruda, p.src, mapa); if (aMano.length) throw new Error(aMano.join('\n  - ')); }   // 002 §3.6
       const leida = datosPagina(cruda, p.src);
       let html = rellenarPagina(incluir(leida.html, p.src), leida.datos);                         // 1-2
+      html = ponerLenis(html, leida.datos, p.src);                                                  // 2 · sinLenis (003 PD-4.3)
       const lang = (/<html\b[^>]*\blang="([^"]+)"/i.exec(html) || [, 'es'])[1];
-      if (casa) html = incrustar(rellenar(html, casa, lang), casa);                                 // 3
+      if (casa) html = incrustar(rellenar(html, casa, lang, p.src), casa);                          // 3
+      if (mapa) html = ponerEnlaces(html, mapa, p.src, RAIZ);                                       // 4 · {{enlace:…}} (002 §3.6); antes que los grupos, para que el del pie lleve aria-current (003 §3.5)
       if (paginas) html = ponerGrupos(html, paginas, p.slug || null, p.src);                       // 4 · grupos y «Sigue leyendo» (002 §3.5)
-      if (mapa) html = ponerEnlaces(html, mapa, p.src, RAIZ);                                       // 4 · {{enlace:…}} (002 §3.6)
       if (sitios) html = ponerSitios(html, sitios, p.slug || null, leida.datos, p.src);                // 4 · {{sitio.…}} y <!--sitio:jsonld--> (002 §3.7)
       html = html.replace(/<!--svg:([^\s>]+)\s*([^>]*?)-->/g, (m, ruta, a) => svgEnLinea(ruta, a));   // 4
       html = ponerMapas(html, RAIZ, mapa, p.src);                                                   // 4 · <!--mapa:…--> (T16)
       html = ponerAlrededores(html, RAIZ, mapa);                                                    // 4 · <!--alrededores:lista--> y datos de la regla (T17)
-      html = ponerHabitaciones(html, habs, casa, FOTOS, p.src, lang);                               // 4 · <!--panel:k--> y <!--nombres--> (T09)
+      html = ponerHabitaciones(html, habs, FOTOS, p.src);                                            // 4 · <!--panel:k--> y <!--nombres--> (T09)
+      html = ponerDatos(html, { mrplan, habs }, p.src);                                             // 4 · <!--datos:mrplan--> y <!--datos:tipos--> (003 PD-4.2)
       html = html.replace(/<img\b([^>]*\bdata-foto="[^"]+"[^>]*)>/g, (m, a) => picture(a.replace(/\s*\/$/, '')));   // 5
       html = ponerRaiz(html, p);                                                                    // 6
       const malos = validar(html, p);                                                               // 7

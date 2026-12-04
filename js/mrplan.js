@@ -27,7 +27,7 @@
   const cesta = document.getElementById('mrplan-cesta');
   const cont = buscador || cesta;
   if (!cont || !window.CASAL) return;
-  const { t, R } = window.CASAL;
+  const { t, RI, rutas } = window.CASAL;   // las rutas de página, en su idioma (spec 004 §3.6)
   const F = window.CASALfechas;
   const MARCA = 'cdc-mrplan';
   const TEL = 'tel:+34698148323', WA = 'https://wa.me/34698148323';
@@ -88,7 +88,7 @@
       const noches = n === 1 ? t('{n} noche', { n }) : t('{n} noches', { n });
       linea.textContent = t('Del {llegada} al {salida} · {noches}', { llegada: larga(params.llegada), salida: larga(params.salida), noches });
       linea.appendChild(document.createTextNode(' '));
-      linea.appendChild(enlace(R + '#reserva', t('Cambiar fechas')));
+      linea.appendChild(enlace(RI + '#reserva', t('Cambiar fechas')));
       zona.appendChild(linea);
       if (params.tipo && TIPOS[params.tipo]) {
         // la misma línea que el calendario de la portada (§3.2, reserva.js): el caso lo decide
@@ -194,7 +194,8 @@
       w.setAttribute('TEws_n_noches', String(hayFechas ? params.noches : MP.noches_por_defecto));
       w.setAttribute('TEws_autoload', hayFechas ? '1' : '0');
       w.setAttribute('TEws_id_idioma', String(idId));
-      w.setAttribute('url_confirmacion', new URL(R + 'confirmacion.html', location.href).href);
+      // la confirmacion.html del idioma de la página: la de la raíz en castellano (D-001, D-024)
+      w.setAttribute('url_confirmacion', new URL(RI + rutas.confirmacion, location.href).href);
       const res = el('div');
       res.setAttribute('id', B.resultados);
       cont.appendChild(w);
@@ -228,7 +229,7 @@
   const nota = el('p', 'mrplan__nota');
   nota.setAttribute('id', 'mrplan-nota');
   // la misma nota, con el mismo texto, que junto al botón del calendario (§3.2); el enlace sale de la raíz de la web
-  nota.innerHTML = t('Al pulsar, se abre el buscador de reservas de Mr Plan. Guarda datos en tu navegador y carga YouTube, que instala cookies para medir visitas y personalizar publicidad. <a class="enlace" href="{cookies}">Más información</a>', { cookies: R + 'cookies/' });
+  nota.innerHTML = t('Al pulsar, se abre el buscador de reservas de Mr Plan. Guarda datos en tu navegador y carga YouTube, que instala cookies para medir visitas y personalizar publicidad. <a class="enlace" href="{cookies}">Más información</a>', { cookies: RI + rutas.cookies });
   const boton = el('button', 'btn btn--oro', buscador ? (hayFechas ? t('Buscar estas fechas') : t('Abrir el buscador')) : t('Ver tu reserva'));
   boton.setAttribute('type', 'button');
   boton.setAttribute('aria-describedby', 'mrplan-nota');

@@ -16,7 +16,9 @@
        construcción. Una zona sin habitaciones, frase
        ni foto no falla: se avisa por consola y enseña «Pronto, con sus fotos»;
      - <!--panel:k--> → el panel de esa zona pintado en el HTML (sin
-       JavaScript se ve; main.js pinta los demás con el mismo marcado);
+       JavaScript se ve; main.js pinta los demás con el mismo marcado). El
+       número de cada habitación sale como hueco {{v:…}} (spec 004 §3.3,
+       punto 5; scripts/lib/valores.mjs);
      - <!--nombres--> → la lista de nombres del resumen;
      - en la página que lleva el panel, el <script type="application/json"
        id="datos-habitaciones"> que lee main.js, con los anchos de cada foto.
@@ -25,6 +27,7 @@
    (spec 003 §3.7). */
 import fs from 'node:fs';
 import path from 'node:path';
+import { hueco } from './valores.mjs';
 
 const FICHERO = ['datos', 'habitaciones.json'];
 const RE_DIRECTIVA = /<!--(panel|nombres)(?::([a-z0-9-]+))?-->/g;
@@ -111,11 +114,11 @@ export function panelHTML(h, k, fotos) {
   if (esTexto(z.frase)) s += `<p id="sp-texto">${escapar(z.frase)}</p>`;
   else if (vacia(z)) s += `<p id="sp-texto">${PRONTO}</p>`;
   if (z.habitaciones.length) {
-    // con fotos, en rejilla: la foto, el número de la puerta y el nombre
+    // con fotos, en rejilla: la foto, el número de la puerta (hueco {{v:…}}, 004 §3.3.5) y el nombre
     const conFotos = z.habitaciones.some((x) => x.foto);
     s += `<ul class="seccion__habs${conFotos ? ' seccion__habs--fotos' : ''}">` + z.habitaciones.map((x) => '<li>'
       + (x.foto ? fotoHTML(fotos, x.foto, TAM_FOTO_HAB) : '')
-      + (x.numero ? `<span class="seccion__n">${x.numero}</span>` : '') + `<b>${escapar(x.nombre)}</b>`
+      + (x.numero ? `<span class="seccion__n">${hueco(x.numero)}</span>` : '') + `<b>${escapar(x.nombre)}</b>`
       + (x.cama ? `<span>${escapar(x.cama)}</span>` : '') + (x.frase ? `<span>${escapar(x.frase)}</span>` : '') + '</li>').join('') + '</ul>';
   }
   // un «Ver fechas de {nombre}» por cada tipo de la zona, sin precio (spec 003 §3.7)

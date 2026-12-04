@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr" data-raiz="../../" data-raiz-idioma="../" data-ruta-reservas="reserver/" data-ruta-cookies="cookies/" data-ruta-confirmacion="confirmacion.html" class="cortina-fuera">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Expériences · Casa de Casal</title>
+<meta name="description" content="Visitez les distilleries de Pepe Albela et de Nordés, descendez l’Ulla en kayak ou montez au Pico Sacro : des idées à quelques minutes de Casa de Casal.">
+<meta name="theme-color" content="#121a24">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:title" content="Expériences · Casa de Casal">
+<meta property="og:description" content="Visitez les distilleries de Pepe Albela et de Nordés, descendez l’Ulla en kayak ou montez au Pico Sacro : des idées à quelques minutes de Casa de Casal.">
+<meta property="og:image" content="../../img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- script bloqueante: clases antes del primer pintado -->
+<script>
+(function (d) {
+  var h = d.documentElement;
+  h.classList.add('js');
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('revision')) {
+      h.classList.add('revision');
+      if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+    }
+  } catch (e) {}
+  // la cortina de la portada, una vez por sesión y nunca si se llega con ancla
+  // (spec 001 §3.1.7): sin ella antes del primer pintado. Si sessionStorage
+  // falla, sale como siempre. main.js guarda la marca al terminar la cortina.
+  try {
+    if (location.hash.length > 1 || sessionStorage.getItem('cdc-cortina')) h.classList.add('cortina-fuera');
+  } catch (e) {}
+  // red de seguridad por si main.js no llega: la cortina se va sola
+  window.__redCortina = setTimeout(function () { h.classList.add('cortina-fuera'); }, 6500);
+})(document);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../../css/estilos.css?v=15a5c09d">
+<link rel="icon" href="../../marca/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../marca/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.json">
+<noscript><style>.cortina{display:none!important}</style></noscript>
+<script type="application/json" id="datos-casa">{"piscina":{"desde":"06-01","hasta":"09-20"},"temporadas":{"habitaciones":{"desde":"04-01","hasta":"10-31","nota":"Habitaciones con desayuno"},"entera":{"desde":"11-01","hasta":"03-31","nota":"La casa grande entera, bajo petición","plazas":22}},"reservas":{"solo_anyo_en_curso":true,"abre_online":null,"cerrada":["12-24","12-25","12-31"],"noches_max":90},"notas":{"booking":{"nota":9.6,"recuento":302,"mirado":"2026-10-16"},"google":{"nota":4.9,"recuento":315,"mirado":"2026-10-16"},"tripadvisor":{"nota":4.7,"recuento":79,"mirado":"2026-10-16"}}}</script>
+<link rel="alternate" hreflang="es" href="../../experiencias/">
+<link rel="alternate" hreflang="en" href="../../en/experiences/">
+<link rel="alternate" hreflang="fr" href="../../fr/experiences/">
+<link rel="alternate" hreflang="x-default" href="../../experiencias/">
+</head>
+<body>
+
+<a class="saltar" href="#principal">Aller au contenu</a>
+
+<!-- ============ cabecera: el tejado se dora al leer ============ -->
+<header class="cab" id="cab">
+  <div class="cab__in">
+    <a class="cab__marca" href="../#principal" aria-label="Casa de Casal, page d’accueil">
+      <img class="cab__logo cab__logo--blanco" src="../../marca/logo-blanco-300.png" alt="" width="300" height="162">
+      <img class="cab__logo cab__logo--oro" src="../../marca/logo-oro-300.png" alt="" width="300" height="162">
+    </a>
+    <span class="cab__lectura" aria-hidden="true"><img src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"><img class="lleno" src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"></span>
+    <nav class="cab__nav" aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a>
+    </nav>
+    <a class="btn btn--oro cab__cta" href="../#reserva">Réserver</a>
+    <nav class="idiomas" aria-label="Langue"><a href="../../experiencias/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/experiences/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="vh">Menu</span><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" aria-hidden="true">
+  <!-- la lista se desplaza; el teléfono queda fijo al pie del panel (spec 002 §3.5) -->
+  <div class="menu-movil__lista" data-lenis-prevent>
+    <nav aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a> <a href="../#reserva">Réserver</a>
+    </nav>
+    <div class="menu-movil__grupos">
+      <p class="menu-movil__eti" id="menu-grupo-casa">La maison</p>
+      <ul aria-labelledby="menu-grupo-casa">
+        <li><a href="../casa-pequena/">Casa Pequena</a></li>
+        <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+        <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+        <li><a href="../coins-preferes/">Coins préférés</a></li>
+        <li><a href="../piscine-eau-salee/">Piscine</a></li>
+        <li><a href="../avec-enfants/">Avec des enfants</a></li>
+        <li><a href="../services/">Services</a></li>
+        <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+        <li><a href="../experiences/" aria-current="page">Expériences</a></li>
+        <li><a href="../notre-histoire/">Notre histoire</a></li>
+        <li><a href="../contact/">Contact</a></li>
+      </ul>
+      <p class="menu-movil__eti" id="menu-grupo-entorno">Alentours</p>
+      <ul aria-labelledby="menu-grupo-entorno">
+        <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+        <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+        <li><a href="../cascade-du-toxa/">Cascade du Toxa</a></li>
+        <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+        <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+        <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="idiomas" aria-label="Langue"><a href="../../experiencias/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/experiences/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+  <p class="menu-movil__tel"><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</p>
+</div>
+
+<main id="principal">
+
+<!-- ============ portadilla de una página interior (spec 001 §3.1.10) ============
+     Lee del comentario de datos de la página («pagina»): eti, h1 (con
+     *cursiva*), foto (nombre de img/fotos/fotos.json) y foto_alt. -->
+<section class="portadilla oscura" aria-labelledby="portadilla-tit">
+  <div class="env portadilla__in">
+    <div class="portadilla__txt">
+      <p class="eti">Expériences</p>
+      <h1 class="tit" id="portadilla-tit" data-partir>Que faire <em>depuis la maison</em></h1>
+    </div>
+    <figure class="portadilla__foto gable"><picture data-foto="portada-pico"><source type="image/avif" srcset="../../img/fotos/portada-pico-480.avif 480w, ../../img/fotos/portada-pico-800.avif 800w, ../../img/fotos/portada-pico-1200.avif 1200w, ../../img/fotos/portada-pico-1280.avif 1280w" sizes="(max-width: 899px) 100vw, 50vw"><source type="image/webp" srcset="../../img/fotos/portada-pico-480.webp 480w, ../../img/fotos/portada-pico-800.webp 800w, ../../img/fotos/portada-pico-1200.webp 1200w, ../../img/fotos/portada-pico-1280.webp 1280w" sizes="(max-width: 899px) 100vw, 50vw"><img src="../../img/fotos/portada-pico-800.jpg" srcset="../../img/fotos/portada-pico-480.jpg 480w, ../../img/fotos/portada-pico-800.jpg 800w, ../../img/fotos/portada-pico-1200.jpg 1200w, ../../img/fotos/portada-pico-1280.jpg 1280w" sizes="(max-width: 899px) 100vw, 50vw" width="1280" height="853" alt="La maison entre les arbres, avec le Pico Sacro derrière" fetchpriority="high" loading="eager" decoding="async"></picture></figure>
+  </div>
+</section>
+
+<!-- ============ las actividades nuevas (P-04): sus textos del correo del 2026-11-24, recortados solo en lo repetido ============ -->
+<section class="texto clara" id="pepe-albela" aria-labelledby="pepe-albela-tit">
+  <div class="env">
+    <p class="eti">Merín (Vedra) · 5 à 10 minutes en voiture</p>
+    <h2 class="tit" id="pepe-albela-tit">Les distilleries <em>Pepe Albela</em></h2>
+    <p class="entrada">À quelques minutes de Casa de Casal, dans la paroisse voisine de Merín (Vedra), se cache le projet le plus personnel du maître distillateur Pepe Albela, créateur du célèbre gin Nordés. Une visite incontournable pour ceux qui aiment découvrir le goût authentique et le savoir-faire artisanal de la Galice.</p>
+    <div class="finca__mosaico finca__mosaico--par">
+      <figure class="foto gable" data-revela><picture data-foto="visita-pepe-albela"><source type="image/avif" srcset="../../img/fotos/visita-pepe-albela-480.avif 480w, ../../img/fotos/visita-pepe-albela-800.avif 800w, ../../img/fotos/visita-pepe-albela-1200.avif 1200w, ../../img/fotos/visita-pepe-albela-1600.avif 1600w, ../../img/fotos/visita-pepe-albela-2200.avif 2200w" sizes="(max-width: 899px) 100vw, 345px"><source type="image/webp" srcset="../../img/fotos/visita-pepe-albela-480.webp 480w, ../../img/fotos/visita-pepe-albela-800.webp 800w, ../../img/fotos/visita-pepe-albela-1200.webp 1200w, ../../img/fotos/visita-pepe-albela-1600.webp 1600w, ../../img/fotos/visita-pepe-albela-2200.webp 2200w" sizes="(max-width: 899px) 100vw, 345px"><img src="../../img/fotos/visita-pepe-albela-800.jpg" srcset="../../img/fotos/visita-pepe-albela-480.jpg 480w, ../../img/fotos/visita-pepe-albela-800.jpg 800w, ../../img/fotos/visita-pepe-albela-1200.jpg 1200w, ../../img/fotos/visita-pepe-albela-1600.jpg 1600w, ../../img/fotos/visita-pepe-albela-2200.jpg 2200w" sizes="(max-width: 899px) 100vw, 345px" width="2200" height="2933" alt="Le chai de la distillerie, avec ses murs de pierre, des fûts de chêne au premier plan et, au fond, l’alambic en cuivre et un groupe de visiteurs" loading="lazy" decoding="async"></picture></figure>
+    </div>
+    <p>Lors d’une visite guidée des installations, vous découvrirez de près les secrets de la distillation lente et patiente de trois productions très spéciales :</p>
+    <ul>
+      <li><b>Gin artisanal (P.A./311)</b> : plantes botaniques galiciennes et caractère bien à lui.</li>
+      <li><b>Whisky galicien</b> : distillation artisanale à l’identité atlantique.</li>
+      <li><b>Rhum vieilli</b> : un hommage aux émigrants galiciens à Cuba, avec des techniques innovantes comme le vieillissement sous la mer.</li>
+    </ul>
+    <p>L’expérience se termine par une dégustation commentée accompagnée de produits de la gastronomie galicienne, parfaite pour compléter une matinée différente dans la vallée de l’Ulla.</p>
+    <p><b>Comment réserver ?</b> Directement auprès de la distillerie, selon les disponibilités et les horaires des groupes : sur <a class="enlace" href="https://www.destileriaspepealbela.com/" target="_blank" rel="noopener">destileriaspepealbela.com<span class="vh"> (s’ouvre dans un nouvel onglet)</span></a> ou au <a class="enlace" href="tel:+34981503021">981 503 021</a>.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="nordes" aria-labelledby="nordes-tit">
+  <div class="env">
+    <p class="eti">San Pedro de Sarandón (Vedra) · 10 à 12 minutes en voiture</p>
+    <h2 class="tit" id="nordes-tit">La distillerie <em>de Nordés</em></h2>
+    <p class="entrada">À une dizaine de minutes à peine de Casa de Casal, à San Pedro de Sarandón (Vedra), se trouve le lieu où naît le gin galicien le plus international. Entourée de vignes d’albariño et toute proche de l’Ulla, la cave propose une visite parfaite pour découvrir l’origine et l’élaboration de cette boisson au caractère atlantique.</p>
+    <div class="finca__mosaico finca__mosaico--par">
+      <figure class="foto gable" data-revela><picture data-foto="visita-nordes"><source type="image/avif" srcset="../../img/fotos/visita-nordes-480.avif 480w, ../../img/fotos/visita-nordes-800.avif 800w, ../../img/fotos/visita-nordes-1200.avif 1200w, ../../img/fotos/visita-nordes-1600.avif 1600w, ../../img/fotos/visita-nordes-2200.avif 2200w" sizes="(max-width: 899px) 100vw, 345px"><source type="image/webp" srcset="../../img/fotos/visita-nordes-480.webp 480w, ../../img/fotos/visita-nordes-800.webp 800w, ../../img/fotos/visita-nordes-1200.webp 1200w, ../../img/fotos/visita-nordes-1600.webp 1600w, ../../img/fotos/visita-nordes-2200.webp 2200w" sizes="(max-width: 899px) 100vw, 345px"><img src="../../img/fotos/visita-nordes-800.jpg" srcset="../../img/fotos/visita-nordes-480.jpg 480w, ../../img/fotos/visita-nordes-800.jpg 800w, ../../img/fotos/visita-nordes-1200.jpg 1200w, ../../img/fotos/visita-nordes-1600.jpg 1600w, ../../img/fotos/visita-nordes-2200.jpg 2200w" sizes="(max-width: 899px) 100vw, 345px" width="2200" height="2933" alt="Un verre ballon au nom de Nordés et sa bouteille blanche en céramique sur la table de dégustation, avec le mur de bouteilles derrière" loading="lazy" decoding="async"></picture></figure>
+    </div>
+    <p>Pendant la visite guidée du domaine et de la zone de distillation, vous découvrirez de près :</p>
+    <ul>
+      <li><b>La base vinique</b> : l’albariño comme âme de son distillat, ce qui le distingue des gins traditionnels.</li>
+      <li><b>Les plantes botaniques galiciennes</b> : une promenade sensorielle parmi les arômes sauvages de Galice (verveine citronnelle, laurier, ajonc, eucalyptus ou salicorne) et leur macération séparée.</li>
+      <li><b>La distillation artisanale</b> : le travail lent dans ses alambics traditionnels en cuivre.</li>
+    </ul>
+    <p>La visite se termine par une dégustation commentée pour apprécier toutes les nuances du gin et apprendre à le servir à la perfection, dans un cadre naturel privilégié.</p>
+    <p><b>Comment réserver ?</b> Sur rendez-vous, directement auprès de la marque : sur <a class="enlace" href="https://nordesgin.com/" target="_blank" rel="noopener">nordesgin.com<span class="vh"> (s’ouvre dans un nouvel onglet)</span></a>, dans sa rubrique Visítanos / Experiencias.</p>
+  </div>
+</section>
+
+<!-- la empresa es ullaXtreme, que no tiene web: su Instagram (Patricia, WhatsApp 2026-11-24; P-04) -->
+<section class="texto clara" id="kayak" aria-labelledby="kayak-tit">
+  <div class="env">
+    <p class="eti">Rivière Ulla · pour tous les publics</p>
+    <h2 class="tit" id="kayak-tit">Descente en kayak <em>sur l’Ulla</em></h2>
+    <p class="entrada">À quelques minutes de Casa de Casal, l’Ulla offre l’un des plus beaux cadres naturels de l’intérieur de la Galice pour profiter de l’eau de façon active. Avec ullaXtreme, vous pourrez parcourir ses eaux en kayak lors d’une sortie guidée qui alterne passages calmes bordés de forêt riveraine et petits rapides très amusants.</p>
+    <p>C’est une expérience pensée pour tous les publics (aucune expérience préalable n’est nécessaire), idéale aussi bien pour les couples que pour les familles avec enfants qui cherchent une sortie différente en plein air :</p>
+    <ul>
+      <li><b>Un cadre unique</b> : vous naviguerez parmi la végétation locale, d’anciennes pesqueiras (barrages de pêche traditionnels en pierre) et sous les impressionnants viaducs historiques de Ponte Ulla.</li>
+      <li><b>Tout compris</b> : moniteurs diplômés et tout le matériel technique nécessaire (gilet, casque, pagaie et combinaison néoprène si la température l’exige).</li>
+      <li><b>À votre rythme</b> : des parcours adaptés au niveau du groupe et à l’état de la rivière selon la saison.</li>
+    </ul>
+    <p><b>Comment réserver ?</b> Réservation, tarifs et horaires directement auprès d’ullaXtreme, sur leur <a class="enlace" href="https://www.instagram.com/ullaxtreme/" target="_blank" rel="noopener">Instagram<span class="vh"> (s’ouvre dans un nouvel onglet)</span></a>.</p>
+    <div class="pendiente" data-pendiente="P-04"><p>[En attente : une photo de la descente]</p></div>
+  </div>
+</section>
+
+<!-- ============ lo que ya había (spec 002 §3.4): texto suyo de otras páginas. Nada de las cenas del Coronavirus ============ -->
+<!-- el huerto, literal de viajar-con-ninos -->
+<section class="texto clara" id="huerto" aria-labelledby="huerto-tit">
+  <div class="env">
+    <h2 class="tit" id="huerto-tit">Potager</h2>
+    <p>Peu importe votre âge. Oui, pour vous aussi nous avons une activité intéressante.</p>
+    <ul>
+      <li>Découvrez de près nos secrets pour un potager heureux.</li>
+      <li>Apprenez quand planter chaque légume, les soins qu’il demande et comment le protéger des nuisibles avec des méthodes naturelles.</li>
+    </ul>
+    <p>Nous répondrons à toutes vos questions pour que vous aussi preniez plaisir à planter.</p>
+  </div>
+</section>
+
+<!-- el Pico, literal de §3.4 -->
+<section class="texto clara" id="pico" aria-labelledby="pico-tit">
+  <div class="env">
+    <h2 class="tit" id="pico-tit">Pico <em>Sacro</em></h2>
+    <p>Montez au Pico Sacro : de son sommet, la vue porte à une trentaine de kilomètres à la ronde. Une fois par an, en été, la mairie organise une soirée d’observation des étoiles.</p>
+    <p class="tarjeta__mas"><a href="../pico-sacro/">Voir le Pico Sacro</a></p>
+  </div>
+</section>
+
+<!-- el parcial peregrinos y la ruta de los molinos (sale como texto hasta que exista su página, T16) -->
+<section class="texto clara" id="camino">
+  <div class="env">
+<!-- «Si haces el Camino»: en la portada (Alrededores) y en /entorno/ (spec 001 §3.4.11 y §3.5) -->
+    <aside class="peregrinos" aria-labelledby="pere-tit" data-revela>
+      <h3 id="pere-tit">Si vous faites le Chemin</h3>
+      <p>La maison est à 300 mètres de la <b>Via de la Plata</b> (Camino Sanabrés), à 13 km de la cathédrale : l’endroit où se reposer avant la dernière étape. <b>Elle n’est pas sur le Camino Francés</b>. Il existe un autre Lestedo, à Palas de Rei, qui lui s’y trouve : vérifiez bien le village en réservant.</p>
+    </aside>
+    <p class="tarjeta__mas"><a href="../moulins-de-vedra/">Voir la route des moulins</a></p>
+  </div>
+</section>
+
+<nav class="sigue-leyendo" aria-labelledby="sigue-leyendo-tit">
+  <div class="env">
+    <h2 class="eti" id="sigue-leyendo-tit">À lire aussi</h2>
+    <ul class="sigue-leyendo__lista">
+      <li><a class="sigue-leyendo__enlace" href="../notre-histoire/"><picture data-foto="camino-casa"><source type="image/avif" srcset="../../img/fotos/camino-casa-480.avif 480w, ../../img/fotos/camino-casa-800.avif 800w, ../../img/fotos/camino-casa-1200.avif 1200w, ../../img/fotos/camino-casa-1600.avif 1600w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/camino-casa-480.webp 480w, ../../img/fotos/camino-casa-800.webp 800w, ../../img/fotos/camino-casa-1200.webp 1200w, ../../img/fotos/camino-casa-1600.webp 1600w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/camino-casa-800.jpg" srcset="../../img/fotos/camino-casa-480.jpg 480w, ../../img/fotos/camino-casa-800.jpg 800w, ../../img/fotos/camino-casa-1200.jpg 1200w, ../../img/fotos/camino-casa-1600.jpg 1600w" sizes="(max-width: 699px) 112px, 380px" width="1600" height="1200" alt="" loading="lazy" decoding="async"></picture><span>Notre histoire</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../contact/"><picture data-foto="casa-escalera"><source type="image/avif" srcset="../../img/fotos/casa-escalera-480.avif 480w, ../../img/fotos/casa-escalera-800.avif 800w, ../../img/fotos/casa-escalera-1200.avif 1200w, ../../img/fotos/casa-escalera-1440.avif 1440w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/casa-escalera-480.webp 480w, ../../img/fotos/casa-escalera-800.webp 800w, ../../img/fotos/casa-escalera-1200.webp 1200w, ../../img/fotos/casa-escalera-1440.webp 1440w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/casa-escalera-800.jpg" srcset="../../img/fotos/casa-escalera-480.jpg 480w, ../../img/fotos/casa-escalera-800.jpg 800w, ../../img/fotos/casa-escalera-1200.jpg 1200w, ../../img/fotos/casa-escalera-1440.jpg 1440w" sizes="(max-width: 699px) 112px, 380px" width="1440" height="1080" alt="" loading="lazy" decoding="async"></picture><span>Contact</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../chambres/"><picture data-foto="hab-mouros"><source type="image/avif" srcset="../../img/fotos/hab-mouros-480.avif 480w, ../../img/fotos/hab-mouros-800.avif 800w, ../../img/fotos/hab-mouros-1200.avif 1200w, ../../img/fotos/hab-mouros-1600.avif 1600w, ../../img/fotos/hab-mouros-2200.avif 2200w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/hab-mouros-480.webp 480w, ../../img/fotos/hab-mouros-800.webp 800w, ../../img/fotos/hab-mouros-1200.webp 1200w, ../../img/fotos/hab-mouros-1600.webp 1600w, ../../img/fotos/hab-mouros-2200.webp 2200w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/hab-mouros-800.jpg" srcset="../../img/fotos/hab-mouros-480.jpg 480w, ../../img/fotos/hab-mouros-800.jpg 800w, ../../img/fotos/hab-mouros-1200.jpg 1200w, ../../img/fotos/hab-mouros-1600.jpg 1600w, ../../img/fotos/hab-mouros-2200.jpg 2200w" sizes="(max-width: 699px) 112px, 380px" width="2200" height="1467" alt="" loading="lazy" decoding="async"></picture><span>Chambres</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ franja final de una página interior: ¿te quedas? (spec 001 §3.1.10) ============ -->
+<section class="te-quedas clara" aria-labelledby="te-quedas-tit">
+  <div class="env te-quedas__in">
+    <h2 class="tit" id="te-quedas-tit">Vous <em>restez</em> ?</h2>
+    <p class="suave">Appelez ou écrivez sur WhatsApp au <a class="enlace" href="tel:+34698148323">+34 698 148 323</a>. On parle anglais et français.</p>
+    <a class="btn btn--oro" href="../#reserva">Voir les disponibilités</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ pie: el tejado se posa sobre la C ============ -->
+<footer class="pie" id="pie">
+  <div class="env">
+    <div class="pie__marca">
+      <div class="pie__logo" role="img" aria-label="Casa de Casal">
+        <img class="pie__entero" src="../../marca/logo-oro-sin-tejado-840.png" alt="" width="840" height="454" loading="lazy">
+        <img class="pie__tejado" src="../../marca/tejado-oro-290.png" alt="" width="290" height="282" loading="lazy">
+      </div>
+      <p>Corps de ferme sur un domaine de quatre hectares, au pied du Pico Sacro.</p>
+    </div>
+    <div class="pie__cols">
+      <div>
+        <h2>Où nous trouver</h2>
+        <address>Rúa Pedro Ballesteros, 17<br>15881 Lestedo, Boqueixón (A Coruña)</address>
+        <p>Registre du tourisme TR-CO-000081</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</li>
+          <li><a href="mailto:info@casadecasal.com">info@casadecasal.com</a></li>
+        </ul>
+      </div>
+      <div class="pie__web">
+        <div class="pie__grupos">
+          <div class="pie__grupo">
+            <h2>La maison</h2>
+            <ul>
+              <li><a href="../chambres/">Chambres</a></li>
+              <li><a href="../casa-pequena/">Casa Pequena</a></li>
+              <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+              <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+              <li><a href="../coins-preferes/">Coins préférés</a></li>
+              <li><a href="../piscine-eau-salee/">Piscine</a></li>
+              <li><a href="../avec-enfants/">Avec des enfants</a></li>
+              <li><a href="../services/">Services</a></li>
+              <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+              <li><a href="../experiences/" aria-current="page">Expériences</a></li>
+              <li><a href="../notre-histoire/">Notre histoire</a></li>
+              <li><a href="../contact/">Contact</a></li>
+            </ul>
+          </div>
+          <div class="pie__grupo">
+            <h2>Alentours</h2>
+            <ul>
+              <li><a href="../environs/">Alentours</a></li>
+              <li><a href="../pico-sacro/">Le Pico</a></li>
+              <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+              <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+              <li><a href="../cascade-du-toxa/">Cascade du Toxa</a></li>
+              <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+              <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+              <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="pie__reservar"><a href="../#reserva">Réserver</a></p>
+      </div>
+    </div>
+    <div class="pie__legal">
+      <span>© <span id="anno">2026</span> Casa de Casal</span> <a href="../mentions-legales/">Mentions légales</a> <a href="../confidentialite/">Confidentialité</a> <a href="../cookies/">Cookies</a> <a href="../accessibilite/">Accessibilité</a> <a href="../conditions-de-reservation/">Conditions de réservation</a>
+      <button type="button" id="abrir-cookies">Préférences de cookies</button>
+      <nav class="idiomas" aria-label="Langue"><a href="../../experiencias/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/experiences/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra" aria-hidden="true">
+  <a class="btn btn--hueco" href="tel:+34698148323" tabindex="-1">Appeler</a> <a class="btn btn--oro" href="../#reserva" tabindex="-1">Réserver</a>
+</div>
+
+<div class="cookies" id="cookies" role="region" aria-label="Information sur les cookies" hidden>
+  <p>Ce site ne dépose aucun cookie d’analyse ni de publicité qui lui soit propre. Il enregistre dans votre navigateur que vous avez vu ce message ; la carte Google, la météo du Pico et le moteur de réservation (qui charge YouTube et ses cookies) ne se chargent que si vous les demandez ou lorsque vous arrivez à leur section. <a href="../cookies/">En savoir plus</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--oro" type="button" id="ck-si">Compris</button>
+    <button class="btn btn--hueco" type="button" id="ck-no">Uniquement le nécessaire</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+<script defer src="../../js/fr.js?v=edf739b0"></script>
+<script src="../../js/comun.js?v=e48744f2" defer></script>
+</body>
+</html>

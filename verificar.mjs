@@ -21,7 +21,9 @@
                 y fotos p28 de los HTML construidos.
    --dominio  → sin navegador: la pasada del día de publicar en casadecasal.com
                 (spec 002 §9, plan PD-6; la 005 le añade lo suyo). Falla si queda
-                material pendiente en algún HTML construido.
+                material pendiente en algún HTML construido, o si un idioma
+                activo no tiene visto bueno (spec 004 §3.10); con visto bueno,
+                avisa de las claves nuevas o cambiadas desde su commit.
    Reglas de Playwright (../CLAUDE.md, CA-24): un navegador, cerrado en
    finally; escala 1; movimiento reducido salvo donde se prueba el
    movimiento; el 3D del Pico no se pinta (Three.js no se descarga). */
@@ -37,20 +39,43 @@ import { zonasVacias } from './scripts/lib/habitaciones.mjs';
 import { pendientesDeLaWeb, lineasPendientes } from './scripts/lib/pendientes.mjs';
 import { leerMapa, estaConstruida } from './scripts/lib/mapa-url.mjs';
 import { RE_MRPLAN } from './scripts/lib/mrplan.mjs';
+import { cargarIdiomas, OTROS } from './scripts/lib/idiomas.mjs';
+import { cargarDiccionario, cambiosDesde } from './scripts/lib/diccionario.mjs';
+import { clavesDe } from './scripts/lib/claves.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 
-/* ================= --dominio: material pendiente, sin navegador ================= */
+/* ================= --dominio: material pendiente y vistos buenos, sin navegador ================= */
+/* Spec 004 §3.10 (T10): también falla si un idioma activo no tiene visto bueno
+   en datos/idiomas.json, y dice cuál (para publicar sin él, "activo": false).
+   Con visto bueno, lo que haya cambiado en su diccionario desde el commit del
+   visto bueno es un aviso, no un fallo. */
 if (process.argv.includes('--dominio')) {
-  let lista;
+  let lista, idiomas;
   try { lista = pendientesDeLaWeb(RAIZ); }
   catch (e) { console.error('--dominio: no se puede mirar el material pendiente (' + e.message + ')'); process.exit(2); }
-  if (lista.length) {
-    console.log(lineasPendientes(lista).map((l) => '  FALLO  ' + l).join('\n'));
-    console.log(`\n--dominio: material pendiente en ${lista.length} páginas. No se publica en casadecasal.com.`);
+  try { idiomas = cargarIdiomas(RAIZ); }
+  catch (e) { console.error('--dominio: ' + e.message); process.exit(2); }
+  const fallosIdioma = [], avisosIdioma = [];
+  for (const i of OTROS) {
+    if (idiomas[i].activo !== true) continue;
+    const vb = idiomas[i].visto_bueno;
+    if (!vb) { fallosIdioma.push(`${i}: activo y sin visto bueno en datos/idiomas.json (spec 004 §3.10, ${i === 'fr' ? 'P-40' : 'P-41'}). Para publicar sin él, "activo": false`); continue; }
+    try {
+      const { nuevas, cambiadas } = cambiosDesde(RAIZ, i, vb.commit);
+      const n = nuevas.length + cambiadas.length;
+      if (n) avisosIdioma.push(`${i}: ${n} ${n === 1 ? 'clave nueva o cambiada' : 'claves nuevas o cambiadas'} desde el visto bueno del ${vb.fecha} (node scripts/traducir.mjs --desde-visto-bueno ${i} da la lista)`);
+    } catch (e) { fallosIdioma.push(`${i}: ${e.message}`); }
+  }
+  if (avisosIdioma.length) console.log(avisosIdioma.map((l) => '  AVISO  ' + l).join('\n'));
+  if (lista.length) console.log(lineasPendientes(lista).map((l) => '  FALLO  ' + l).join('\n'));
+  if (fallosIdioma.length) console.log(fallosIdioma.map((l) => '  FALLO  ' + l).join('\n'));
+  if (lista.length || fallosIdioma.length) {
+    const por = [lista.length ? `material pendiente en ${lista.length} páginas` : '', fallosIdioma.length ? `${fallosIdioma.length} ${fallosIdioma.length === 1 ? 'idioma' : 'idiomas'} sin visto bueno` : ''].filter(Boolean).join(' y ');
+    console.log(`\n--dominio: ${por}. No se publica en casadecasal.com.`);
     process.exit(1);
   }
-  console.log('--dominio: bien. Ningún data-pendiente ni foto p28 en las páginas construidas.');
+  console.log('--dominio: bien. Ningún data-pendiente ni foto p28 en las páginas construidas, y cada idioma activo tiene su visto bueno.');
   process.exit(0);
 }
 
@@ -522,6 +547,23 @@ comprobar(!/\b100dvh\b/.test(css.replace(/\.menu-movil \{[^}]*\}/, '')), 'dvh so
     }
   }
   comprobar(malos.length === 0, `CA-4 · ningún enlace interno de las ${PAGINAS.length} páginas lleva a un 301, un pendiente o una página sin construir`, malos);
+}
+{
+  /* spec 004 §3.3, punto 11 (T10): ninguna clave de traducciones/en.json ni
+     fr.json que no use ninguna unidad ni t(). Las unidades son las de todas las
+     fuentes (construir.mjs --claves), así que vale para los idiomas activos y
+     los inactivos, como el aviso de la construcción. Aquí es fallo. */
+  const sobran = [];
+  try {
+    const usadas = new Set(clavesDe(RAIZ));
+    const idiomas = cargarIdiomas(RAIZ);
+    for (const i of OTROS) {
+      const deEste = Object.keys(cargarDiccionario(i, RAIZ)).filter((k) => !usadas.has(k));
+      const como = idiomas[i].activo === true ? 'node scripts/traducir.mjs --limpiar la quita' : 'idioma inactivo: --limpiar no lo toca, quítala a mano';
+      for (const k of deEste) sobran.push(`traducciones/${i}.json: «${k}» (${como})`);
+    }
+  } catch (e) { sobran.push('no se pueden mirar las claves: ' + e.message); }
+  comprobar(sobran.length === 0, `004 §3.3.11 · traducciones/en.json y fr.json solo llevan claves que usa alguna unidad o t()${sobran.length ? ':\n' + sobran.map((s) => '           - ' + s).join('\n') : ''}`);
 }
 {
   /* CA-24: este mismo script cumple las reglas de Playwright de ../CLAUDE.md
@@ -2261,6 +2303,26 @@ comprobar(MRPLAN_RED.aLaRed.length === 0 && MRPLAN_RED.enRuta <= MRPLAN_RED.vist
    (/reserva-aqui/ y confirmacion.html) en la 20, y CA-9 y CA-20 de todas las
    páginas en la 15. CA-25 lo mide scripts/rendimiento.mjs (T13) y CA-26 es a
    mano (P-32). */
+
+/* spec 004 (Inglés y francés): los criterios «navegador» de la tabla de
+   specs/004-idiomas/tasks.md. T16 y T17 los convierten en comprobaciones y
+   quitan su línea. Lo de construcción va en scripts/pruebas-idiomas.mjs;
+   CA-29 lo mide scripts/rendimiento.mjs (T18). */
+// T16 · reservas y selector
+pendiente('004 CA-14', '(navegador) el JS del calendario dice lo mismo que la página en los tres idiomas (003 CA-30)');
+pendiente('004 CA-18', 'desde /en/book/?llegada=2027-07-10&noches=3#buscador, pulsar «FR» lleva a /fr/reserver/?llegada=2027-07-10&noches=3#buscador; sin JavaScript, el href es /fr/reserver/');
+pendiente('004 CA-19', 'con el navegador en fr-FR (locale y Accept-Language), / se queda en castellano; pulsar el selector no deja nada nuevo en cookies, localStorage ni sessionStorage');
+pendiente('004 CA-22', '(reloj a 01-03-2027) en /en/, el calendario con los meses y los días de Intl en en-GB y sus textos en inglés; del 10 al 13 de julio lleva a /en/book/?llegada=2027-07-10&noches=3#buscador y deja cdc-mrplan; en francés, a /fr/reserver/…');
+pendiente('004 CA-23', '(Mr Plan simulado) TEws_id_idioma 1 y url_confirmacion absoluta a /en/confirmacion.html en /en/book/; 3 y /fr/confirmacion.html en /fr/reserver/; 0 y la de la raíz en /reserva-aqui/');
+pendiente('004 CA-24', '(navegador) /en/confirmacion.html y /fr/confirmacion.html, con la marca cdc-mrplan, cargan el confirmacion.script simulado');
+pendiente('004 CA-25', 'la nota de consentimiento de Mr Plan es idéntica en todas las páginas de un mismo idioma (003 CA-32, por idioma)');
+pendiente('004 CA-36', '(navegador) la 404 servida con el prefijo del escaparate: los enlaces a /en/ y /fr/ llevan el prefijo');
+pendiente('004 CA-37', 'en /en/contact/ y /fr/contact/, al pulsar «Ver el mapa», el iframe lleva hl=en o hl=fr; en /contactar/, sin hl');
+pendiente('004 CA-38', 'en /en/book/, /fr/reserver/ y las dos confirmacion.html traducidas, sin la marca: ninguna petición a mrplan.es, mrplan.io, ruralgest.net ni youtube.com, y sin GSAP, Three.js, Lenis, Google Maps ni Open-Meteo');
+// T17 · que quepa y sin errores
+pendiente('004 CA-27', 'a 390 × 844 y 1280 × 800, en las páginas con JS propio en inglés y en francés: nada se sale de lado, la cabecera en una línea a 1280 y las etiquetas del plano de la finca sin cruzarse');
+pendiente('004 CA-28', 'cero errores de consola al cargar cada página de en/ y fr/ a 1280 × 800, con Mr Plan simulado y sin pintar el 3D');
+pendiente('004 CA-35', '(navegador) siguen en verde todas las comprobaciones de la 001, la 002 y la 003, con los deltas de la 004 §11 aplicados');
 
 console.log(`\n${nOk} bien, ${fallos.length} mal, ${pendientes.length} pendientes${FINAL ? ' (con --final cuentan como fallo)' : ''}${SOLO ? ` · solo las secciones ${[...SOLO].join(', ')}: la pasada buena es la entera` : ''}`);
 if (fallos.length) { console.log(fallos.map((f) => ' - ' + f).join('\n')); process.exit(1); }

@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { DISPOSICIONES, LADOS, proyeccion, marcas, colocar, textoEtiqueta, figuraMapa, leerDatos } from './lib/mapa-svg.mjs';
+import { rellenarValores } from './lib/valores.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const F_SITIOS = path.join(RAIZ, 'datos', 'alrededores.json');
@@ -39,7 +40,7 @@ const pagina = (cuerpo) => `<!DOCTYPE html><html lang="es"><head><meta charset="
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${LETRAS.replace(/&/g, '&amp;')}">
 <style>${CSS}</style></head>
-<body><main><section class="alrededores clara"><div class="env">${cuerpo}</div></section></main></body></html>`;
+<body><main><section class="alrededores clara"><div class="env">${rellenarValores(cuerpo, 'es')}</div></section></main></body></html>`;   // los {{v:…}} con el número, como en la página
 
 /* ---------- 1. medir: cada etiqueta en sus 8 lados, sin desplazar ---------- */
 function svgMedir(nombre) {
@@ -58,7 +59,7 @@ function estimar(nombre) {
   for (const m of marcas(sitios, nombre)) {
     for (const lado of LADOS) {
       const c = colocar(m, { lado, dx: 0, dy: 0 }, nombre);
-      const w = Math.max(...m.lineas.map((l) => l.texto.length * L * (l.clase === 'min' ? 0.56 : 0.62)));
+      const w = Math.max(...m.lineas.map((l) => rellenarValores(l.texto, 'es').length * L * (l.clase === 'min' ? 0.56 : 0.62)));
       const x = c.ancla === 'start' ? c.ax : c.ancla === 'end' ? c.ax - w : c.ax - w / 2;
       cajas[`${m.id}|${lado}`] = { x, y: c.ay - 1.05 * L, width: w, height: (m.lineas.length - 1) * c.lh + 1.4 * L };
     }

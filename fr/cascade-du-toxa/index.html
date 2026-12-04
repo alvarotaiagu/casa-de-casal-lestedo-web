@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr" data-raiz="../../" data-raiz-idioma="../" data-ruta-reservas="reserver/" data-ruta-cookies="cookies/" data-ruta-confirmacion="confirmacion.html" class="cortina-fuera">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Cascade du Toxa · Casa de Casal</title>
+<meta name="description" content="La cascade du Toxa, près de Casa de Casal : un sentier entre chênes-lièges et pins jusqu’à la chute, avec une aire de pique-nique et un bassin où se baigner.">
+<meta name="theme-color" content="#121a24">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:title" content="Cascade du Toxa · Casa de Casal">
+<meta property="og:description" content="La cascade du Toxa, près de Casa de Casal : un sentier entre chênes-lièges et pins jusqu’à la chute, avec une aire de pique-nique et un bassin où se baigner.">
+<meta property="og:image" content="../../img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- script bloqueante: clases antes del primer pintado -->
+<script>
+(function (d) {
+  var h = d.documentElement;
+  h.classList.add('js');
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('revision')) {
+      h.classList.add('revision');
+      if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+    }
+  } catch (e) {}
+  // la cortina de la portada, una vez por sesión y nunca si se llega con ancla
+  // (spec 001 §3.1.7): sin ella antes del primer pintado. Si sessionStorage
+  // falla, sale como siempre. main.js guarda la marca al terminar la cortina.
+  try {
+    if (location.hash.length > 1 || sessionStorage.getItem('cdc-cortina')) h.classList.add('cortina-fuera');
+  } catch (e) {}
+  // red de seguridad por si main.js no llega: la cortina se va sola
+  window.__redCortina = setTimeout(function () { h.classList.add('cortina-fuera'); }, 6500);
+})(document);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../../css/estilos.css?v=15a5c09d">
+<link rel="icon" href="../../marca/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../marca/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.json">
+<noscript><style>.cortina{display:none!important}</style></noscript>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TouristAttraction","name":"Fervenza do Toxa","description":"La cascade du Toxa, près de Casa de Casal : un sentier entre chênes-lièges et pins jusqu’à la chute, avec une aire de pique-nique et un bassin où se baigner.","geo":{"@type":"GeoCoordinates","latitude":42.75649,"longitude":-8.27207}}</script>
+<script type="application/json" id="datos-casa">{"piscina":{"desde":"06-01","hasta":"09-20"},"temporadas":{"habitaciones":{"desde":"04-01","hasta":"10-31","nota":"Habitaciones con desayuno"},"entera":{"desde":"11-01","hasta":"03-31","nota":"La casa grande entera, bajo petición","plazas":22}},"reservas":{"solo_anyo_en_curso":true,"abre_online":null,"cerrada":["12-24","12-25","12-31"],"noches_max":90},"notas":{"booking":{"nota":9.6,"recuento":302,"mirado":"2026-10-16"},"google":{"nota":4.9,"recuento":315,"mirado":"2026-10-16"},"tripadvisor":{"nota":4.7,"recuento":79,"mirado":"2026-10-16"}}}</script>
+<link rel="alternate" hreflang="es" href="../../fervenza-del-rio-toxa-v2/">
+<link rel="alternate" hreflang="en" href="../../en/toxa-waterfall/">
+<link rel="alternate" hreflang="fr" href="../../fr/cascade-du-toxa/">
+<link rel="alternate" hreflang="x-default" href="../../fervenza-del-rio-toxa-v2/">
+</head>
+<body>
+
+<a class="saltar" href="#principal">Aller au contenu</a>
+
+<!-- ============ cabecera: el tejado se dora al leer ============ -->
+<header class="cab" id="cab">
+  <div class="cab__in">
+    <a class="cab__marca" href="../#principal" aria-label="Casa de Casal, page d’accueil">
+      <img class="cab__logo cab__logo--blanco" src="../../marca/logo-blanco-300.png" alt="" width="300" height="162">
+      <img class="cab__logo cab__logo--oro" src="../../marca/logo-oro-300.png" alt="" width="300" height="162">
+    </a>
+    <span class="cab__lectura" aria-hidden="true"><img src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"><img class="lleno" src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"></span>
+    <nav class="cab__nav" aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a>
+    </nav>
+    <a class="btn btn--oro cab__cta" href="../#reserva">Réserver</a>
+    <nav class="idiomas" aria-label="Langue"><a href="../../fervenza-del-rio-toxa-v2/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/toxa-waterfall/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="vh">Menu</span><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" aria-hidden="true">
+  <!-- la lista se desplaza; el teléfono queda fijo al pie del panel (spec 002 §3.5) -->
+  <div class="menu-movil__lista" data-lenis-prevent>
+    <nav aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a> <a href="../#reserva">Réserver</a>
+    </nav>
+    <div class="menu-movil__grupos">
+      <p class="menu-movil__eti" id="menu-grupo-casa">La maison</p>
+      <ul aria-labelledby="menu-grupo-casa">
+        <li><a href="../casa-pequena/">Casa Pequena</a></li>
+        <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+        <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+        <li><a href="../coins-preferes/">Coins préférés</a></li>
+        <li><a href="../piscine-eau-salee/">Piscine</a></li>
+        <li><a href="../avec-enfants/">Avec des enfants</a></li>
+        <li><a href="../services/">Services</a></li>
+        <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+        <li><a href="../experiences/">Expériences</a></li>
+        <li><a href="../notre-histoire/">Notre histoire</a></li>
+        <li><a href="../contact/">Contact</a></li>
+      </ul>
+      <p class="menu-movil__eti" id="menu-grupo-entorno">Alentours</p>
+      <ul aria-labelledby="menu-grupo-entorno">
+        <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+        <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+        <li><a href="../cascade-du-toxa/" aria-current="page">Cascade du Toxa</a></li>
+        <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+        <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+        <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="idiomas" aria-label="Langue"><a href="../../fervenza-del-rio-toxa-v2/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/toxa-waterfall/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+  <p class="menu-movil__tel"><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</p>
+</div>
+
+<main id="principal">
+
+<!-- ============ portadilla de una página interior (spec 001 §3.1.10) ============
+     Lee del comentario de datos de la página («pagina»): eti, h1 (con
+     *cursiva*), foto (nombre de img/fotos/fotos.json) y foto_alt. -->
+<section class="portadilla oscura" aria-labelledby="portadilla-tit">
+  <div class="env portadilla__in">
+    <div class="portadilla__txt">
+      <p class="eti">Cascade du Toxa</p>
+      <h1 class="tit" id="portadilla-tit" data-partir>Cascade <em>d’eau éternelle</em></h1>
+    </div>
+    <figure class="portadilla__foto gable"><picture data-foto="toxa-fervenza"><source type="image/avif" srcset="../../img/fotos/toxa-fervenza-480.avif 480w, ../../img/fotos/toxa-fervenza-800.avif 800w, ../../img/fotos/toxa-fervenza-1080.avif 1080w" sizes="(max-width: 899px) 100vw, 50vw"><source type="image/webp" srcset="../../img/fotos/toxa-fervenza-480.webp 480w, ../../img/fotos/toxa-fervenza-800.webp 800w, ../../img/fotos/toxa-fervenza-1080.webp 1080w" sizes="(max-width: 899px) 100vw, 50vw"><img src="../../img/fotos/toxa-fervenza-800.jpg" srcset="../../img/fotos/toxa-fervenza-480.jpg 480w, ../../img/fotos/toxa-fervenza-800.jpg 800w, ../../img/fotos/toxa-fervenza-1080.jpg 1080w" sizes="(max-width: 899px) 100vw, 50vw" width="1080" height="760" alt="La cascade du Toxa dévalant la paroi rocheuse, entre mousse et arbres" fetchpriority="high" loading="eager" decoding="async"></picture></figure>
+  </div>
+</section>
+
+<!-- ============ su texto (spec 002 §3.1, §3.4) ============ -->
+<section class="texto clara" id="la-cascada">
+  <div class="env">
+    <p class="eti">Silleda, Galice</p>
+    <p class="entrada">Avec ses 30 mètres de chute, elle est considérée comme la plus haute de Galice.</p>
+    <p>Imaginez un immeuble de 10 étages avec une rivière qui dévale ses murs à toute vitesse.</p>
+    <p>La voir de près est un vrai spectacle, mais le sentier qui y mène a lui aussi son charme.</p>
+    <p>Si vous aimez la randonnée, il y en a une très intéressante qui part des cascades jusqu’au monastère de Carboeiro.</p>
+    <p>C’est un parcours de près de 7 km. Si vous préférez quelque chose de plus court, je vous en dis plus dans la section consacrée au <a href="../monastere-de-carboeiro/">monastère de Carboeiro</a>.</p>
+  </div>
+</section>
+
+<!-- ============ el sendero PGR-18 y «Más información» (comprobado a mano: origen.md) ============ -->
+<section class="texto clara" id="sendero-pgr-18" aria-labelledby="sendero-pgr-18-tit">
+  <div class="env">
+    <h2 class="tit" id="sendero-pgr-18-tit">Randonnée « Sendero del río Deza » <em>PGR-18</em></h2>
+    <ul>
+      <li>Parcours de 7 km de long.</li>
+      <li>Durée du parcours : 2 heures.</li>
+      <li>Difficulté faible.</li>
+    </ul>
+    <p>Points d’intérêt :</p>
+    <ul>
+      <li>Chutes du Toxa</li>
+      <li>Plage fluviale d’A Carixa</li>
+      <li>Ponte do Demo (le pont du Diable)</li>
+      <li>Monastère de Carboeiro.</li>
+    </ul>
+    <p><a class="enlace" href="https://www.turismosilleda.es/es/sende_dodeza.php" target="_blank" rel="noopener">Plus d’informations</a><span class="vh"> (s’ouvre dans un nouvel onglet)</span></p>
+  </div>
+</section>
+
+<section class="texto clara" id="con-ninos" aria-labelledby="con-ninos-tit">
+  <div class="env">
+    <h2 class="tit" id="con-ninos-tit">La cascade du Toxa <em>avec des enfants</em></h2>
+    <p>De l’endroit où vous laissez la voiture jusqu’à la cascade, il y a environ une demi-heure de descente. Ce n’est pas un parcours dangereux pour les enfants. J’ai même vu des gens avec une poussette, même si la fin du trajet est en pente et avec des marches. Le sentier suit de larges chemins ou des chemins bordés d’arbustes, qui évitent toute chute vers la rivière.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="como-llegar" aria-labelledby="como-llegar-tit">
+  <div class="env">
+    <h2 class="tit" id="como-llegar-tit">Comment <em>y aller</em></h2>
+    <p>Cette cascade se trouve à Silleda, à environ 25 km de Casa de Casal. À Bandeira, en venant de Santiago, tournez à gauche vers Merza et Vila de Cruces.</p>
+    <p>Une astuce pour ne pas rater cet embranchement : repérez l’unique feu tricolore du village, c’est là que se trouve le panneau pour Merza.</p>
+    <p>Après le village de Bandeira, vous trouverez une longue ligne droite avec une exploitation minière sur la gauche.</p>
+    <p>Il y a des tas de gravier tout le long de cette route, ce qui la rend facile à repérer. Au bout des terrains de l’entreprise, sur la droite, passe la voie de l’AVE (le train à grande vitesse). Juste après l’avoir passée, vous verrez le panneau de la cascade. De là, suivez les panneaux qui vous mèneront au parking.</p>
+    <p>Il existe un raccourci pour arriver plus près, mais c’est un secret que nous ne révélons qu’à nos hôtes. En lisant ceci, l’accès vous semble peut-être difficile ; que cela ne vous arrête pas, car au bout du compte la récompense en vaut la peine.</p>
+    <p>À 25 minutes en voiture de Casa de Casal.</p>
+    <p><a class="enlace" href="https://www.google.com/maps/search/?api=1&amp;query=42.75649,-8.27207" target="_blank" rel="noopener">Ouvrir dans Google Maps</a><span class="vh"> (s’ouvre dans un nouvel onglet)</span></p>
+    <p>Près du parking, construit sur un immense rocher, un belvédère à plusieurs niveaux permet de la voir depuis le haut.</p>
+    <p>Pour arriver jusqu’au pied de la cascade, il faut suivre un sentier qui descend à travers la forêt, avant d’arriver aux belvédères.</p>
+    <p>Il est très bien entretenu, entouré de chênes-lièges et de pins qui vous offrent leur ombre bienvenue.</p>
+    <div class="finca__mosaico">
+      <figure class="foto foto--ancha gable" data-revela><picture data-foto="toxa-picnic"><source type="image/avif" srcset="../../img/fotos/toxa-picnic-480.avif 480w, ../../img/fotos/toxa-picnic-800.avif 800w, ../../img/fotos/toxa-picnic-1080.avif 1080w" sizes="(max-width: 899px) 100vw, 460px"><source type="image/webp" srcset="../../img/fotos/toxa-picnic-480.webp 480w, ../../img/fotos/toxa-picnic-800.webp 800w, ../../img/fotos/toxa-picnic-1080.webp 1080w" sizes="(max-width: 899px) 100vw, 460px"><img src="../../img/fotos/toxa-picnic-800.jpg" srcset="../../img/fotos/toxa-picnic-480.jpg 480w, ../../img/fotos/toxa-picnic-800.jpg 800w, ../../img/fotos/toxa-picnic-1080.jpg 1080w" sizes="(max-width: 899px) 100vw, 460px" width="1080" height="1080" alt="Tables et bancs de pierre au bord du sentier, avec la cascade au fond entre la roche et les arbres" loading="lazy" decoding="async"></picture></figure>
+      <figure class="foto gable" data-revela><picture data-foto="toxa-sendero"><source type="image/avif" srcset="../../img/fotos/toxa-sendero-480.avif 480w, ../../img/fotos/toxa-sendero-800.avif 800w, ../../img/fotos/toxa-sendero-1080.avif 1080w" sizes="(max-width: 899px) 100vw, 230px"><source type="image/webp" srcset="../../img/fotos/toxa-sendero-480.webp 480w, ../../img/fotos/toxa-sendero-800.webp 800w, ../../img/fotos/toxa-sendero-1080.webp 1080w" sizes="(max-width: 899px) 100vw, 230px"><img src="../../img/fotos/toxa-sendero-800.jpg" srcset="../../img/fotos/toxa-sendero-480.jpg 480w, ../../img/fotos/toxa-sendero-800.jpg 800w, ../../img/fotos/toxa-sendero-1080.jpg 1080w" sizes="(max-width: 899px) 100vw, 230px" width="1080" height="1080" alt="Sentier de terre avec des marches de pierre entre les arbres et les rochers moussus" loading="lazy" decoding="async"></picture></figure>
+    </div>
+    <p>À côté de la cascade, il y a des bancs et des tables en pierre, idéal pour un pique-nique.</p>
+    <p>Non seulement vous pouvez vous baigner dans le bassin qui se forme au pied de la cascade, mais vous pouvez aussi avancer à pied dans l’eau jusqu’à côté du torrent. C’est une zone peu profonde et assez grande.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="donde-comer" aria-labelledby="donde-comer-tit">
+  <div class="env">
+    <h2 class="tit" id="donde-comer-tit">Où manger près des cascades et garder <em>un bon goût en bouche</em> ?</h2>
+    <p>Il y a beaucoup de restaurants dans le coin, surtout spécialisés dans le poulpe et les grillades (churrasco).</p>
+    <p>Pour moi, le meilleur est le restaurant O Pote. Il y a tant de plats délicieux que vous ne saurez pas lequel choisir. C’est comme une maison d’hôtes, mais avec seulement le restaurant.</p>
+    <p>Ce n’est pas seulement la présentation des plats ou leur qualité : c’est aussi le bon accueil qui attire des milliers de convives chaque année.</p>
+  </div>
+</section>
+
+<nav class="sigue-leyendo" aria-labelledby="sigue-leyendo-tit">
+  <div class="env">
+    <h2 class="eti" id="sigue-leyendo-tit">À lire aussi</h2>
+    <ul class="sigue-leyendo__lista">
+      <li><a class="sigue-leyendo__enlace" href="../pazo-de-oca/"><picture data-foto="oca-estanques"><source type="image/avif" srcset="../../img/fotos/oca-estanques-480.avif 480w, ../../img/fotos/oca-estanques-800.avif 800w, ../../img/fotos/oca-estanques-1080.avif 1080w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/oca-estanques-480.webp 480w, ../../img/fotos/oca-estanques-800.webp 800w, ../../img/fotos/oca-estanques-1080.webp 1080w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/oca-estanques-800.jpg" srcset="../../img/fotos/oca-estanques-480.jpg 480w, ../../img/fotos/oca-estanques-800.jpg 800w, ../../img/fotos/oca-estanques-1080.jpg 1080w" sizes="(max-width: 699px) 112px, 380px" width="1080" height="1080" alt="" loading="lazy" decoding="async"></picture><span>Pazo de Oca</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../pazo-de-ortigueira/"><picture data-foto="ortigueira-cascadas"><source type="image/avif" srcset="../../img/fotos/ortigueira-cascadas-480.avif 480w, ../../img/fotos/ortigueira-cascadas-800.avif 800w, ../../img/fotos/ortigueira-cascadas-1080.avif 1080w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/ortigueira-cascadas-480.webp 480w, ../../img/fotos/ortigueira-cascadas-800.webp 800w, ../../img/fotos/ortigueira-cascadas-1080.webp 1080w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/ortigueira-cascadas-800.jpg" srcset="../../img/fotos/ortigueira-cascadas-480.jpg 480w, ../../img/fotos/ortigueira-cascadas-800.jpg 800w, ../../img/fotos/ortigueira-cascadas-1080.jpg 1080w" sizes="(max-width: 699px) 112px, 380px" width="1080" height="1080" alt="" loading="lazy" decoding="async"></picture><span>Pazo de Ortigueira</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../monastere-de-carboeiro/"><picture data-foto="carboeiro-fachada"><source type="image/avif" srcset="../../img/fotos/carboeiro-fachada-480.avif 480w, ../../img/fotos/carboeiro-fachada-800.avif 800w, ../../img/fotos/carboeiro-fachada-1080.avif 1080w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/carboeiro-fachada-480.webp 480w, ../../img/fotos/carboeiro-fachada-800.webp 800w, ../../img/fotos/carboeiro-fachada-1080.webp 1080w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/carboeiro-fachada-800.jpg" srcset="../../img/fotos/carboeiro-fachada-480.jpg 480w, ../../img/fotos/carboeiro-fachada-800.jpg 800w, ../../img/fotos/carboeiro-fachada-1080.jpg 1080w" sizes="(max-width: 699px) 112px, 380px" width="1080" height="1080" alt="" loading="lazy" decoding="async"></picture><span>Monastère de Carboeiro</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ franja final de una página interior: ¿te quedas? (spec 001 §3.1.10) ============ -->
+<section class="te-quedas clara" aria-labelledby="te-quedas-tit">
+  <div class="env te-quedas__in">
+    <h2 class="tit" id="te-quedas-tit">Vous <em>restez</em> ?</h2>
+    <p class="suave">Appelez ou écrivez sur WhatsApp au <a class="enlace" href="tel:+34698148323">+34 698 148 323</a>. On parle anglais et français.</p>
+    <a class="btn btn--oro" href="../#reserva">Voir les disponibilités</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ pie: el tejado se posa sobre la C ============ -->
+<footer class="pie" id="pie">
+  <div class="env">
+    <div class="pie__marca">
+      <div class="pie__logo" role="img" aria-label="Casa de Casal">
+        <img class="pie__entero" src="../../marca/logo-oro-sin-tejado-840.png" alt="" width="840" height="454" loading="lazy">
+        <img class="pie__tejado" src="../../marca/tejado-oro-290.png" alt="" width="290" height="282" loading="lazy">
+      </div>
+      <p>Corps de ferme sur un domaine de quatre hectares, au pied du Pico Sacro.</p>
+    </div>
+    <div class="pie__cols">
+      <div>
+        <h2>Où nous trouver</h2>
+        <address>Rúa Pedro Ballesteros, 17<br>15881 Lestedo, Boqueixón (A Coruña)</address>
+        <p>Registre du tourisme TR-CO-000081</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</li>
+          <li><a href="mailto:info@casadecasal.com">info@casadecasal.com</a></li>
+        </ul>
+      </div>
+      <div class="pie__web">
+        <div class="pie__grupos">
+          <div class="pie__grupo">
+            <h2>La maison</h2>
+            <ul>
+              <li><a href="../chambres/">Chambres</a></li>
+              <li><a href="../casa-pequena/">Casa Pequena</a></li>
+              <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+              <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+              <li><a href="../coins-preferes/">Coins préférés</a></li>
+              <li><a href="../piscine-eau-salee/">Piscine</a></li>
+              <li><a href="../avec-enfants/">Avec des enfants</a></li>
+              <li><a href="../services/">Services</a></li>
+              <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+              <li><a href="../experiences/">Expériences</a></li>
+              <li><a href="../notre-histoire/">Notre histoire</a></li>
+              <li><a href="../contact/">Contact</a></li>
+            </ul>
+          </div>
+          <div class="pie__grupo">
+            <h2>Alentours</h2>
+            <ul>
+              <li><a href="../environs/">Alentours</a></li>
+              <li><a href="../pico-sacro/">Le Pico</a></li>
+              <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+              <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+              <li><a href="../cascade-du-toxa/" aria-current="page">Cascade du Toxa</a></li>
+              <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+              <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+              <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="pie__reservar"><a href="../#reserva">Réserver</a></p>
+      </div>
+    </div>
+    <div class="pie__legal">
+      <span>© <span id="anno">2026</span> Casa de Casal</span> <a href="../mentions-legales/">Mentions légales</a> <a href="../confidentialite/">Confidentialité</a> <a href="../cookies/">Cookies</a> <a href="../accessibilite/">Accessibilité</a> <a href="../conditions-de-reservation/">Conditions de réservation</a>
+      <button type="button" id="abrir-cookies">Préférences de cookies</button>
+      <nav class="idiomas" aria-label="Langue"><a href="../../fervenza-del-rio-toxa-v2/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/toxa-waterfall/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra" aria-hidden="true">
+  <a class="btn btn--hueco" href="tel:+34698148323" tabindex="-1">Appeler</a> <a class="btn btn--oro" href="../#reserva" tabindex="-1">Réserver</a>
+</div>
+
+<div class="cookies" id="cookies" role="region" aria-label="Information sur les cookies" hidden>
+  <p>Ce site ne dépose aucun cookie d’analyse ni de publicité qui lui soit propre. Il enregistre dans votre navigateur que vous avez vu ce message ; la carte Google, la météo du Pico et le moteur de réservation (qui charge YouTube et ses cookies) ne se chargent que si vous les demandez ou lorsque vous arrivez à leur section. <a href="../cookies/">En savoir plus</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--oro" type="button" id="ck-si">Compris</button>
+    <button class="btn btn--hueco" type="button" id="ck-no">Uniquement le nécessaire</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+<script defer src="../../js/fr.js?v=edf739b0"></script>
+<script src="../../js/comun.js?v=e48744f2" defer></script>
+</body>
+</html>

@@ -9,7 +9,18 @@
      - descripcion: la meta description, de 110 a 155 caracteres, que dice qué
        contiene la página (sin precios ni «Booking»); el script falla si no.
    El 404 ya no sale de aquí: 404.src.html se edita a mano (§9).
-   El titular y el NIF no aparecen en ninguna fuente: van como PENDIENTE visible (P-05). */
+   El titular y el NIF no aparecen en ninguna fuente: van como PENDIENTE visible (P-05).
+   Inglés y francés (spec 004 §3.7, plan PD-5 y PD-7): los cuatro se traducen con
+   el diccionario como las demás páginas, y llevan
+     - debajo del título, la nota «si hay dudas, vale el castellano» (NOTA), con
+       data-solo-traducida: sale solo en inglés y en francés. El enlace va a la
+       misma página en castellano, con su título castellano: translate="no" (en
+       la clave es una marca vacía, <a1/>, y así hay una sola clave para los
+       cuatro) y data-idioma-fijo="es" (no pasa a la ruta del idioma; la
+       construcción le pone lang="es" y hreflang="es");
+     - el aviso legal, al final, el apartado «Idiomas» (IDIOMAS), con
+       data-con-idiomas: con solo el castellano activo no sale (PD-5).
+       {{idiomas.lista}} lo rellena la construcción con los idiomas activos. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +34,18 @@ const TITULAR = `<p class="aviso">PENDIENTE: nombre o razón social del titular 
   <dt>Teléfono</dt><dd><a href="tel:+34698148323">698 148 323</a></dd>
   <dt>Correo</dt><dd><a href="mailto:info@casadecasal.com">info@casadecasal.com</a></dd>
 </dl>`;
+
+// spec 004 §3.7: la nota de los legales traducidos. Su texto castellano es la
+// clave del diccionario; lo que se ve es su traducción («This is a translation
+// of the Spanish text. If in doubt, the Spanish version applies: …»)
+const NOTA = (slug, h1) => `<p class="nota-idioma" data-solo-traducida>Esto es una traducción del texto en castellano. Si hay dudas, vale la versión en castellano: <a href="{{raiz}}${slug}/" translate="no" data-idioma-fijo="es">${h1}</a>.</p>`;
+
+// spec 004 §3.7: el apartado «Idiomas» del aviso legal, con su texto literal
+const IDIOMAS = `
+<section id="idiomas" data-con-idiomas>
+<h2>Idiomas</h2>
+<p>La web está en {{idiomas.lista}}. Las versiones que no están en castellano son traducciones. En este aviso legal y en las páginas de privacidad, cookies y accesibilidad, si no dicen lo mismo, vale la versión en castellano. En las condiciones de reserva, el texto original es el castellano.</p>
+</section>`;
 
 const paginas = {
   'aviso-legal': {
@@ -43,7 +66,8 @@ ${TITULAR}
 <h2>Responsabilidad</h2>
 <p>Las distancias, los tiempos de viaje y la hora a la que sale el sol son aproximados. Los enlaces a otras webs (Google Maps, WhatsApp) llevan a servicios de terceros con sus propias condiciones.</p>
 <h2>Ley aplicable</h2>
-<p>Estas condiciones se rigen por la ley española. Para cualquier reclamación, escríbenos o llámanos: buscaremos siempre una solución amistosa.</p>`,
+<p>Estas condiciones se rigen por la ley española. Para cualquier reclamación, escríbenos o llámanos: buscaremos siempre una solución amistosa.</p>
+${IDIOMAS.trim()}`,
   },
   privacidad: {
     titulo: 'Privacidad',
@@ -110,7 +134,7 @@ ${TITULAR}
 // cada legal: el comentario de datos (PD-5), los parciales comunes y su texto.
 // Sin «menu»: ningún enlace del menú lleva aria-current. La página no tiene
 // cortina, así que la cabecera se ve desde el principio (cortina-fuera).
-const fuente = (p) => `<!--pagina ${JSON.stringify({ titulo: `${p.titulo} · Casa de Casal`, descripcion: p.descripcion })}-->
+const fuente = (slug, p) => `<!--pagina ${JSON.stringify({ titulo: `${p.titulo} · Casa de Casal`, descripcion: p.descripcion })}-->
 <!DOCTYPE html>
 <html lang="es" data-raiz="{{raiz}}" class="cortina-fuera">
 <head>
@@ -125,6 +149,7 @@ const fuente = (p) => `<!--pagina ${JSON.stringify({ titulo: `${p.titulo} · Cas
   <header class="legal__cab oscura">
     <div class="env">
       <h1>${p.h1}</h1>
+      ${NOTA(slug, p.h1)}
     </div>
   </header>
   <div class="legal__texto clara">
@@ -156,6 +181,6 @@ for (const [slug, p] of Object.entries(paginas)) {
 const dir = path.join(RAIZ, 'paginas');
 fs.mkdirSync(dir, { recursive: true });
 for (const [slug, p] of Object.entries(paginas)) {
-  fs.writeFileSync(path.join(dir, `${slug}.src.html`), fuente(p));
+  fs.writeFileSync(path.join(dir, `${slug}.src.html`), fuente(slug, p));
   console.log(`paginas/${slug}.src.html`);
 }

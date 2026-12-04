@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-raiz="../../" data-raiz-idioma="../" data-ruta-reservas="book/" data-ruta-cookies="cookies/" data-ruta-confirmacion="confirmacion.html" class="cortina-fuera">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Carboeiro Monastery · Casa de Casal</title>
+<meta name="description" content="Carboeiro Monastery, near Casa de Casal: a Romanesque Benedictine monastery, with its museum, its botanical trail and the Ponte do Demo.">
+<meta name="theme-color" content="#121a24">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:title" content="Carboeiro Monastery · Casa de Casal">
+<meta property="og:description" content="Carboeiro Monastery, near Casa de Casal: a Romanesque Benedictine monastery, with its museum, its botanical trail and the Ponte do Demo.">
+<meta property="og:image" content="../../img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- script bloqueante: clases antes del primer pintado -->
+<script>
+(function (d) {
+  var h = d.documentElement;
+  h.classList.add('js');
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('revision')) {
+      h.classList.add('revision');
+      if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+    }
+  } catch (e) {}
+  // la cortina de la portada, una vez por sesión y nunca si se llega con ancla
+  // (spec 001 §3.1.7): sin ella antes del primer pintado. Si sessionStorage
+  // falla, sale como siempre. main.js guarda la marca al terminar la cortina.
+  try {
+    if (location.hash.length > 1 || sessionStorage.getItem('cdc-cortina')) h.classList.add('cortina-fuera');
+  } catch (e) {}
+  // red de seguridad por si main.js no llega: la cortina se va sola
+  window.__redCortina = setTimeout(function () { h.classList.add('cortina-fuera'); }, 6500);
+})(document);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../../css/estilos.css?v=15a5c09d">
+<link rel="icon" href="../../marca/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../marca/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.json">
+<noscript><style>.cortina{display:none!important}</style></noscript>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TouristAttraction","name":"Carboeiro","description":"Carboeiro Monastery, near Casa de Casal: a Romanesque Benedictine monastery, with its museum, its botanical trail and the Ponte do Demo.","geo":{"@type":"GeoCoordinates","latitude":42.75552,"longitude":-8.24617}}</script>
+<script type="application/json" id="datos-casa">{"piscina":{"desde":"06-01","hasta":"09-20"},"temporadas":{"habitaciones":{"desde":"04-01","hasta":"10-31","nota":"Habitaciones con desayuno"},"entera":{"desde":"11-01","hasta":"03-31","nota":"La casa grande entera, bajo petición","plazas":22}},"reservas":{"solo_anyo_en_curso":true,"abre_online":null,"cerrada":["12-24","12-25","12-31"],"noches_max":90},"notas":{"booking":{"nota":9.6,"recuento":302,"mirado":"2026-10-16"},"google":{"nota":4.9,"recuento":315,"mirado":"2026-10-16"},"tripadvisor":{"nota":4.7,"recuento":79,"mirado":"2026-10-16"}}}</script>
+<link rel="alternate" hreflang="es" href="../../monasterio-de-carboeiro-v2/">
+<link rel="alternate" hreflang="en" href="../../en/carboeiro-monastery/">
+<link rel="alternate" hreflang="fr" href="../../fr/monastere-de-carboeiro/">
+<link rel="alternate" hreflang="x-default" href="../../monasterio-de-carboeiro-v2/">
+</head>
+<body>
+
+<a class="saltar" href="#principal">Skip to content</a>
+
+<!-- ============ cabecera: el tejado se dora al leer ============ -->
+<header class="cab" id="cab">
+  <div class="cab__in">
+    <a class="cab__marca" href="../#principal" aria-label="Casa de Casal, to the home page">
+      <img class="cab__logo cab__logo--blanco" src="../../marca/logo-blanco-300.png" alt="" width="300" height="162">
+      <img class="cab__logo cab__logo--oro" src="../../marca/logo-oro-300.png" alt="" width="300" height="162">
+    </a>
+    <span class="cab__lectura" aria-hidden="true"><img src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"><img class="lleno" src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"></span>
+    <nav class="cab__nav" aria-label="Sections">
+      <a href="../#casa">The house</a> <a href="../rooms/">Rooms</a> <a href="../#finca">The estate</a> <a href="../pico-sacro/">Pico Sacro</a> <a href="../surroundings/">Surroundings</a> <a href="../#llegar">Getting here</a>
+    </nav>
+    <a class="btn btn--oro cab__cta" href="../#reserva">Book</a>
+    <nav class="idiomas" aria-label="Language"><a href="../../monasterio-de-carboeiro-v2/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></span><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../fr/monastere-de-carboeiro/" hreflang="fr" lang="fr" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></a></nav>
+    <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="vh">Menu</span><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" aria-hidden="true">
+  <!-- la lista se desplaza; el teléfono queda fijo al pie del panel (spec 002 §3.5) -->
+  <div class="menu-movil__lista" data-lenis-prevent>
+    <nav aria-label="Sections">
+      <a href="../#casa">The house</a> <a href="../rooms/">Rooms</a> <a href="../#finca">The estate</a> <a href="../pico-sacro/">Pico Sacro</a> <a href="../surroundings/">Surroundings</a> <a href="../#llegar">Getting here</a> <a href="../#reserva">Book</a>
+    </nav>
+    <div class="menu-movil__grupos">
+      <p class="menu-movil__eti" id="menu-grupo-casa">The house</p>
+      <ul aria-labelledby="menu-grupo-casa">
+        <li><a href="../casa-pequena/">Casa Pequena</a></li>
+        <li><a href="../breakfast/">Breakfast</a></li>
+        <li><a href="../galician-produce/">Galician delicacies</a></li>
+        <li><a href="../favourite-corners/">Favourite corners</a></li>
+        <li><a href="../saltwater-pool/">Pool</a></li>
+        <li><a href="../with-children/">With children</a></li>
+        <li><a href="../amenities/">Services</a></li>
+        <li><a href="../faq/">What do you need?</a></li>
+        <li><a href="../experiences/">Experiences</a></li>
+        <li><a href="../our-story/">Our story</a></li>
+        <li><a href="../contact/">Contact</a></li>
+      </ul>
+      <p class="menu-movil__eti" id="menu-grupo-entorno">Nearby</p>
+      <ul aria-labelledby="menu-grupo-entorno">
+        <li><a href="../via-de-la-plata/">Vía de la Plata</a></li>
+        <li><a href="../vedra-watermills/">Vedra watermills</a></li>
+        <li><a href="../toxa-waterfall/">Toxa waterfall</a></li>
+        <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+        <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+        <li><a href="../carboeiro-monastery/" aria-current="page">Carboeiro Monastery</a></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="idiomas" aria-label="Language"><a href="../../monasterio-de-carboeiro-v2/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></span><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../fr/monastere-de-carboeiro/" hreflang="fr" lang="fr" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></a></nav>
+  <p class="menu-movil__tel"><a href="tel:+34698148323">+34 698 148 323</a> · phone and WhatsApp</p>
+</div>
+
+<main id="principal">
+
+<!-- ============ portadilla de una página interior (spec 001 §3.1.10) ============
+     Lee del comentario de datos de la página («pagina»): eti, h1 (con
+     *cursiva*), foto (nombre de img/fotos/fotos.json) y foto_alt. -->
+<section class="portadilla oscura" aria-labelledby="portadilla-tit">
+  <div class="env portadilla__in">
+    <div class="portadilla__txt">
+      <p class="eti">Carboeiro Monastery</p>
+      <h1 class="tit" id="portadilla-tit" data-partir>A must <em>on your holiday in Galicia</em></h1>
+    </div>
+    <figure class="portadilla__foto gable"><picture data-foto="carboeiro-fachada"><source type="image/avif" srcset="../../img/fotos/carboeiro-fachada-480.avif 480w, ../../img/fotos/carboeiro-fachada-800.avif 800w, ../../img/fotos/carboeiro-fachada-1080.avif 1080w" sizes="(max-width: 899px) 100vw, 50vw"><source type="image/webp" srcset="../../img/fotos/carboeiro-fachada-480.webp 480w, ../../img/fotos/carboeiro-fachada-800.webp 800w, ../../img/fotos/carboeiro-fachada-1080.webp 1080w" sizes="(max-width: 899px) 100vw, 50vw"><img src="../../img/fotos/carboeiro-fachada-800.jpg" srcset="../../img/fotos/carboeiro-fachada-480.jpg 480w, ../../img/fotos/carboeiro-fachada-800.jpg 800w, ../../img/fotos/carboeiro-fachada-1080.jpg 1080w" sizes="(max-width: 899px) 100vw, 50vw" width="1080" height="1080" alt="The stone façade of Carboeiro Monastery, with its rose window, the tower and the entrance door" fetchpriority="high" loading="eager" decoding="async"></picture></figure>
+  </div>
+</section>
+
+<!-- ============ su texto (spec 002 §3.1, §3.4) ============ -->
+<section class="texto clara" id="el-monasterio">
+  <div class="env">
+    <p class="eti">A Romanesque Benedictine monastery</p>
+    <p class="entrada">When you reach its door you realise why the abbots chose this wonderful place.</p>
+    <p>Surrounded by nature and fresh air, with a river nearby to supply water, no neighbours for several kilometres, with only the sound of the birds and of the trees swaying in the wind for company.</p>
+    <p>The abbots took in all the pilgrims who passed along the Vía de la Plata back then, in the Late Middle Ages. They were probably fewer than today, but at the same time more devout.</p>
+    <p>Who knows what secrets its walls hide. What is certain is that when the first excavations were carried out around the church, at the end of the 19th century, they came across a surprise.</p>
+    <p>A skeleton had been buried with a bag of gold coins. The person very probably died of some contagious disease. Otherwise it is hard to understand why they got rid of the coins so easily.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="museo" aria-labelledby="museo-tit">
+  <div class="env">
+    <h2 class="tit" id="museo-tit">The museum <em>of Carboeiro Monastery</em></h2>
+    <p>The ticket includes a visit to the museum.</p>
+    <p>A short tour of the history and reconstruction of this Romanesque masterpiece.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="senda-botanica" aria-labelledby="senda-botanica-tit">
+  <div class="env">
+    <h2 class="tit" id="senda-botanica-tit">The <em>botanical</em> trail</h2>
+    <p>Behind the museum of Carboeiro Monastery is the start of a short walking route, no more than 20 minutes.</p>
+    <div class="finca__mosaico">
+      <figure class="foto foto--ancha gable" data-revela><picture data-foto="carboeiro-nave"><source type="image/avif" srcset="../../img/fotos/carboeiro-nave-480.avif 480w, ../../img/fotos/carboeiro-nave-800.avif 800w, ../../img/fotos/carboeiro-nave-1080.avif 1080w" sizes="(max-width: 899px) 100vw, 460px"><source type="image/webp" srcset="../../img/fotos/carboeiro-nave-480.webp 480w, ../../img/fotos/carboeiro-nave-800.webp 800w, ../../img/fotos/carboeiro-nave-1080.webp 1080w" sizes="(max-width: 899px) 100vw, 460px"><img src="../../img/fotos/carboeiro-nave-800.jpg" srcset="../../img/fotos/carboeiro-nave-480.jpg 480w, ../../img/fotos/carboeiro-nave-800.jpg 800w, ../../img/fotos/carboeiro-nave-1080.jpg 1080w" sizes="(max-width: 899px) 100vw, 460px" width="1080" height="1080" alt="The nave of the monastery’s Romanesque church, with its stone columns and arches and the apse at the far end" loading="lazy" decoding="async"></picture></figure>
+      <figure class="foto gable" data-revela><picture data-foto="carboeiro-senda"><source type="image/avif" srcset="../../img/fotos/carboeiro-senda-480.avif 480w, ../../img/fotos/carboeiro-senda-800.avif 800w, ../../img/fotos/carboeiro-senda-1080.avif 1080w" sizes="(max-width: 899px) 100vw, 230px"><source type="image/webp" srcset="../../img/fotos/carboeiro-senda-480.webp 480w, ../../img/fotos/carboeiro-senda-800.webp 800w, ../../img/fotos/carboeiro-senda-1080.webp 1080w" sizes="(max-width: 899px) 100vw, 230px"><img src="../../img/fotos/carboeiro-senda-800.jpg" srcset="../../img/fotos/carboeiro-senda-480.jpg 480w, ../../img/fotos/carboeiro-senda-800.jpg 800w, ../../img/fotos/carboeiro-senda-1080.jpg 1080w" sizes="(max-width: 899px) 100vw, 230px" width="1080" height="1080" alt="The path of the botanical trail beside the river, with a wooden handrail among the trees" loading="lazy" decoding="async"></picture></figure>
+    </div>
+    <p>It starts at the dovecote and passes the mill the monks used. Part of the route follows the course of the river.</p>
+    <p>Along the path you’ll find little signs explaining the tree species dotted around the woods.</p>
+    <p>Sadly, many of them were torn out by vandals.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="ponte-do-demo" aria-labelledby="ponte-do-demo-tit">
+  <div class="env">
+    <h2 class="tit" id="ponte-do-demo-tit">Ponte <em>do Demo</em></h2>
+    <p>Very close to Carboeiro Monastery is the Devil’s Bridge.</p>
+    <p>If you do the route that starts at the <a href="../toxa-waterfall/">Toxa falls</a>, you’ll pass it.</p>
+    <p>This bridge has a very interesting legend about how it was built.</p>
+    <p>As it’s very long, here’s a link to Antonio Vidal’s blog, which explains it very well: <a class="enlace" href="https://historiadeza.wordpress.com/2019/01/20/a-ponte-do-demo-en-carboeiro/" target="_blank" rel="noopener">A Ponte do Demo en Carboeiro</a><span class="vh"> (opens in a new tab)</span>.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="como-llegar" aria-labelledby="como-llegar-tit">
+  <div class="env">
+    <h2 class="tit" id="como-llegar-tit">Getting <em>there</em></h2>
+    <p>27 minutes by car from Casa de Casal.</p>
+    <p><a class="enlace" href="https://www.google.com/maps/search/?api=1&amp;query=42.75552,-8.24617" target="_blank" rel="noopener">Open in Google Maps</a><span class="vh"> (opens in a new tab)</span></p>
+    <p>You park the car right in front of the main door, so it isn’t dangerous to visit with children.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="donde-comer" aria-labelledby="donde-comer-tit">
+  <div class="env">
+    <h2 class="tit" id="donde-comer-tit">Where to eat near <em>Carboeiro Monastery</em>?</h2>
+    <p>As it’s close to the <a href="../toxa-waterfall/#donde-comer">Toxa waterfall</a>, the restaurants I recommend are the same ones I mention in that section.</p>
+  </div>
+</section>
+
+<!-- ============ «Horarios y precios, en su web oficial» (spec 002 §3.1.5; comprobada a mano: origen.md) ============ -->
+<section class="texto clara" id="visitar" aria-labelledby="visitar-tit">
+  <div class="env">
+    <h2 class="tit" id="visitar-tit">Visiting <em>the monastery</em></h2>
+    <p><a class="enlace" href="https://mosteirodecarboeiro.com/" target="_blank" rel="noopener">Opening times and prices, on its official website</a><span class="vh"> (opens in a new tab)</span></p>
+  </div>
+</section>
+
+<nav class="sigue-leyendo" aria-labelledby="sigue-leyendo-tit">
+  <div class="env">
+    <h2 class="eti" id="sigue-leyendo-tit">Keep reading</h2>
+    <ul class="sigue-leyendo__lista">
+      <li><a class="sigue-leyendo__enlace" href="../surroundings/"><picture data-foto="portada-pico"><source type="image/avif" srcset="../../img/fotos/portada-pico-480.avif 480w, ../../img/fotos/portada-pico-800.avif 800w, ../../img/fotos/portada-pico-1200.avif 1200w, ../../img/fotos/portada-pico-1280.avif 1280w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/portada-pico-480.webp 480w, ../../img/fotos/portada-pico-800.webp 800w, ../../img/fotos/portada-pico-1200.webp 1200w, ../../img/fotos/portada-pico-1280.webp 1280w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/portada-pico-800.jpg" srcset="../../img/fotos/portada-pico-480.jpg 480w, ../../img/fotos/portada-pico-800.jpg 800w, ../../img/fotos/portada-pico-1200.jpg 1200w, ../../img/fotos/portada-pico-1280.jpg 1280w" sizes="(max-width: 699px) 112px, 380px" width="1280" height="853" alt="" loading="lazy" decoding="async"></picture><span>Surroundings</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../pico-sacro/"><picture data-foto="portada-pico"><source type="image/avif" srcset="../../img/fotos/portada-pico-480.avif 480w, ../../img/fotos/portada-pico-800.avif 800w, ../../img/fotos/portada-pico-1200.avif 1200w, ../../img/fotos/portada-pico-1280.avif 1280w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/portada-pico-480.webp 480w, ../../img/fotos/portada-pico-800.webp 800w, ../../img/fotos/portada-pico-1200.webp 1200w, ../../img/fotos/portada-pico-1280.webp 1280w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/portada-pico-800.jpg" srcset="../../img/fotos/portada-pico-480.jpg 480w, ../../img/fotos/portada-pico-800.jpg 800w, ../../img/fotos/portada-pico-1200.jpg 1200w, ../../img/fotos/portada-pico-1280.jpg 1280w" sizes="(max-width: 699px) 112px, 380px" width="1280" height="853" alt="" loading="lazy" decoding="async"></picture><span>Pico Sacro</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../via-de-la-plata/"><picture data-foto="hab-peregrino"><source type="image/avif" srcset="../../img/fotos/hab-peregrino-480.avif 480w, ../../img/fotos/hab-peregrino-800.avif 800w, ../../img/fotos/hab-peregrino-1200.avif 1200w, ../../img/fotos/hab-peregrino-1600.avif 1600w, ../../img/fotos/hab-peregrino-2200.avif 2200w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/hab-peregrino-480.webp 480w, ../../img/fotos/hab-peregrino-800.webp 800w, ../../img/fotos/hab-peregrino-1200.webp 1200w, ../../img/fotos/hab-peregrino-1600.webp 1600w, ../../img/fotos/hab-peregrino-2200.webp 2200w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/hab-peregrino-800.jpg" srcset="../../img/fotos/hab-peregrino-480.jpg 480w, ../../img/fotos/hab-peregrino-800.jpg 800w, ../../img/fotos/hab-peregrino-1200.jpg 1200w, ../../img/fotos/hab-peregrino-1600.jpg 1600w, ../../img/fotos/hab-peregrino-2200.jpg 2200w" sizes="(max-width: 699px) 112px, 380px" width="2200" height="1467" alt="" loading="lazy" decoding="async"></picture><span>Vía de la Plata</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ franja final de una página interior: ¿te quedas? (spec 001 §3.1.10) ============ -->
+<section class="te-quedas clara" aria-labelledby="te-quedas-tit">
+  <div class="env te-quedas__in">
+    <h2 class="tit" id="te-quedas-tit">Will you <em>stay</em>?</h2>
+    <p class="suave">Call or send a WhatsApp to <a class="enlace" href="tel:+34698148323">+34 698 148 323</a>. English and French spoken.</p>
+    <a class="btn btn--oro" href="../#reserva">Check availability</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ pie: el tejado se posa sobre la C ============ -->
+<footer class="pie" id="pie">
+  <div class="env">
+    <div class="pie__marca">
+      <div class="pie__logo" role="img" aria-label="Casa de Casal">
+        <img class="pie__entero" src="../../marca/logo-oro-sin-tejado-840.png" alt="" width="840" height="454" loading="lazy">
+        <img class="pie__tejado" src="../../marca/tejado-oro-290.png" alt="" width="290" height="282" loading="lazy">
+      </div>
+      <p>Farmhouse on a four-hectare estate, at the foot of Pico Sacro.</p>
+    </div>
+    <div class="pie__cols">
+      <div>
+        <h2>Where we are</h2>
+        <address>Rúa Pedro Ballesteros, 17<br>15881 Lestedo, Boqueixón (A Coruña)</address>
+        <p>Tourism registration no. TR-CO-000081</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="tel:+34698148323">+34 698 148 323</a> · phone and WhatsApp</li>
+          <li><a href="mailto:info@casadecasal.com">info@casadecasal.com</a></li>
+        </ul>
+      </div>
+      <div class="pie__web">
+        <div class="pie__grupos">
+          <div class="pie__grupo">
+            <h2>The house</h2>
+            <ul>
+              <li><a href="../rooms/">Rooms</a></li>
+              <li><a href="../casa-pequena/">Casa Pequena</a></li>
+              <li><a href="../breakfast/">Breakfast</a></li>
+              <li><a href="../galician-produce/">Galician delicacies</a></li>
+              <li><a href="../favourite-corners/">Favourite corners</a></li>
+              <li><a href="../saltwater-pool/">Pool</a></li>
+              <li><a href="../with-children/">With children</a></li>
+              <li><a href="../amenities/">Services</a></li>
+              <li><a href="../faq/">What do you need?</a></li>
+              <li><a href="../experiences/">Experiences</a></li>
+              <li><a href="../our-story/">Our story</a></li>
+              <li><a href="../contact/">Contact</a></li>
+            </ul>
+          </div>
+          <div class="pie__grupo">
+            <h2>Nearby</h2>
+            <ul>
+              <li><a href="../surroundings/">Surroundings</a></li>
+              <li><a href="../pico-sacro/">Pico Sacro</a></li>
+              <li><a href="../via-de-la-plata/">Vía de la Plata</a></li>
+              <li><a href="../vedra-watermills/">Vedra watermills</a></li>
+              <li><a href="../toxa-waterfall/">Toxa waterfall</a></li>
+              <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+              <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+              <li><a href="../carboeiro-monastery/" aria-current="page">Carboeiro Monastery</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="pie__reservar"><a href="../#reserva">Book</a></p>
+      </div>
+    </div>
+    <div class="pie__legal">
+      <span>© <span id="anno">2026</span> Casa de Casal</span> <a href="../legal-notice/">Legal notice</a> <a href="../privacy/">Privacy</a> <a href="../cookies/">Cookies</a> <a href="../accessibility/">Accessibility</a> <a href="../booking-conditions/">Booking conditions</a>
+      <button type="button" id="abrir-cookies">Cookie preferences</button>
+      <nav class="idiomas" aria-label="Language"><a href="../../monasterio-de-carboeiro-v2/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></span><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../fr/monastere-de-carboeiro/" hreflang="fr" lang="fr" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></a></nav>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra" aria-hidden="true">
+  <a class="btn btn--hueco" href="tel:+34698148323" tabindex="-1">Call</a> <a class="btn btn--oro" href="../#reserva" tabindex="-1">Book</a>
+</div>
+
+<div class="cookies" id="cookies" role="region" aria-label="Cookie notice" hidden>
+  <p>This website does not use its own analytics or advertising cookies. It stores in your browser that you have seen this notice; the Google map, the Pico weather and the booking search (which loads YouTube and its cookies) only load if you ask for them or when you reach their section. <a href="../cookies/">More information</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--oro" type="button" id="ck-si">Got it</button>
+    <button class="btn btn--hueco" type="button" id="ck-no">Necessary only</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+<script defer src="../../js/en.js?v=92ab29f9"></script>
+<script src="../../js/comun.js?v=e48744f2" defer></script>
+</body>
+</html>

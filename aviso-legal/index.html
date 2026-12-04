@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-raiz="../" class="cortina-fuera">
+<html lang="es" data-raiz="../" data-raiz-idioma="../" data-ruta-reservas="reserva-aqui/" data-ruta-cookies="cookies/" data-ruta-confirmacion="confirmacion.html" class="cortina-fuera">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,6 +9,8 @@
 <meta name="theme-color" content="#121a24">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:title" content="Aviso legal · Casa de Casal">
 <meta property="og:description" content="Quién es el titular de casadecasal.com, condiciones de uso de la web, propiedad intelectual de textos y fotos, responsabilidad y ley aplicable.">
 <meta property="og:image" content="../img/og.jpg">
@@ -40,13 +42,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
-<link rel="stylesheet" href="../css/estilos.css?v=1cb15f8e">
+<link rel="stylesheet" href="../css/estilos.css?v=15a5c09d">
 <link rel="icon" href="../marca/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../marca/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.json">
 <noscript><style>.cortina{display:none!important}</style></noscript>
-<link rel="stylesheet" href="../css/legal.css?v=064be1a9">
+<link rel="stylesheet" href="../css/legal.css?v=e85b1c15">
 <script type="application/json" id="datos-casa">{"piscina":{"desde":"06-01","hasta":"09-20"},"temporadas":{"habitaciones":{"desde":"04-01","hasta":"10-31","nota":"Habitaciones con desayuno"},"entera":{"desde":"11-01","hasta":"03-31","nota":"La casa grande entera, bajo petición","plazas":22}},"reservas":{"solo_anyo_en_curso":true,"abre_online":null,"cerrada":["12-24","12-25","12-31"],"noches_max":90},"notas":{"booking":{"nota":9.6,"recuento":302,"mirado":"2026-10-16"},"google":{"nota":4.9,"recuento":315,"mirado":"2026-10-16"},"tripadvisor":{"nota":4.7,"recuento":79,"mirado":"2026-10-16"}}}</script>
+<link rel="alternate" hreflang="es" href="../aviso-legal/">
+<link rel="alternate" hreflang="en" href="../en/legal-notice/">
+<link rel="alternate" hreflang="fr" href="../fr/mentions-legales/">
+<link rel="alternate" hreflang="x-default" href="../aviso-legal/">
 </head>
 <body>
 
@@ -69,6 +75,7 @@
       <a href="../#llegar">Cómo llegar</a>
     </nav>
     <a class="btn btn--oro cab__cta" href="../#reserva">Reservar</a>
+    <nav class="idiomas" aria-label="Idioma"><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></span><span class="idiomas__sep" aria-hidden="true">·</span><a href="../en/legal-notice/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../fr/mentions-legales/" hreflang="fr" lang="fr" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></a></nav>
     <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="vh">Menú</span><i></i><i></i></button>
   </div>
 </header>
@@ -110,6 +117,7 @@
       </ul>
     </div>
   </div>
+  <nav class="idiomas" aria-label="Idioma"><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></span><span class="idiomas__sep" aria-hidden="true">·</span><a href="../en/legal-notice/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../fr/mentions-legales/" hreflang="fr" lang="fr" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></a></nav>
   <p class="menu-movil__tel"><a href="tel:+34698148323">698 148 323</a> · teléfono y WhatsApp</p>
 </div>
 
@@ -141,6 +149,10 @@
 <p>Las distancias, los tiempos de viaje y la hora a la que sale el sol son aproximados. Los enlaces a otras webs (Google Maps, WhatsApp) llevan a servicios de terceros con sus propias condiciones.</p>
 <h2>Ley aplicable</h2>
 <p>Estas condiciones se rigen por la ley española. Para cualquier reclamación, escríbenos o llámanos: buscaremos siempre una solución amistosa.</p>
+<section id="idiomas">
+<h2>Idiomas</h2>
+<p>La web está en castellano, inglés y francés. Las versiones que no están en castellano son traducciones. En este aviso legal y en las páginas de privacidad, cookies y accesibilidad, si no dicen lo mismo, vale la versión en castellano. En las condiciones de reserva, el texto original es el castellano.</p>
+</section>
     </div>
   </div>
 </main>
@@ -212,6 +224,7 @@
       <a href="../accesibilidad/">Accesibilidad</a>
       <a href="../condiciones-de-reserva/">Condiciones de reserva</a>
       <button type="button" id="abrir-cookies">Preferencias de cookies</button>
+      <nav class="idiomas" aria-label="Idioma"><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></span><span class="idiomas__sep" aria-hidden="true">·</span><a href="../en/legal-notice/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../fr/mentions-legales/" hreflang="fr" lang="fr" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></a></nav>
     </div>
   </div>
 </footer>
@@ -225,6 +238,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
-<script src="../js/comun.js?v=ca296795" defer></script>
+<script src="../js/comun.js?v=e48744f2" defer></script>
 </body>
 </html>

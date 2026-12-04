@@ -1,0 +1,6 @@
+{
+  "_nota": "Idiomas de la web (spec 004 §3.1). El castellano siempre está activo. Tras cambiarlo: node construir.mjs.",
+  "es": { "nombre": "Español", "corto": "ES", "lang": "es", "og": "es_ES" },
+  "en": { "nombre": "English", "corto": "EN", "lang": "en-GB", "og": "en_GB", "activo": true, "visto_bueno": null },
+  "fr": { "nombre": "Français", "corto": "FR", "lang": "fr", "og": "fr_FR", "activo": true, "visto_bueno": null }
+}

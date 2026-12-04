@@ -1,5 +1,5 @@
 /* Comprobación de cadenas (spec 001 §3.1.11, CA-20 y CA-28, PD-6).
-   Busca en js/*.js las cadenas literales ('…', "…" y `…`) con dos letras
+   Busca en js/*.js (sin js/en.js ni js/fr.js, que son generados) las cadenas literales ('…', "…" y `…`) con dos letras
    seguidas que no son la clave de un t('…'). Cada una tiene que estar en
    scripts/t-excepciones.json (selectores, atributos, eventos, URL, claves,
    CSS…): si no, falla. También falla si una excepción ya no se usa, para que
@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OTROS } from './lib/idiomas.mjs';
 
 const RAIZ_REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOS_LETRAS = /\p{L}{2}/u;
@@ -135,7 +136,9 @@ export function comprobar(raiz = RAIZ_REPO) {
   const errores = [];
   let revisadas = 0;
   const dir = path.join(raiz, 'js');
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js')).sort()) {
+  // js/en.js y js/fr.js no: los genera la construcción con el diccionario (spec 004 §3.3, punto 12)
+  const generados = new Set(OTROS.map((i) => `${i}.js`));
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js') && !generados.has(x)).sort()) {
     const src = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n');
     for (const l of literales(src)) {
       revisadas++;

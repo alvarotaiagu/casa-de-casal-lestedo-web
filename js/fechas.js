@@ -162,12 +162,15 @@
   }
 
   /* «de abril a octubre»: los meses de una temporada { desde, hasta } con Intl
-     en el idioma de la página, en minúscula (§3.2, CA-30). Lo mismo que el
-     hueco {{casa.temporadas.….larga}} de la construcción. */
+     en el idioma de la página, dentro de la frase de t() (§3.2, CA-30). El mes,
+     en minúscula en castellano y en francés, y con su mayúscula en inglés
+     («from April to October», spec 004 PD-11). Lo mismo que el hueco
+     {{casa.temporadas.….larga}} de la construcción. */
   const t = (k, huecos) => (window.CASAL && window.CASAL.t ? window.CASAL.t(k, huecos) : k.replace(/\{(\w+)\}/g, (m, h) => (h in huecos ? huecos[h] : m)));   // sin comun.js (pruebas de Node): la clave, como t()
   function mesesLargos(temporada, idioma) {
     const f = new Intl.DateTimeFormat(idioma, { month: 'long', timeZone: 'UTC' });
-    const mes = (mmdd) => f.format(Date.UTC(2001, Number(mmdd.slice(0, 2)) - 1, 15)).toLocaleLowerCase(idioma);
+    const minuscula = /^(?:es|fr)\b/i.test(idioma);
+    const mes = (mmdd) => { const m = f.format(Date.UTC(2001, Number(mmdd.slice(0, 2)) - 1, 15)); return minuscula ? m.toLocaleLowerCase(idioma) : m; };
     return t('de {desde} a {hasta}', { desde: mes(temporada.desde), hasta: mes(temporada.hasta) });
   }
 

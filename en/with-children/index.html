@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-raiz="../../" data-raiz-idioma="../" data-ruta-reservas="book/" data-ruta-cookies="cookies/" data-ruta-confirmacion="confirmacion.html" class="cortina-fuera">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Travelling with children · Casa de Casal</title>
+<meta name="description" content="Travelling with your children isn’t easy: high chairs, wooden cots, a microwave in the dining room, a playground, the vegetable garden and outings nearby.">
+<meta name="theme-color" content="#121a24">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:title" content="Travelling with children · Casa de Casal">
+<meta property="og:description" content="Travelling with your children isn’t easy: high chairs, wooden cots, a microwave in the dining room, a playground, the vegetable garden and outings nearby.">
+<meta property="og:image" content="../../img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- script bloqueante: clases antes del primer pintado -->
+<script>
+(function (d) {
+  var h = d.documentElement;
+  h.classList.add('js');
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('revision')) {
+      h.classList.add('revision');
+      if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+    }
+  } catch (e) {}
+  // la cortina de la portada, una vez por sesión y nunca si se llega con ancla
+  // (spec 001 §3.1.7): sin ella antes del primer pintado. Si sessionStorage
+  // falla, sale como siempre. main.js guarda la marca al terminar la cortina.
+  try {
+    if (location.hash.length > 1 || sessionStorage.getItem('cdc-cortina')) h.classList.add('cortina-fuera');
+  } catch (e) {}
+  // red de seguridad por si main.js no llega: la cortina se va sola
+  window.__redCortina = setTimeout(function () { h.classList.add('cortina-fuera'); }, 6500);
+})(document);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../../css/estilos.css?v=15a5c09d">
+<link rel="icon" href="../../marca/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../marca/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.json">
+<noscript><style>.cortina{display:none!important}</style></noscript>
+<script type="application/json" id="datos-casa">{"piscina":{"desde":"06-01","hasta":"09-20"},"temporadas":{"habitaciones":{"desde":"04-01","hasta":"10-31","nota":"Habitaciones con desayuno"},"entera":{"desde":"11-01","hasta":"03-31","nota":"La casa grande entera, bajo petición","plazas":22}},"reservas":{"solo_anyo_en_curso":true,"abre_online":null,"cerrada":["12-24","12-25","12-31"],"noches_max":90},"notas":{"booking":{"nota":9.6,"recuento":302,"mirado":"2026-10-16"},"google":{"nota":4.9,"recuento":315,"mirado":"2026-10-16"},"tripadvisor":{"nota":4.7,"recuento":79,"mirado":"2026-10-16"}}}</script>
+<link rel="alternate" hreflang="es" href="../../viajar-con-ninos/">
+<link rel="alternate" hreflang="en" href="../../en/with-children/">
+<link rel="alternate" hreflang="fr" href="../../fr/avec-enfants/">
+<link rel="alternate" hreflang="x-default" href="../../viajar-con-ninos/">
+</head>
+<body>
+
+<a class="saltar" href="#principal">Skip to content</a>
+
+<!-- ============ cabecera: el tejado se dora al leer ============ -->
+<header class="cab" id="cab">
+  <div class="cab__in">
+    <a class="cab__marca" href="../#principal" aria-label="Casa de Casal, to the home page">
+      <img class="cab__logo cab__logo--blanco" src="../../marca/logo-blanco-300.png" alt="" width="300" height="162">
+      <img class="cab__logo cab__logo--oro" src="../../marca/logo-oro-300.png" alt="" width="300" height="162">
+    </a>
+    <span class="cab__lectura" aria-hidden="true"><img src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"><img class="lleno" src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"></span>
+    <nav class="cab__nav" aria-label="Sections">
+      <a href="../#casa">The house</a> <a href="../rooms/">Rooms</a> <a href="../#finca">The estate</a> <a href="../pico-sacro/">Pico Sacro</a> <a href="../surroundings/">Surroundings</a> <a href="../#llegar">Getting here</a>
+    </nav>
+    <a class="btn btn--oro cab__cta" href="../#reserva">Book</a>
+    <nav class="idiomas" aria-label="Language"><a href="../../viajar-con-ninos/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></span><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../fr/avec-enfants/" hreflang="fr" lang="fr" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></a></nav>
+    <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="vh">Menu</span><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" aria-hidden="true">
+  <!-- la lista se desplaza; el teléfono queda fijo al pie del panel (spec 002 §3.5) -->
+  <div class="menu-movil__lista" data-lenis-prevent>
+    <nav aria-label="Sections">
+      <a href="../#casa">The house</a> <a href="../rooms/">Rooms</a> <a href="../#finca">The estate</a> <a href="../pico-sacro/">Pico Sacro</a> <a href="../surroundings/">Surroundings</a> <a href="../#llegar">Getting here</a> <a href="../#reserva">Book</a>
+    </nav>
+    <div class="menu-movil__grupos">
+      <p class="menu-movil__eti" id="menu-grupo-casa">The house</p>
+      <ul aria-labelledby="menu-grupo-casa">
+        <li><a href="../casa-pequena/">Casa Pequena</a></li>
+        <li><a href="../breakfast/">Breakfast</a></li>
+        <li><a href="../galician-produce/">Galician delicacies</a></li>
+        <li><a href="../favourite-corners/">Favourite corners</a></li>
+        <li><a href="../saltwater-pool/">Pool</a></li>
+        <li><a href="../with-children/" aria-current="page">With children</a></li>
+        <li><a href="../amenities/">Services</a></li>
+        <li><a href="../faq/">What do you need?</a></li>
+        <li><a href="../experiences/">Experiences</a></li>
+        <li><a href="../our-story/">Our story</a></li>
+        <li><a href="../contact/">Contact</a></li>
+      </ul>
+      <p class="menu-movil__eti" id="menu-grupo-entorno">Nearby</p>
+      <ul aria-labelledby="menu-grupo-entorno">
+        <li><a href="../via-de-la-plata/">Vía de la Plata</a></li>
+        <li><a href="../vedra-watermills/">Vedra watermills</a></li>
+        <li><a href="../toxa-waterfall/">Toxa waterfall</a></li>
+        <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+        <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+        <li><a href="../carboeiro-monastery/">Carboeiro Monastery</a></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="idiomas" aria-label="Language"><a href="../../viajar-con-ninos/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></span><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../fr/avec-enfants/" hreflang="fr" lang="fr" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></a></nav>
+  <p class="menu-movil__tel"><a href="tel:+34698148323">+34 698 148 323</a> · phone and WhatsApp</p>
+</div>
+
+<main id="principal">
+
+<!-- ============ portadilla de una página interior (spec 001 §3.1.10) ============
+     Lee del comentario de datos de la página («pagina»): eti, h1 (con
+     *cursiva*), foto (nombre de img/fotos/fotos.json) y foto_alt. -->
+<section class="portadilla oscura" aria-labelledby="portadilla-tit">
+  <div class="env portadilla__in">
+    <div class="portadilla__txt">
+      <p class="eti">With children</p>
+      <h1 class="tit" id="portadilla-tit" data-partir>Those sweet little creatures who <em>steal our hearts</em></h1>
+    </div>
+    <figure class="portadilla__foto gable"><picture data-foto="portada-casa"><source type="image/avif" srcset="../../img/fotos/portada-casa-480.avif 480w, ../../img/fotos/portada-casa-800.avif 800w, ../../img/fotos/portada-casa-1200.avif 1200w, ../../img/fotos/portada-casa-1600.avif 1600w, ../../img/fotos/portada-casa-2200.avif 2200w" sizes="(max-width: 899px) 100vw, 50vw"><source type="image/webp" srcset="../../img/fotos/portada-casa-480.webp 480w, ../../img/fotos/portada-casa-800.webp 800w, ../../img/fotos/portada-casa-1200.webp 1200w, ../../img/fotos/portada-casa-1600.webp 1600w, ../../img/fotos/portada-casa-2200.webp 2200w" sizes="(max-width: 899px) 100vw, 50vw"><img src="../../img/fotos/portada-casa-800.jpg" srcset="../../img/fotos/portada-casa-480.jpg 480w, ../../img/fotos/portada-casa-800.jpg 800w, ../../img/fotos/portada-casa-1200.jpg 1200w, ../../img/fotos/portada-casa-1600.jpg 1600w, ../../img/fotos/portada-casa-2200.jpg 2200w" sizes="(max-width: 899px) 100vw, 50vw" width="2200" height="1650" alt="The stone house with its vine, the lawn and the estate’s path, between a fir and a walnut tree" fetchpriority="high" loading="eager" decoding="async"></picture></figure>
+  </div>
+</section>
+
+<!-- ============ su texto (spec 002 §3.4): tronas, microondas, cunas y el huerto ============ -->
+<section class="texto clara" id="con-ninos">
+  <div class="env">
+    <p class="entrada">Travelling with your children isn’t easy.</p>
+    <p>As the mother of 2 lovely little girls, I understand. That’s why, for the little kings and queens of the house, we have:</p>
+    <ul>
+      <li>Fun high chairs.</li>
+      <li>A microwave in the dining room. Prepare their food at any time of the day or night.</li>
+      <li>Sturdy wooden cots.</li>
+    </ul>
+    <div class="finca__mosaico">
+      <figure class="foto foto--ancha gable" data-revela><picture data-foto="ninos-microondas"><source type="image/avif" srcset="../../img/fotos/ninos-microondas-480.avif 480w, ../../img/fotos/ninos-microondas-800.avif 800w, ../../img/fotos/ninos-microondas-1200.avif 1200w, ../../img/fotos/ninos-microondas-1600.avif 1600w, ../../img/fotos/ninos-microondas-1920.avif 1920w" sizes="(max-width: 899px) 100vw, 460px"><source type="image/webp" srcset="../../img/fotos/ninos-microondas-480.webp 480w, ../../img/fotos/ninos-microondas-800.webp 800w, ../../img/fotos/ninos-microondas-1200.webp 1200w, ../../img/fotos/ninos-microondas-1600.webp 1600w, ../../img/fotos/ninos-microondas-1920.webp 1920w" sizes="(max-width: 899px) 100vw, 460px"><img src="../../img/fotos/ninos-microondas-800.jpg" srcset="../../img/fotos/ninos-microondas-480.jpg 480w, ../../img/fotos/ninos-microondas-800.jpg 800w, ../../img/fotos/ninos-microondas-1200.jpg 1200w, ../../img/fotos/ninos-microondas-1600.jpg 1600w, ../../img/fotos/ninos-microondas-1920.jpg 1920w" sizes="(max-width: 899px) 100vw, 460px" width="1920" height="1080" alt="The breakfast room with the microwave, the kettle and the coffee maker on a carved sideboard" loading="lazy" decoding="async"></picture></figure>
+    </div>
+    <p>Whatever your age. Yes, we have an interesting activity for you too.</p>
+    <ul>
+      <li>Discover first-hand our secrets for a happy vegetable garden.</li>
+      <li>Learn when each vegetable should be planted, the care it needs and how to protect it from pests with natural methods.</li>
+    </ul>
+    <p>We’ll answer all your questions so that you too can enjoy planting.</p>
+  </div>
+</section>
+
+<!-- ============ con texto suyo de otras páginas (spec 002 §3.4): el parque infantil (servicios), la habitación
+     familiar (tu-habitacion) y los apartados «con niños» de los sitios y del Pico, cada uno con su enlace.
+     «Leer más» solo se ve si la página está construida (como en /entorno/) ============ -->
+<section class="texto clara" id="cerca">
+  <div class="env">
+    <ul class="tarjetas">
+      <li class="tarjeta">
+        <h2>Playground</h2>
+        <p>We can’t forget the children. For them we have a certified playground for shared use.</p>
+        <p class="tarjeta__mas"><a href="../amenities/">Read more<span class="vh">: Services</span></a></p>
+      </li>
+      <li class="tarjeta">
+        <h2>Family room</h2>
+        <p>If you’re travelling with young children, the Pico Sacro room gives you the space you need. It has two double beds. Maximum 2 adults and 2 children.</p>
+        <p class="tarjeta__mas"><a href="../rooms/">See the rooms</a></p>
+      </li>
+      <li class="tarjeta">
+        <h2>The caves of Pico Sacro</h2>
+        <p>Children love visiting the first cave, as you can go a little way inside and it isn’t dangerous to visit. Better to go in with a torch: it makes it more interesting.</p>
+        <p class="tarjeta__mas"><a href="../pico-sacro/">Read more<span class="vh">: Pico Sacro</span></a></p>
+      </li>
+      <li class="tarjeta">
+        <h2>The mills route with children</h2>
+        <p>You have to walk down. So it isn’t a place you can go to with a pushchair for small children.</p>
+        <p>It’s more a route for children who can walk on their own. Not because of its length, but because it has steep sections. Bear in mind that for the mill wheel to turn, the water has to arrive with force, and for that you need slopes.</p>
+        <p class="tarjeta__mas"><a href="../vedra-watermills/">Read more<span class="vh">: Vedra watermills</span></a></p>
+      </li>
+      <li class="tarjeta">
+        <h2>The Toxa waterfall with children</h2>
+        <p>From where you leave the car to the waterfall it’s about half an hour downhill. It isn’t a dangerous route for children. I’ve even seen people with a pushchair, although the last part is steep and has steps. The trail runs along wide paths or ones lined with bushes, which prevent any fall into the river area.</p>
+        <p class="tarjeta__mas"><a href="../toxa-waterfall/">Read more<span class="vh">: Toxa waterfall</span></a></p>
+      </li>
+      <li class="tarjeta">
+        <h2>Pazo de Oca with children</h2>
+        <p>Its large gardens are well worth visiting with children, and they’ll learn loads about the plants of the area.</p>
+        <p class="tarjeta__mas"><a href="../pazo-de-oca/">Read more<span class="vh">: Pazo de Oca</span></a></p>
+      </li>
+      <li class="tarjeta">
+        <h2>Pazo de Ortigueira with children</h2>
+        <p>Although they don’t have specific activities for children, it’s a place they’re sure to like. Not only because there’s lots of room to run around, but also because of all the different corners they’ll find.</p>
+        <p class="tarjeta__mas"><a href="../pazo-de-ortigueira/">Read more<span class="vh">: Pazo de Ortigueira</span></a></p>
+      </li>
+      <li class="tarjeta">
+        <h2>Carboeiro Monastery</h2>
+        <p>You park the car right in front of the main door, so it isn’t dangerous to visit with children.</p>
+        <p class="tarjeta__mas"><a href="../carboeiro-monastery/">Read more<span class="vh">: Carboeiro Monastery</span></a></p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<nav class="sigue-leyendo" aria-labelledby="sigue-leyendo-tit">
+  <div class="env">
+    <h2 class="eti" id="sigue-leyendo-tit">Keep reading</h2>
+    <ul class="sigue-leyendo__lista">
+      <li><a class="sigue-leyendo__enlace" href="../amenities/"><picture data-foto="servicios-casa"><source type="image/avif" srcset="../../img/fotos/servicios-casa-480.avif 480w, ../../img/fotos/servicios-casa-800.avif 800w, ../../img/fotos/servicios-casa-1200.avif 1200w, ../../img/fotos/servicios-casa-1600.avif 1600w, ../../img/fotos/servicios-casa-1682.avif 1682w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/servicios-casa-480.webp 480w, ../../img/fotos/servicios-casa-800.webp 800w, ../../img/fotos/servicios-casa-1200.webp 1200w, ../../img/fotos/servicios-casa-1600.webp 1600w, ../../img/fotos/servicios-casa-1682.webp 1682w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/servicios-casa-800.jpg" srcset="../../img/fotos/servicios-casa-480.jpg 480w, ../../img/fotos/servicios-casa-800.jpg 800w, ../../img/fotos/servicios-casa-1200.jpg 1200w, ../../img/fotos/servicios-casa-1600.jpg 1600w, ../../img/fotos/servicios-casa-1682.jpg 1682w" sizes="(max-width: 699px) 112px, 380px" width="1682" height="1080" alt="" loading="lazy" decoding="async"></picture><span>Services</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../faq/"><picture data-foto="bebidas-calientes"><source type="image/avif" srcset="../../img/fotos/bebidas-calientes-480.avif 480w, ../../img/fotos/bebidas-calientes-800.avif 800w, ../../img/fotos/bebidas-calientes-1200.avif 1200w, ../../img/fotos/bebidas-calientes-1600.avif 1600w, ../../img/fotos/bebidas-calientes-2200.avif 2200w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/bebidas-calientes-480.webp 480w, ../../img/fotos/bebidas-calientes-800.webp 800w, ../../img/fotos/bebidas-calientes-1200.webp 1200w, ../../img/fotos/bebidas-calientes-1600.webp 1600w, ../../img/fotos/bebidas-calientes-2200.webp 2200w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/bebidas-calientes-800.jpg" srcset="../../img/fotos/bebidas-calientes-480.jpg 480w, ../../img/fotos/bebidas-calientes-800.jpg 800w, ../../img/fotos/bebidas-calientes-1200.jpg 1200w, ../../img/fotos/bebidas-calientes-1600.jpg 1600w, ../../img/fotos/bebidas-calientes-2200.jpg 2200w" sizes="(max-width: 699px) 112px, 380px" width="2200" height="1650" alt="" loading="lazy" decoding="async"></picture><span>What do you need?</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../experiences/"><picture data-foto="portada-pico"><source type="image/avif" srcset="../../img/fotos/portada-pico-480.avif 480w, ../../img/fotos/portada-pico-800.avif 800w, ../../img/fotos/portada-pico-1200.avif 1200w, ../../img/fotos/portada-pico-1280.avif 1280w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/portada-pico-480.webp 480w, ../../img/fotos/portada-pico-800.webp 800w, ../../img/fotos/portada-pico-1200.webp 1200w, ../../img/fotos/portada-pico-1280.webp 1280w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/portada-pico-800.jpg" srcset="../../img/fotos/portada-pico-480.jpg 480w, ../../img/fotos/portada-pico-800.jpg 800w, ../../img/fotos/portada-pico-1200.jpg 1200w, ../../img/fotos/portada-pico-1280.jpg 1280w" sizes="(max-width: 699px) 112px, 380px" width="1280" height="853" alt="" loading="lazy" decoding="async"></picture><span>Experiences</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ franja final de una página interior: ¿te quedas? (spec 001 §3.1.10) ============ -->
+<section class="te-quedas clara" aria-labelledby="te-quedas-tit">
+  <div class="env te-quedas__in">
+    <h2 class="tit" id="te-quedas-tit">Will you <em>stay</em>?</h2>
+    <p class="suave">Call or send a WhatsApp to <a class="enlace" href="tel:+34698148323">+34 698 148 323</a>. English and French spoken.</p>
+    <a class="btn btn--oro" href="../#reserva">Check availability</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ pie: el tejado se posa sobre la C ============ -->
+<footer class="pie" id="pie">
+  <div class="env">
+    <div class="pie__marca">
+      <div class="pie__logo" role="img" aria-label="Casa de Casal">
+        <img class="pie__entero" src="../../marca/logo-oro-sin-tejado-840.png" alt="" width="840" height="454" loading="lazy">
+        <img class="pie__tejado" src="../../marca/tejado-oro-290.png" alt="" width="290" height="282" loading="lazy">
+      </div>
+      <p>Farmhouse on a four-hectare estate, at the foot of Pico Sacro.</p>
+    </div>
+    <div class="pie__cols">
+      <div>
+        <h2>Where we are</h2>
+        <address>Rúa Pedro Ballesteros, 17<br>15881 Lestedo, Boqueixón (A Coruña)</address>
+        <p>Tourism registration no. TR-CO-000081</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="tel:+34698148323">+34 698 148 323</a> · phone and WhatsApp</li>
+          <li><a href="mailto:info@casadecasal.com">info@casadecasal.com</a></li>
+        </ul>
+      </div>
+      <div class="pie__web">
+        <div class="pie__grupos">
+          <div class="pie__grupo">
+            <h2>The house</h2>
+            <ul>
+              <li><a href="../rooms/">Rooms</a></li>
+              <li><a href="../casa-pequena/">Casa Pequena</a></li>
+              <li><a href="../breakfast/">Breakfast</a></li>
+              <li><a href="../galician-produce/">Galician delicacies</a></li>
+              <li><a href="../favourite-corners/">Favourite corners</a></li>
+              <li><a href="../saltwater-pool/">Pool</a></li>
+              <li><a href="../with-children/" aria-current="page">With children</a></li>
+              <li><a href="../amenities/">Services</a></li>
+              <li><a href="../faq/">What do you need?</a></li>
+              <li><a href="../experiences/">Experiences</a></li>
+              <li><a href="../our-story/">Our story</a></li>
+              <li><a href="../contact/">Contact</a></li>
+            </ul>
+          </div>
+          <div class="pie__grupo">
+            <h2>Nearby</h2>
+            <ul>
+              <li><a href="../surroundings/">Surroundings</a></li>
+              <li><a href="../pico-sacro/">Pico Sacro</a></li>
+              <li><a href="../via-de-la-plata/">Vía de la Plata</a></li>
+              <li><a href="../vedra-watermills/">Vedra watermills</a></li>
+              <li><a href="../toxa-waterfall/">Toxa waterfall</a></li>
+              <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+              <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+              <li><a href="../carboeiro-monastery/">Carboeiro Monastery</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="pie__reservar"><a href="../#reserva">Book</a></p>
+      </div>
+    </div>
+    <div class="pie__legal">
+      <span>© <span id="anno">2026</span> Casa de Casal</span> <a href="../legal-notice/">Legal notice</a> <a href="../privacy/">Privacy</a> <a href="../cookies/">Cookies</a> <a href="../accessibility/">Accessibility</a> <a href="../booking-conditions/">Booking conditions</a>
+      <button type="button" id="abrir-cookies">Cookie preferences</button>
+      <nav class="idiomas" aria-label="Language"><a href="../../viajar-con-ninos/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></span><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../fr/avec-enfants/" hreflang="fr" lang="fr" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></a></nav>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra" aria-hidden="true">
+  <a class="btn btn--hueco" href="tel:+34698148323" tabindex="-1">Call</a> <a class="btn btn--oro" href="../#reserva" tabindex="-1">Book</a>
+</div>
+
+<div class="cookies" id="cookies" role="region" aria-label="Cookie notice" hidden>
+  <p>This website does not use its own analytics or advertising cookies. It stores in your browser that you have seen this notice; the Google map, the Pico weather and the booking search (which loads YouTube and its cookies) only load if you ask for them or when you reach their section. <a href="../cookies/">More information</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--oro" type="button" id="ck-si">Got it</button>
+    <button class="btn btn--hueco" type="button" id="ck-no">Necessary only</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+<script defer src="../../js/en.js?v=92ab29f9"></script>
+<script src="../../js/comun.js?v=e48744f2" defer></script>
+</body>
+</html>

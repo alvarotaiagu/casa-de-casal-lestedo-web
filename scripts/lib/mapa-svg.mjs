@@ -22,10 +22,14 @@
    Con los mismos datos (T17): <!--alrededores:lista--> pinta la lista
    accesible de debajo del mapa, y la página que lleva la regla de minutos
    (id="regla") recibe <script type="application/json" id="datos-alrededores">,
-   que lee comun.js (PD-7, PD-8). */
+   que lee comun.js (PD-7, PD-8).
+   Los minutos y los km del mapa, la lista y sus aria-label salen como hueco
+   {{v:7}} (spec 004 §3.3, punto 5; scripts/lib/valores.mjs); los del JSON
+   de la regla, como número. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { estaConstruida, leerMapa } from './mapa-url.mjs';
+import { hueco } from './valores.mjs';
 
 /* ---------- disposiciones ---------- */
 // caja: encuadre en grados; ancho: unidades del viewBox; letra: cuerpo de las
@@ -93,7 +97,8 @@ export function marcas(sitios, nombre) {
       borde = { angulo: Math.atan2(dy, dx), km: Math.round(km(sitios.casa, s)) };
     }
     const lineas = partir(s.nombre, p.partir).map((texto) => ({ texto, clase: 'nombre' }));
-    lineas.push({ texto: borde ? `${s.minutos} min · ${borde.km} km` : `${s.minutos} min`, clase: 'min' });
+    // los números, como hueco {{v:…}} (004 §3.3.5): los rellena construir.mjs en el idioma de la página
+    lineas.push({ texto: borde ? `${hueco(s.minutos)} min · ${hueco(borde.km)} km` : `${hueco(s.minutos)} min`, clase: 'min' });
     lista.push({ id: String(i), nombre: s.nombre, x, y, r: L * 0.3, casa: false, borde, slug: s.slug, minutos: s.minutos, etiqueta: s.etiqueta, lineas });
   });
   return lista;
@@ -322,7 +327,7 @@ export function listaAlrededores(sitios, enlace = () => null) {
     + orden.map(({ s }) => {
       const href = s.slug ? enlace(s.slug) : null;
       const nombre = href ? `<a class="enlace" href="${href}">${esc(s.nombre)}</a>` : `<b>${esc(s.nombre)}</b>`;
-      return `<li>${nombre}<span>${s.minutos} min${s.frase ? ' · ' + esc(s.frase) : ''}</span></li>`;
+      return `<li>${nombre}<span>${hueco(s.minutos)} min${s.frase ? ' · ' + esc(s.frase) : ''}</span></li>`;
     }).join('')
     + '</ul>';
 }

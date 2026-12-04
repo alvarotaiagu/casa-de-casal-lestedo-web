@@ -219,7 +219,7 @@ test('003 CA-7 · lineaTipo: con noches de habitaciones, «elegido»; sin ellas,
 
 /* ---------- los meses de una temporada y el formato de Mr Plan ---------- */
 
-test('003 · mesesLargos en es: «de abril a octubre» y «de noviembre a marzo»; con otros meses, otros (CA-30)', () => {
+test('003 · mesesLargos en es: «de abril a octubre» y «de noviembre a marzo»; con otros meses, otros; en inglés, el mes con mayúscula (CA-30) (con la 004)', () => {
   assert.equal(F.mesesLargos(CASA.temporadas.habitaciones, 'es'), 'de abril a octubre');
   assert.equal(F.mesesLargos(CASA.temporadas.entera, 'es'), 'de noviembre a marzo');
   assert.equal(F.mesesLargos({ desde: '05-01', hasta: '10-31' }, 'es'), 'de mayo a octubre');
@@ -227,8 +227,10 @@ test('003 · mesesLargos en es: «de abril a octubre» y «de noviembre a marzo�
   // con window.CASAL.t (comun.js), la frase pasa por t() y la traduce el diccionario
   const visto = [];
   const conT = cargar({ CASAL: { t: (k, h) => { visto.push(k); return `from ${h.desde} to ${h.hasta}`; } } });
-  assert.equal(conT.mesesLargos(CASA.temporadas.habitaciones, 'en'), 'from april to october');
-  assert.deepEqual(visto, ['de {desde} a {hasta}']);
+  // 004 PD-11: el mes en minúscula solo en castellano y en francés
+  assert.equal(conT.mesesLargos(CASA.temporadas.habitaciones, 'en-GB'), 'from April to October');
+  assert.equal(conT.mesesLargos(CASA.temporadas.habitaciones, 'fr'), 'from avril to octobre');
+  assert.deepEqual(visto, ['de {desde} a {hasta}', 'de {desde} a {hasta}']);
 });
 
 test('003 · ddmmaaaa: TEws_fecha_ini en dd/mm/aaaa', () => {

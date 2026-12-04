@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr" data-raiz="../../" data-raiz-idioma="../" data-ruta-reservas="reserver/" data-ruta-cookies="cookies/" data-ruta-confirmacion="confirmacion.html" class="cortina-fuera">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Pico Sacro · Casa de Casal</title>
+<meta name="description" content="Le Pico Sacro, l’ancien mont Ilicino, près de Casa de Casal : les légendes de la reine Lupa, ses grottes, la chapelle San Sebastián et le belvédère.">
+<meta name="theme-color" content="#121a24">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:title" content="Pico Sacro · Casa de Casal">
+<meta property="og:description" content="Le Pico Sacro, l’ancien mont Ilicino, près de Casa de Casal : les légendes de la reine Lupa, ses grottes, la chapelle San Sebastián et le belvédère.">
+<meta property="og:image" content="../../img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- script bloqueante: clases antes del primer pintado -->
+<script>
+(function (d) {
+  var h = d.documentElement;
+  h.classList.add('js');
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('revision')) {
+      h.classList.add('revision');
+      if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+    }
+  } catch (e) {}
+  // la cortina de la portada, una vez por sesión y nunca si se llega con ancla
+  // (spec 001 §3.1.7): sin ella antes del primer pintado. Si sessionStorage
+  // falla, sale como siempre. main.js guarda la marca al terminar la cortina.
+  try {
+    if (location.hash.length > 1 || sessionStorage.getItem('cdc-cortina')) h.classList.add('cortina-fuera');
+  } catch (e) {}
+  // red de seguridad por si main.js no llega: la cortina se va sola
+  window.__redCortina = setTimeout(function () { h.classList.add('cortina-fuera'); }, 6500);
+})(document);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../../css/estilos.css?v=15a5c09d">
+<link rel="icon" href="../../marca/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../marca/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.json">
+<noscript><style>.cortina{display:none!important}</style></noscript>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TouristAttraction","name":"Pico Sacro","description":"Le Pico Sacro, l’ancien mont Ilicino, près de Casa de Casal : les légendes de la reine Lupa, ses grottes, la chapelle San Sebastián et le belvédère.","geo":{"@type":"GeoCoordinates","latitude":42.80711,"longitude":-8.44666}}</script>
+<script type="application/json" id="datos-casa">{"piscina":{"desde":"06-01","hasta":"09-20"},"temporadas":{"habitaciones":{"desde":"04-01","hasta":"10-31","nota":"Habitaciones con desayuno"},"entera":{"desde":"11-01","hasta":"03-31","nota":"La casa grande entera, bajo petición","plazas":22}},"reservas":{"solo_anyo_en_curso":true,"abre_online":null,"cerrada":["12-24","12-25","12-31"],"noches_max":90},"notas":{"booking":{"nota":9.6,"recuento":302,"mirado":"2026-10-16"},"google":{"nota":4.9,"recuento":315,"mirado":"2026-10-16"},"tripadvisor":{"nota":4.7,"recuento":79,"mirado":"2026-10-16"}}}</script>
+<link rel="alternate" hreflang="es" href="../../pico-sacro-v2/">
+<link rel="alternate" hreflang="en" href="../../en/pico-sacro/">
+<link rel="alternate" hreflang="fr" href="../../fr/pico-sacro/">
+<link rel="alternate" hreflang="x-default" href="../../pico-sacro-v2/">
+</head>
+<body>
+
+<a class="saltar" href="#principal">Aller au contenu</a>
+
+<!-- ============ cabecera: el tejado se dora al leer ============ -->
+<header class="cab" id="cab">
+  <div class="cab__in">
+    <a class="cab__marca" href="../#principal" aria-label="Casa de Casal, page d’accueil">
+      <img class="cab__logo cab__logo--blanco" src="../../marca/logo-blanco-300.png" alt="" width="300" height="162">
+      <img class="cab__logo cab__logo--oro" src="../../marca/logo-oro-300.png" alt="" width="300" height="162">
+    </a>
+    <span class="cab__lectura" aria-hidden="true"><img src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"><img class="lleno" src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"></span>
+    <nav class="cab__nav" aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/" aria-current="page">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a>
+    </nav>
+    <a class="btn btn--oro cab__cta" href="../#reserva">Réserver</a>
+    <nav class="idiomas" aria-label="Langue"><a href="../../pico-sacro-v2/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/pico-sacro/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="vh">Menu</span><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" aria-hidden="true">
+  <!-- la lista se desplaza; el teléfono queda fijo al pie del panel (spec 002 §3.5) -->
+  <div class="menu-movil__lista" data-lenis-prevent>
+    <nav aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/" aria-current="page">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a> <a href="../#reserva">Réserver</a>
+    </nav>
+    <div class="menu-movil__grupos">
+      <p class="menu-movil__eti" id="menu-grupo-casa">La maison</p>
+      <ul aria-labelledby="menu-grupo-casa">
+        <li><a href="../casa-pequena/">Casa Pequena</a></li>
+        <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+        <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+        <li><a href="../coins-preferes/">Coins préférés</a></li>
+        <li><a href="../piscine-eau-salee/">Piscine</a></li>
+        <li><a href="../avec-enfants/">Avec des enfants</a></li>
+        <li><a href="../services/">Services</a></li>
+        <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+        <li><a href="../experiences/">Expériences</a></li>
+        <li><a href="../notre-histoire/">Notre histoire</a></li>
+        <li><a href="../contact/">Contact</a></li>
+      </ul>
+      <p class="menu-movil__eti" id="menu-grupo-entorno">Alentours</p>
+      <ul aria-labelledby="menu-grupo-entorno">
+        <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+        <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+        <li><a href="../cascade-du-toxa/">Cascade du Toxa</a></li>
+        <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+        <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+        <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="idiomas" aria-label="Langue"><a href="../../pico-sacro-v2/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/pico-sacro/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+  <p class="menu-movil__tel"><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</p>
+</div>
+
+<main id="principal">
+
+<!-- ============ portadilla de una página interior (spec 001 §3.1.10) ============
+     Lee del comentario de datos de la página («pagina»): eti, h1 (con
+     *cursiva*), foto (nombre de img/fotos/fotos.json) y foto_alt. -->
+<section class="portadilla oscura" aria-labelledby="portadilla-tit">
+  <div class="env portadilla__in">
+    <div class="portadilla__txt">
+      <p class="eti">Le Pico Sacro</p>
+      <h1 class="tit" id="portadilla-tit" data-partir>Le mont de <em>la reine Lupa</em></h1>
+    </div>
+    <figure class="portadilla__foto gable"><picture data-foto="portada-pico"><source type="image/avif" srcset="../../img/fotos/portada-pico-480.avif 480w, ../../img/fotos/portada-pico-800.avif 800w, ../../img/fotos/portada-pico-1200.avif 1200w, ../../img/fotos/portada-pico-1280.avif 1280w" sizes="(max-width: 899px) 100vw, 50vw"><source type="image/webp" srcset="../../img/fotos/portada-pico-480.webp 480w, ../../img/fotos/portada-pico-800.webp 800w, ../../img/fotos/portada-pico-1200.webp 1200w, ../../img/fotos/portada-pico-1280.webp 1280w" sizes="(max-width: 899px) 100vw, 50vw"><img src="../../img/fotos/portada-pico-800.jpg" srcset="../../img/fotos/portada-pico-480.jpg 480w, ../../img/fotos/portada-pico-800.jpg 800w, ../../img/fotos/portada-pico-1200.jpg 1200w, ../../img/fotos/portada-pico-1280.jpg 1280w" sizes="(max-width: 899px) 100vw, 50vw" width="1280" height="853" alt="La maison entre les arbres, avec le Pico Sacro derrière" fetchpriority="high" loading="eager" decoding="async"></picture></figure>
+  </div>
+</section>
+
+<!-- ============ las leyendas del Pico y «Subir» (salen de la portada: spec 001 §3.4.9 y §3.5; desde la 002, en el HTML) ============ -->
+<section class="pico pico--pagina" id="leyendas" aria-labelledby="leyendas-sec-tit">
+  <div class="env">
+    <h2 class="vh" id="leyendas-sec-tit">Les légendes du Pico Sacro</h2>
+    <div class="leyendas" data-revela>
+      <div class="leyendas__fotos">
+        <figure class="gable"><picture data-foto="pico-capilla"><source type="image/avif" srcset="../../img/fotos/pico-capilla-480.avif 480w, ../../img/fotos/pico-capilla-800.avif 800w, ../../img/fotos/pico-capilla-1200.avif 1200w, ../../img/fotos/pico-capilla-1444.avif 1444w" sizes="(max-width: 899px) 50vw, 22vw"><source type="image/webp" srcset="../../img/fotos/pico-capilla-480.webp 480w, ../../img/fotos/pico-capilla-800.webp 800w, ../../img/fotos/pico-capilla-1200.webp 1200w, ../../img/fotos/pico-capilla-1444.webp 1444w" sizes="(max-width: 899px) 50vw, 22vw"><img src="../../img/fotos/pico-capilla-800.jpg" srcset="../../img/fotos/pico-capilla-480.jpg 480w, ../../img/fotos/pico-capilla-800.jpg 800w, ../../img/fotos/pico-capilla-1200.jpg 1200w, ../../img/fotos/pico-capilla-1444.jpg 1444w" sizes="(max-width: 899px) 50vw, 22vw" width="1444" height="1080" alt="La chapelle San Sebastián sur le sommet rocheux du Pico Sacro" loading="lazy" decoding="async"></picture><figcaption>La chapelle San Sebastián</figcaption></figure>
+        <figure class="gable"><picture data-foto="pico-paso"><source type="image/avif" srcset="../../img/fotos/pico-paso-480.avif 480w, ../../img/fotos/pico-paso-800.avif 800w, ../../img/fotos/pico-paso-1080.avif 1080w" sizes="(max-width: 899px) 50vw, 22vw"><source type="image/webp" srcset="../../img/fotos/pico-paso-480.webp 480w, ../../img/fotos/pico-paso-800.webp 800w, ../../img/fotos/pico-paso-1080.webp 1080w" sizes="(max-width: 899px) 50vw, 22vw"><img src="../../img/fotos/pico-paso-800.jpg" srcset="../../img/fotos/pico-paso-480.jpg 480w, ../../img/fotos/pico-paso-800.jpg 800w, ../../img/fotos/pico-paso-1080.jpg 1080w" sizes="(max-width: 899px) 50vw, 22vw" width="1080" height="1080" alt="Le Pas de la reine Lupa, une entaille verticale dans la roche" loading="lazy" decoding="async"></picture><figcaption>Le Pas de la reine Lupa</figcaption></figure>
+      </div>
+      <div class="leyendas__lista" role="tablist" aria-label="Légendes du Pico Sacro" id="leyendas-lista">
+        <button type="button" role="tab" id="leyenda-0" aria-controls="leyenda-0-hoja" aria-selected="true">La reine Lupa</button>
+        <button type="button" role="tab" id="leyenda-1" aria-controls="leyenda-1-hoja" aria-selected="false" tabindex="-1">Le dragon du mont Ilicino</button>
+        <button type="button" role="tab" id="leyenda-2" aria-controls="leyenda-2-hoja" aria-selected="false" tabindex="-1">Le Pas de la reine Lupa</button>
+        <button type="button" role="tab" id="leyenda-3" aria-controls="leyenda-3-hoja" aria-selected="false" tabindex="-1">Les grottes</button>
+        <button type="button" role="tab" id="leyenda-4" aria-controls="leyenda-4-hoja" aria-selected="false" tabindex="-1">Les mouros</button>
+        <button type="button" role="tab" id="leyenda-5" aria-controls="leyenda-5-hoja" aria-selected="false" tabindex="-1">Les dictons de la météo</button>
+      </div>
+      <div class="leyendas__hojas" id="leyendas-hojas">
+        <div class="leyendas__hoja" id="leyenda-0-hoja" role="tabpanel" aria-labelledby="leyenda-0" tabindex="0">
+          <span class="leyendas__cap" aria-hidden="true">L</span>
+          <h3>La reine Lupa</h3>
+          <p><span class="vh">L</span>es disciples de l’Apôtre s’arrêtèrent sur ce mont pour demander à la reine Lupa des bœufs et un char pour emporter son corps. Alliée des Romains, elle les envoya dans la forêt où vivait un dragon.</p>
+        </div>
+        <div class="leyendas__hoja" id="leyenda-1-hoja" role="tabpanel" aria-labelledby="leyenda-1" tabindex="0" hidden>
+          <span class="leyendas__cap" aria-hidden="true">E</span>
+          <h3>Le dragon du mont Ilicino</h3>
+          <p><span class="vh">E</span>t ce conte aurait pu mal finir, mais le dragon tomba sous les prières des disciples. En voyant le miracle, la reine se convertit au christianisme.</p>
+        </div>
+        <div class="leyendas__hoja" id="leyenda-2-hoja" role="tabpanel" aria-labelledby="leyenda-2" tabindex="0" hidden>
+          <span class="leyendas__cap" aria-hidden="true">L</span>
+          <h3>Le Pas de la reine Lupa</h3>
+          <p><span class="vh">L</span>e sommet est fendu en deux par une entaille verticale. On dit qu’un géant l’ouvrit avec son épée ; d’autres, que c’était la porte du palais de la reine.</p>
+        </div>
+        <div class="leyendas__hoja" id="leyenda-3-hoja" role="tabpanel" aria-labelledby="leyenda-3" tabindex="0" hidden>
+          <span class="leyendas__cap" aria-hidden="true">N</span>
+          <h3>Les grottes</h3>
+          <p><span class="vh">N</span>ul ne sait vraiment qui les a faites : certains disent les Romains, en cherchant de l’or, d’autres qu’elles sont naturelles. Les enfants adorent la première, parce qu’on peut y entrer un peu.</p>
+        </div>
+        <div class="leyendas__hoja" id="leyenda-4-hoja" role="tabpanel" aria-labelledby="leyenda-4" tabindex="0" hidden>
+          <span class="leyendas__cap" aria-hidden="true">A</span>
+          <h3>Les mouros</h3>
+          <p><span class="vh">A</span>u fil des siècles, le Pico a été au cœur de nombreuses légendes : des géants qui vivaient à l’intérieur jusqu’aux histoires de Maures (les mouros) cachés dans ses entrailles.</p>
+        </div>
+        <div class="leyendas__hoja" id="leyenda-5-hoja" role="tabpanel" aria-labelledby="leyenda-5" tabindex="0" hidden>
+          <span class="leyendas__cap" aria-hidden="true">C</span>
+          <h3>Les dictons de la météo</h3>
+          <p><span class="vh">C</span>omme dit le proverbe : « Quand le Pico met son châle, de l’eau nous aurons, beaucoup ou un peu. » Dans la vallée de l’Ulla, on regarde le mont pour savoir s’il va pleuvoir, et il y a un dicton pour chaque nuage.</p>
+        </div>
+      </div>
+      <p class="leyendas__subir"><b>Monter :</b> sept minutes en voiture jusqu’au parking, puis des escaliers jusqu’au sommet. D’en haut, on voit à une trentaine de kilomètres à la ronde. Une partie du chemin suit la Via de la Plata.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ el resto de su página (spec 002 §3.4), sin repetir lo que dicen las leyendas ============ -->
+<section class="texto clara" id="monte-ilicino" aria-labelledby="monte-ilicino-tit">
+  <div class="env">
+    <h2 class="tit" id="monte-ilicino-tit">Mont <em>Ilicino</em></h2>
+    <p>Connu autrefois sous le nom de mont Ilicino, il est directement lié à l’arrivée des disciples de l’apôtre saint Jacques.</p>
+    <p>Ils sont venus jusqu’en Galice parce qu’ils voulaient l’enterrer sur les terres où il avait prêché.</p>
+    <p>Le Pico Sacro est si ancré dans la région qu’il est le grand sujet des dictons et proverbes locaux, surtout ceux qui parlent de la météo.</p>
+    <ul>
+      <li>« Quand le Pico se couvre les cheveux, filles de l’Ulla, mettez votre foulard »</li>
+      <li>« San Cristóbal en bonnet, de l’eau jusqu’au nez »</li>
+    </ul>
+  </div>
+</section>
+
+<section class="texto clara" id="capilla" aria-labelledby="capilla-tit">
+  <div class="env">
+    <h2 class="tit" id="capilla-tit">Chapelle <em>San Sebastián</em></h2>
+    <p>Au XVe siècle, la Galice a connu la révolte des Irmandiños. Comme cela se produirait en France trois siècles plus tard, le peuple, las des abus des nobles, a décidé de se soulever.</p>
+    <p>Les insurgés ont donc pris d’assaut et détruit leurs forteresses, dont le monastère qui se trouvait sur le Pico Sacro. Les habitants ont récupéré les pierres de ses murs pour bâtir des maisons.</p>
+    <p>Aujourd’hui, le seul édifice conservé à son sommet est la chapelle San Sebastián.</p>
+    <p>Elle est bâtie sur la roche de la montagne. Elle n’ouvre que deux fois par an, pour deux romerías (des pèlerinages populaires), en janvier et en mai.</p>
+    <p>Le chœur date du XIe siècle ; la chapelle majeure est romane.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="mirador" aria-labelledby="mirador-tit">
+  <div class="env">
+    <h2 class="tit" id="mirador-tit">Pico Sacro, belvédère <em>sur les étoiles</em></h2>
+    <p>De fait, de son sommet, la vue est impressionnante et porte à une trentaine de kilomètres à la ronde, ce qui fait de cette montagne un lieu privilégié pour regarder les étoiles ou simplement contempler le paysage.</p>
+    <p>Grâce à des panneaux d’information, on peut savoir quels villages on aperçoit depuis ce belvédère naturel.</p>
+    <p>Une fois par an, en été, la mairie organise une soirée d’observation des étoiles, toujours avec l’aide de spécialistes.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="como-llegar" aria-labelledby="como-llegar-tit">
+  <div class="env">
+    <h2 class="tit" id="como-llegar-tit">Comment aller <em>au Pico Sacro</em> ?</h2>
+    <p>Pour rejoindre ce lieu mythique, il faut aller en voiture jusqu’à Lestedo ; à la sortie du village, en venant de Santiago, se trouvaient les premiers panneaux.</p>
+    <p>Un changement du marquage au sol a obligé à prendre la deuxième bifurcation, vers le terrain de football de Lestedo, pour aller jusqu’à la montagne.</p>
+    <p>Une partie du tracé emprunte la Via de la Plata. C’est pourquoi de nombreux pèlerins choisissent de quitter le Chemin pour monter jusqu’à son sommet.</p>
+    <p><a class="enlace" href="https://www.google.com/maps/search/?api=1&amp;query=42.80711,-8.44666" target="_blank" rel="noopener">Ouvrir dans Google Maps</a><span class="vh"> (s’ouvre dans un nouvel onglet)</span></p>
+    <p>Quand j’étais petite, il fallait escalader les rochers pour arriver tout en haut. Depuis quelques années, il y a des escaliers pour monter.</p>
+    <p>Au sol, près du sommet, plusieurs poteaux en bois portent des codes QR qui renvoient aux sites web de la mairie. Vous y trouverez des informations plus détaillées sur le Pico Sacro.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="cuevas" aria-labelledby="cuevas-tit">
+  <div class="env">
+    <h2 class="tit" id="cuevas-tit">Les grottes <em>du Pico Sacro</em></h2>
+    <p>Je ne peux pas oublier les grottes du Pico Sacro.</p>
+    <p>Il y a deux grottes. On atteint l’une d’elles, celle à la galerie ascendante, en traversant la montagne d’un côté à l’autre par le Pas de la reine Lupa, une entaille verticale qui coupe la montagne en deux.</p>
+    <p>On rejoint la grotte à la galerie descendante par un sentier qui descend depuis le bas de la chapelle San Sebastián.</p>
+    <p>Les enfants adorent visiter la première grotte : on peut s’y avancer un peu et la visite n’est pas dangereuse. Mieux vaut y entrer avec une lampe de poche, c’est plus amusant.</p>
+    <p>Il y a quelques années, une équipe de spéléologues s’y est aventurée. Il semblerait que les grottes se rejoignent à l’intérieur.</p>
+    <p>Dans la grotte descendante, des marches ont été taillées. Mieux vaut ne pas s’en approcher, car cela semble dangereux. J’ai vu des gens y jeter des pierres. C’est une tradition qui remonte à très longtemps. C’était censé chasser le dragon qui vivait à l’intérieur.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="centro-de-interpretacion" aria-labelledby="centro-tit">
+  <div class="env">
+    <h2 class="tit" id="centro-tit">Centre d’interprétation <em>du Pico Sacro</em></h2>
+    <p>À quelques mètres de Casa de Casal se trouve le Centre d’interprétation du Pico Sacro.</p>
+    <p>Ce bâtiment était autrefois un presbytère. Il abrite aujourd’hui un musée consacré à cette montagne mythique.</p>
+    <p>Pour le visiter, il faut prendre rendez-vous auprès de la <a class="enlace" href="https://www.boqueixon.gal/" target="_blank" rel="noopener">mairie de Boqueixón<span class="vh"> (s’ouvre dans un nouvel onglet)</span></a>.</p>
+  </div>
+</section>
+
+<section class="texto clara" id="calle-de-la-reina-lupa" aria-labelledby="calle-tit">
+  <div class="env">
+    <p class="eti">Mystères du passé</p>
+    <h2 class="tit" id="calle-tit">Rue de la <em>reine Lupa</em></h2>
+    <p>Le sommet du Pico Sacro est divisé en deux moitiés par ce qu’on appelle le Pas, ou la rue, de la reine Lupa.</p>
+    <p>Son origine reste inconnue. Certains disent qu’il servait à accéder à l’une des grottes. Cela n’aurait guère de sens, puisqu’on peut y arriver par un autre sentier.</p>
+    <p class="suave">La Galice est magique, où que vous regardiez.</p>
+  </div>
+</section>
+
+<nav class="sigue-leyendo" aria-labelledby="sigue-leyendo-tit">
+  <div class="env">
+    <h2 class="eti" id="sigue-leyendo-tit">À lire aussi</h2>
+    <ul class="sigue-leyendo__lista">
+      <li><a class="sigue-leyendo__enlace" href="../via-de-la-plata/"><picture data-foto="hab-peregrino"><source type="image/avif" srcset="../../img/fotos/hab-peregrino-480.avif 480w, ../../img/fotos/hab-peregrino-800.avif 800w, ../../img/fotos/hab-peregrino-1200.avif 1200w, ../../img/fotos/hab-peregrino-1600.avif 1600w, ../../img/fotos/hab-peregrino-2200.avif 2200w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/hab-peregrino-480.webp 480w, ../../img/fotos/hab-peregrino-800.webp 800w, ../../img/fotos/hab-peregrino-1200.webp 1200w, ../../img/fotos/hab-peregrino-1600.webp 1600w, ../../img/fotos/hab-peregrino-2200.webp 2200w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/hab-peregrino-800.jpg" srcset="../../img/fotos/hab-peregrino-480.jpg 480w, ../../img/fotos/hab-peregrino-800.jpg 800w, ../../img/fotos/hab-peregrino-1200.jpg 1200w, ../../img/fotos/hab-peregrino-1600.jpg 1600w, ../../img/fotos/hab-peregrino-2200.jpg 2200w" sizes="(max-width: 699px) 112px, 380px" width="2200" height="1467" alt="" loading="lazy" decoding="async"></picture><span>Via de la Plata</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../moulins-de-vedra/"><picture data-foto="molinos-vedra"><source type="image/avif" srcset="../../img/fotos/molinos-vedra-480.avif 480w, ../../img/fotos/molinos-vedra-800.avif 800w, ../../img/fotos/molinos-vedra-1080.avif 1080w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/molinos-vedra-480.webp 480w, ../../img/fotos/molinos-vedra-800.webp 800w, ../../img/fotos/molinos-vedra-1080.webp 1080w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/molinos-vedra-800.jpg" srcset="../../img/fotos/molinos-vedra-480.jpg 480w, ../../img/fotos/molinos-vedra-800.jpg 800w, ../../img/fotos/molinos-vedra-1080.jpg 1080w" sizes="(max-width: 699px) 112px, 380px" width="1080" height="1080" alt="" loading="lazy" decoding="async"></picture><span>Moulins de Vedra</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../cascade-du-toxa/"><picture data-foto="toxa-fervenza"><source type="image/avif" srcset="../../img/fotos/toxa-fervenza-480.avif 480w, ../../img/fotos/toxa-fervenza-800.avif 800w, ../../img/fotos/toxa-fervenza-1080.avif 1080w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/toxa-fervenza-480.webp 480w, ../../img/fotos/toxa-fervenza-800.webp 800w, ../../img/fotos/toxa-fervenza-1080.webp 1080w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/toxa-fervenza-800.jpg" srcset="../../img/fotos/toxa-fervenza-480.jpg 480w, ../../img/fotos/toxa-fervenza-800.jpg 800w, ../../img/fotos/toxa-fervenza-1080.jpg 1080w" sizes="(max-width: 699px) 112px, 380px" width="1080" height="760" alt="" loading="lazy" decoding="async"></picture><span>Cascade du Toxa</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ franja final de una página interior: ¿te quedas? (spec 001 §3.1.10) ============ -->
+<section class="te-quedas clara" aria-labelledby="te-quedas-tit">
+  <div class="env te-quedas__in">
+    <h2 class="tit" id="te-quedas-tit">Vous <em>restez</em> ?</h2>
+    <p class="suave">Appelez ou écrivez sur WhatsApp au <a class="enlace" href="tel:+34698148323">+34 698 148 323</a>. On parle anglais et français.</p>
+    <a class="btn btn--oro" href="../#reserva">Voir les disponibilités</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ pie: el tejado se posa sobre la C ============ -->
+<footer class="pie" id="pie">
+  <div class="env">
+    <div class="pie__marca">
+      <div class="pie__logo" role="img" aria-label="Casa de Casal">
+        <img class="pie__entero" src="../../marca/logo-oro-sin-tejado-840.png" alt="" width="840" height="454" loading="lazy">
+        <img class="pie__tejado" src="../../marca/tejado-oro-290.png" alt="" width="290" height="282" loading="lazy">
+      </div>
+      <p>Corps de ferme sur un domaine de quatre hectares, au pied du Pico Sacro.</p>
+    </div>
+    <div class="pie__cols">
+      <div>
+        <h2>Où nous trouver</h2>
+        <address>Rúa Pedro Ballesteros, 17<br>15881 Lestedo, Boqueixón (A Coruña)</address>
+        <p>Registre du tourisme TR-CO-000081</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</li>
+          <li><a href="mailto:info@casadecasal.com">info@casadecasal.com</a></li>
+        </ul>
+      </div>
+      <div class="pie__web">
+        <div class="pie__grupos">
+          <div class="pie__grupo">
+            <h2>La maison</h2>
+            <ul>
+              <li><a href="../chambres/">Chambres</a></li>
+              <li><a href="../casa-pequena/">Casa Pequena</a></li>
+              <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+              <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+              <li><a href="../coins-preferes/">Coins préférés</a></li>
+              <li><a href="../piscine-eau-salee/">Piscine</a></li>
+              <li><a href="../avec-enfants/">Avec des enfants</a></li>
+              <li><a href="../services/">Services</a></li>
+              <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+              <li><a href="../experiences/">Expériences</a></li>
+              <li><a href="../notre-histoire/">Notre histoire</a></li>
+              <li><a href="../contact/">Contact</a></li>
+            </ul>
+          </div>
+          <div class="pie__grupo">
+            <h2>Alentours</h2>
+            <ul>
+              <li><a href="../environs/">Alentours</a></li>
+              <li><a href="../pico-sacro/" aria-current="page">Le Pico</a></li>
+              <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+              <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+              <li><a href="../cascade-du-toxa/">Cascade du Toxa</a></li>
+              <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+              <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+              <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="pie__reservar"><a href="../#reserva">Réserver</a></p>
+      </div>
+    </div>
+    <div class="pie__legal">
+      <span>© <span id="anno">2026</span> Casa de Casal</span> <a href="../mentions-legales/">Mentions légales</a> <a href="../confidentialite/">Confidentialité</a> <a href="../cookies/">Cookies</a> <a href="../accessibilite/">Accessibilité</a> <a href="../conditions-de-reservation/">Conditions de réservation</a>
+      <button type="button" id="abrir-cookies">Préférences de cookies</button>
+      <nav class="idiomas" aria-label="Langue"><a href="../../pico-sacro-v2/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/pico-sacro/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra" aria-hidden="true">
+  <a class="btn btn--hueco" href="tel:+34698148323" tabindex="-1">Appeler</a> <a class="btn btn--oro" href="../#reserva" tabindex="-1">Réserver</a>
+</div>
+
+<div class="cookies" id="cookies" role="region" aria-label="Information sur les cookies" hidden>
+  <p>Ce site ne dépose aucun cookie d’analyse ni de publicité qui lui soit propre. Il enregistre dans votre navigateur que vous avez vu ce message ; la carte Google, la météo du Pico et le moteur de réservation (qui charge YouTube et ses cookies) ne se chargent que si vous les demandez ou lorsque vous arrivez à leur section. <a href="../cookies/">En savoir plus</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--oro" type="button" id="ck-si">Compris</button>
+    <button class="btn btn--hueco" type="button" id="ck-no">Uniquement le nécessaire</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+<script defer src="../../js/fr.js?v=edf739b0"></script>
+<script src="../../js/comun.js?v=e48744f2" defer></script>
+</body>
+</html>

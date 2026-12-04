@@ -12,9 +12,15 @@
                            <!--pagina …-->) y geo. Sin url ni image: los pone la
                            005, absolutos al dominio.
    La construcción falla si una página usa uno de estos y no tiene entrada en
-   alrededores.json, o si usa un {{sitio.…}} que no existe. */
+   alrededores.json, o si usa un {{sitio.…}} que no existe.
+   ponerSitios() va con las directivas: lo comprueba todo y pone {{sitio.maps}}
+   y el JSON-LD, pero deja {{sitio.minutos}} como hueco, que va así en la clave
+   del diccionario. rellenarMinutos() lo cambia por el número en el idioma de
+   la página, en el paso de los huecos, después de traducir (spec 004 §3.3,
+   puntos 2 y 5). */
 import fs from 'node:fs';
 import path from 'node:path';
+import { numero } from './valores.mjs';
 
 const RE_HUECO = /\{\{sitio\.([a-z0-9_]+)\}\}/g;
 const RE_DIRECTIVA = /<!--\s*sitio:jsonld\s*-->/g;
@@ -53,11 +59,11 @@ export function ponerSitios(html, sitios, slug, datos, src) {
   if (!sitio) throw new Error(`${src}: usa {{sitio.…}} o <!--sitio:jsonld--> y alrededores.json no tiene ningún sitio con slug «${slug || '(sin slug)'}»`);
   const errores = [];
   const valores = {
-    minutos: Number.isFinite(sitio.minutos) ? String(sitio.minutos) : null,
+    minutos: Number.isFinite(sitio.minutos) ? '{{sitio.minutos}}' : null,   // se queda: lo rellena rellenarMinutos()
     maps: Number.isFinite(sitio.lat) && Number.isFinite(sitio.lon) ? urlMaps(sitio).replace(/&/g, '&amp;') : null,
   };
   let salida = html.replace(RE_HUECO, (m, k) => {
-    if (!(k in valores)) { errores.push(`${src}: {{sitio.${k}}} no existe (hay {{sitio.minutos}} y {{sitio.maps}})`); return m; }
+    if (!Object.hasOwn(valores, k)) { errores.push(`${src}: {{sitio.${k}}} no existe (hay {{sitio.minutos}} y {{sitio.maps}})`); return m; }
     if (valores[k] == null) { errores.push(`${src}: {{sitio.${k}}}: el sitio «${slug}» de alrededores.json no tiene ${k === 'maps' ? 'lat y lon' : 'minutos'}`); return m; }
     return valores[k];
   });
@@ -69,4 +75,13 @@ export function ponerSitios(html, sitios, slug, datos, src) {
   }
   if (errores.length) throw new Error(errores.join('\n  - '));
   return salida;
+}
+
+/* {{sitio.minutos}} → los minutos del sitio de `slug`, con Intl en `lang`. Lo
+   que falte ya lo ha dicho ponerSitios(); si llega aquí, lo caza la validación
+   de «hueco sin resolver». */
+export function rellenarMinutos(html, sitios, slug, lang = 'es') {
+  const sitio = slug ? sitios.get(slug) : null;
+  if (!sitio || !Number.isFinite(sitio.minutos)) return html;
+  return html.replaceAll('{{sitio.minutos}}', () => numero(sitio.minutos, lang));
 }

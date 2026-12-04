@@ -26,6 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OTROS } from './idiomas.mjs';
 
 const RAIZ_REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FICHERO = ['datos', 'casa.json'];
@@ -127,27 +128,34 @@ export function piscinaLarga(casa, lang = 'es') {
   return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }).formatRange(deMMDD(desde), deMMDD(hasta));
 }
 
+/* La clave de t() de la frase de las temporadas (js/fechas.js): en castellano
+   sale tal cual; en los otros idiomas, su traducción (spec 004 PD-11). */
+export const CLAVE_TEMPORADA = 'de {desde} a {hasta}';
+
 /* «de abril a octubre»: el mes de `desde` y el de `hasta` de una temporada
    (spec 003 §3.2). La misma regla que mesesLargos() de js/fechas.js, para
    que la página y el JS digan lo mismo (CA-30): los meses con Intl en el
-   idioma de la página y la frase «de {desde} a {hasta}», que en el JS va por
-   t() y aquí la traduce el diccionario de la 004. En minúscula: nunca va al
-   principio de una frase. */
-export function mesesLargos(temporada, lang = 'es') {
+   idioma de la página, dentro de `frase` (la clave «de {desde} a {hasta}» o
+   su traducción, la misma que lee el JS de js/<idioma>.js). El mes va en
+   minúscula en castellano y en francés, y con su mayúscula en inglés («from
+   April to October», 004 PD-11). Nunca va al principio de una frase. */
+export function mesesLargos(temporada, lang = 'es', frase = CLAVE_TEMPORADA) {
   const f = new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' });
-  const mes = (mmdd) => f.format(Date.UTC(2001, Number(mmdd.slice(0, 2)) - 1, 15)).toLocaleLowerCase(lang);
-  return `de ${mes(temporada.desde)} a ${mes(temporada.hasta)}`;
+  const minuscula = /^(?:es|fr)\b/i.test(lang);
+  const mes = (mmdd) => { const m = f.format(Date.UTC(2001, Number(mmdd.slice(0, 2)) - 1, 15)); return minuscula ? m.toLocaleLowerCase(lang) : m; };
+  const h = { desde: mes(temporada.desde), hasta: mes(temporada.hasta) };
+  return frase.replace(/\{([A-Za-z0-9_]+)\}/g, (m, k) => (Object.hasOwn(h, k) ? h[k] : m));   // como t() de js/comun.js
 }
 
-/* Los huecos y su texto, para un idioma. */
-export function huecos(casa, lang = 'es') {
+/* Los huecos y su texto, para un idioma (`frase`: la de las temporadas, mesesLargos()). */
+export function huecos(casa, lang = 'es', frase = CLAVE_TEMPORADA) {
   const entero = new Intl.NumberFormat(lang, { useGrouping: 'always' });   // punto de miles también con cuatro cifras, como en su web
   const nota = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const h = {
     'piscina.corta': piscinaCorta(casa, lang),
     'piscina.larga': piscinaLarga(casa, lang),
-    'temporadas.habitaciones.larga': mesesLargos(casa.temporadas.habitaciones, lang),
-    'temporadas.entera.larga': mesesLargos(casa.temporadas.entera, lang),
+    'temporadas.habitaciones.larga': mesesLargos(casa.temporadas.habitaciones, lang, frase),
+    'temporadas.entera.larga': mesesLargos(casa.temporadas.entera, lang, frase),
     'entera.plazas': entero.format(casa.temporadas.entera.plazas),   // 003 §4
   };
   for (const f of FUENTES_NOTAS) {
@@ -162,11 +170,18 @@ const RE_HUECO_PRECIO = /\{\{casa\.(?:precio[a-z0-9_.]*|entera\.(?:una|dos|noche
 
 /* Rellena los {{casa.…}} conocidos; los demás se quedan para la validación.
    Un hueco de precio para la construcción con su propio error, no con el de
-   «hueco sin resolver» (`src`: la fuente que se construye). */
-export function rellenar(html, casa, lang = 'es', src = 'la página') {
+   «hueco sin resolver» (`src`: la fuente que se construye). `dicT`: en inglés
+   y en francés, los valores de js/<idioma>.js (diccionario.mjs), de donde sale
+   la frase de las temporadas (004 PD-11); en castellano, nada (la clave). */
+export function rellenar(html, casa, lang = 'es', src = 'la página', dicT = null) {
   const precios = [...new Set(Array.from(html.matchAll(RE_HUECO_PRECIO), (m) => m[0]))];
   if (precios.length) throw new Error(`${src}: ${precios.join(', ')}: ya no hay precios: spec 003 §3.7 (los da Mr Plan)`);
-  const h = huecos(casa, lang);
+  let frase = CLAVE_TEMPORADA;
+  if (dicT) {
+    if (typeof dicT[CLAVE_TEMPORADA] === 'string') frase = dicT[CLAVE_TEMPORADA];
+    else if (/\{\{casa\.temporadas\./.test(html)) throw new Error(`${src}: sin la traducción de la clave de t() «${CLAVE_TEMPORADA}» (js/fechas.js) no sale la frase de las temporadas (spec 004 PD-11)`);
+  }
+  const h = huecos(casa, lang, frase);
   return html.replace(/\{\{casa\.([a-z0-9_.]+)\}\}/g, (m, k) => (k in h ? h[k] : m));
 }
 
@@ -232,13 +247,16 @@ export function escritosAMano(casa, ficheros, raiz = RAIZ_REPO) {
   return errores;
 }
 
-/* Lo que hay que mirar: las fuentes de las páginas, los parciales y js/*.js. */
+/* Lo que hay que mirar: las fuentes de las páginas, los parciales y js/*.js
+   escritos a mano (sin js/en.js ni js/fr.js, que genera la construcción con el
+   diccionario: spec 004 §3.3, punto 12). */
 export function ficherosAMirar(fuentes, raiz = RAIZ_REPO) {
   const lista = [...fuentes];
+  const generados = new Set(OTROS.map((i) => `${i}.js`));
   for (const dir of ['parciales', 'js']) {
     const d = path.join(raiz, dir);
     if (!fs.existsSync(d)) continue;
-    for (const f of fs.readdirSync(d).sort()) if (dir === 'js' ? f.endsWith('.js') : f.endsWith('.html')) lista.push(path.join(dir, f));
+    for (const f of fs.readdirSync(d).sort()) if (dir === 'js' ? f.endsWith('.js') && !generados.has(f) : f.endsWith('.html')) lista.push(path.join(dir, f));
   }
   return lista;
 }

@@ -198,6 +198,24 @@ body.menu .cab .cab__logo--oro { opacity: 0; } body.menu .cab .cab__logo--blanco
   border-top: 1px solid var(--linea-clara); background: var(--noche); color: var(--cal-3); }
 .menu-movil__tel a { font: inherit; text-decoration: underline; color: var(--cal); }
 
+/* ============ selector de idioma (spec 004 §3.5): ES · EN · FR ============
+   Lo pone la construcción en la cabecera (después de «Reservar»), en el menú
+   móvil (encima del teléfono) y en la fila de los legales del pie. Con solo el
+   castellano activo no sale. El idioma de la página no es enlace. */
+.idiomas { display: flex; align-items: center; gap: 6px; font: 600 .78rem/1 var(--letra); letter-spacing: .14em; white-space: nowrap; }
+.idiomas a, .idiomas__propio { display: inline-flex; align-items: center; min-height: 32px; }
+.idiomas a { text-decoration: none; text-underline-offset: .3em; }
+.idiomas a:hover { text-decoration: underline; }
+.idiomas__propio { color: var(--oro-claro); }
+.cab.sc.es-clara .idiomas__propio { color: var(--oro-texto); }
+body.menu .cab .idiomas__propio { color: var(--oro-claro); }
+.idiomas__sep { color: var(--cal-3); }
+.cab.sc.es-clara .idiomas__sep { color: var(--tinta-2); }
+@media (max-width: 999px) { .cab .idiomas { display: none; } }
+.menu-movil > .idiomas { display: flex; flex: none; padding: 10px 0; }   /* display: flex gana a «.menu-movil nav { display: grid }» (más específico que .idiomas) */
+.menu-movil .idiomas { gap: 10px; }
+.menu-movil .idiomas a, .menu-movil .idiomas__propio { font: inherit; min-height: 44px; padding-inline: 6px; }
+
 /* ============ 1. portada ============ */
 .hero { position: relative; background: var(--noche); color: var(--cal); min-height: 100svh; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 64px); align-items: center;
   padding: calc(var(--cab) + env(safe-area-inset-top, 0px) + clamp(24px, 4vw, 56px)) max(var(--gutter), calc((100% - var(--ancho)) / 2)) clamp(36px, 5vw, 64px); }
@@ -713,6 +731,8 @@ a.alr-mapa__marca:is(:hover, :focus-visible) .alr-mapa__nombre { fill: var(--oro
 /* la nota de Google y su recuento al lado; debajo, el enlace a sus reseñas */
 .op__nota { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; }
 .op__recuento { color: var(--cal-3); font-size: 1.05rem; }
+/* solo en inglés y en francés: «Translated from Spanish.» (spec 004 §3.4) */
+.op__traducidas { margin-top: 18px; color: var(--cal-3); font-size: .92rem; }
 
 /* ============ 9. cómo llegar ============ */
 .llegar { padding: clamp(80px, 10vw, 140px) 0; }
@@ -749,6 +769,10 @@ html.densidad-sobria .mapa { clip-path: none; }
 .texto { padding: clamp(56px, 7vw, 96px) 0; }
 .texto + .texto { padding-top: 0; }
 .texto .env { display: grid; gap: 16px; }
+/* la nota de las condiciones de reserva traducidas (spec 004 §3.7); en castellano no sale */
+.nota-idioma { font-size: .92rem; color: var(--tinta-2); }
+.oscura .nota-idioma { color: var(--cal-3); }
+.nota-idioma a { text-underline-offset: .2em; }
 .texto .env > * { max-width: 40em; }
 .texto .tit { font-size: clamp(2.1rem, 4.4vw, 3.4rem); margin-bottom: 4px; }
 /* Apartados largos (5 o más bloques: título + 4 de texto) en dos columnas de lectura, para no dejar
@@ -833,6 +857,8 @@ html.con-movimiento .pie__tejado { transition: transform 1.3s var(--ease), opaci
 .pie__reservar { border-top: 1px solid var(--linea-clara); padding-top: 14px; }
 .pie__legal { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .82rem; border-top: 1px solid var(--linea-clara); padding-top: 22px; }
 .pie__legal a, .pie__legal button { color: var(--cal-3); text-decoration: underline; text-underline-offset: .2em; font-size: inherit; }
+.pie__legal .idiomas { margin-left: auto; letter-spacing: .1em; }
+.pie__legal .idiomas a, .pie__legal .idiomas__propio { min-height: 32px; padding-inline: 4px; }
 @media (max-width: 899px) { .pie__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pie__web { grid-column: 1 / -1; } }
 @media (max-width: 699px) { .pie__cols { grid-template-columns: 1fr; } .pie__grupos { gap: 20px; } }
 

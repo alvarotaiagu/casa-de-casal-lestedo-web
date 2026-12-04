@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr" data-raiz="../../" data-raiz-idioma="../" data-ruta-reservas="reserver/" data-ruta-cookies="cookies/" data-ruta-confirmacion="confirmacion.html" class="cortina-fuera">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Notre chemin · Casa de Casal</title>
+<meta name="description" content="Je m’appelle Patricia. Je suis née ici même, dans la maison de ma grand-mère. Avec les années, je suis tombée amoureuse de ce métier et je suis restée.">
+<meta name="theme-color" content="#121a24">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:title" content="Notre chemin · Casa de Casal">
+<meta property="og:description" content="Je m’appelle Patricia. Je suis née ici même, dans la maison de ma grand-mère. Avec les années, je suis tombée amoureuse de ce métier et je suis restée.">
+<meta property="og:image" content="../../img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- script bloqueante: clases antes del primer pintado -->
+<script>
+(function (d) {
+  var h = d.documentElement;
+  h.classList.add('js');
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('revision')) {
+      h.classList.add('revision');
+      if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+    }
+  } catch (e) {}
+  // la cortina de la portada, una vez por sesión y nunca si se llega con ancla
+  // (spec 001 §3.1.7): sin ella antes del primer pintado. Si sessionStorage
+  // falla, sale como siempre. main.js guarda la marca al terminar la cortina.
+  try {
+    if (location.hash.length > 1 || sessionStorage.getItem('cdc-cortina')) h.classList.add('cortina-fuera');
+  } catch (e) {}
+  // red de seguridad por si main.js no llega: la cortina se va sola
+  window.__redCortina = setTimeout(function () { h.classList.add('cortina-fuera'); }, 6500);
+})(document);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../../css/estilos.css?v=15a5c09d">
+<link rel="icon" href="../../marca/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../marca/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.json">
+<noscript><style>.cortina{display:none!important}</style></noscript>
+<script type="application/json" id="datos-casa">{"piscina":{"desde":"06-01","hasta":"09-20"},"temporadas":{"habitaciones":{"desde":"04-01","hasta":"10-31","nota":"Habitaciones con desayuno"},"entera":{"desde":"11-01","hasta":"03-31","nota":"La casa grande entera, bajo petición","plazas":22}},"reservas":{"solo_anyo_en_curso":true,"abre_online":null,"cerrada":["12-24","12-25","12-31"],"noches_max":90},"notas":{"booking":{"nota":9.6,"recuento":302,"mirado":"2026-10-16"},"google":{"nota":4.9,"recuento":315,"mirado":"2026-10-16"},"tripadvisor":{"nota":4.7,"recuento":79,"mirado":"2026-10-16"}}}</script>
+<link rel="alternate" hreflang="es" href="../../nuestro-camino/">
+<link rel="alternate" hreflang="en" href="../../en/our-story/">
+<link rel="alternate" hreflang="fr" href="../../fr/notre-histoire/">
+<link rel="alternate" hreflang="x-default" href="../../nuestro-camino/">
+</head>
+<body>
+
+<a class="saltar" href="#principal">Aller au contenu</a>
+
+<!-- ============ cabecera: el tejado se dora al leer ============ -->
+<header class="cab" id="cab">
+  <div class="cab__in">
+    <a class="cab__marca" href="../#principal" aria-label="Casa de Casal, page d’accueil">
+      <img class="cab__logo cab__logo--blanco" src="../../marca/logo-blanco-300.png" alt="" width="300" height="162">
+      <img class="cab__logo cab__logo--oro" src="../../marca/logo-oro-300.png" alt="" width="300" height="162">
+    </a>
+    <span class="cab__lectura" aria-hidden="true"><img src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"><img class="lleno" src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"></span>
+    <nav class="cab__nav" aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a>
+    </nav>
+    <a class="btn btn--oro cab__cta" href="../#reserva">Réserver</a>
+    <nav class="idiomas" aria-label="Langue"><a href="../../nuestro-camino/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/our-story/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="vh">Menu</span><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" aria-hidden="true">
+  <!-- la lista se desplaza; el teléfono queda fijo al pie del panel (spec 002 §3.5) -->
+  <div class="menu-movil__lista" data-lenis-prevent>
+    <nav aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a> <a href="../#reserva">Réserver</a>
+    </nav>
+    <div class="menu-movil__grupos">
+      <p class="menu-movil__eti" id="menu-grupo-casa">La maison</p>
+      <ul aria-labelledby="menu-grupo-casa">
+        <li><a href="../casa-pequena/">Casa Pequena</a></li>
+        <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+        <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+        <li><a href="../coins-preferes/">Coins préférés</a></li>
+        <li><a href="../piscine-eau-salee/">Piscine</a></li>
+        <li><a href="../avec-enfants/">Avec des enfants</a></li>
+        <li><a href="../services/">Services</a></li>
+        <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+        <li><a href="../experiences/">Expériences</a></li>
+        <li><a href="../notre-histoire/" aria-current="page">Notre histoire</a></li>
+        <li><a href="../contact/">Contact</a></li>
+      </ul>
+      <p class="menu-movil__eti" id="menu-grupo-entorno">Alentours</p>
+      <ul aria-labelledby="menu-grupo-entorno">
+        <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+        <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+        <li><a href="../cascade-du-toxa/">Cascade du Toxa</a></li>
+        <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+        <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+        <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="idiomas" aria-label="Langue"><a href="../../nuestro-camino/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/our-story/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+  <p class="menu-movil__tel"><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</p>
+</div>
+
+<main id="principal">
+
+<!-- ============ portadilla de una página interior (spec 001 §3.1.10) ============
+     Lee del comentario de datos de la página («pagina»): eti, h1 (con
+     *cursiva*), foto (nombre de img/fotos/fotos.json) y foto_alt. -->
+<section class="portadilla oscura" aria-labelledby="portadilla-tit">
+  <div class="env portadilla__in">
+    <div class="portadilla__txt">
+      <p class="eti">Notre histoire</p>
+      <h1 class="tit" id="portadilla-tit" data-partir>Ah, les détours <em>que prend la vie</em> !</h1>
+    </div>
+    <figure class="portadilla__foto gable"><picture data-foto="camino-casa"><source type="image/avif" srcset="../../img/fotos/camino-casa-480.avif 480w, ../../img/fotos/camino-casa-800.avif 800w, ../../img/fotos/camino-casa-1200.avif 1200w, ../../img/fotos/camino-casa-1600.avif 1600w" sizes="(max-width: 899px) 100vw, 50vw"><source type="image/webp" srcset="../../img/fotos/camino-casa-480.webp 480w, ../../img/fotos/camino-casa-800.webp 800w, ../../img/fotos/camino-casa-1200.webp 1200w, ../../img/fotos/camino-casa-1600.webp 1600w" sizes="(max-width: 899px) 100vw, 50vw"><img src="../../img/fotos/camino-casa-800.jpg" srcset="../../img/fotos/camino-casa-480.jpg 480w, ../../img/fotos/camino-casa-800.jpg 800w, ../../img/fotos/camino-casa-1200.jpg 1200w, ../../img/fotos/camino-casa-1600.jpg 1600w" sizes="(max-width: 899px) 100vw, 50vw" width="1600" height="1200" alt="Le chemin de terre qui monte à travers la pelouse jusqu’à la maison de pierre, avec sa treille, sous un noyer et un sapin" fetchpriority="high" loading="eager" decoding="async"></picture></figure>
+  </div>
+</section>
+
+<!-- ============ la infancia (spec 002 §3.4): sin «Esta soy yo de pequeña.», que va sin la foto (P-27) ============ -->
+<section class="texto clara" id="la-infancia">
+  <div class="env">
+    <p class="entrada">Je m’appelle Patricia. Je suis née il y a un soupir. Ici même, dans ce qui était la maison de ma grand-mère.</p>
+    <p>Quand on passe toute son enfance dans un lieu, à y vivre de beaux souvenirs, on le considère comme le plus beau coin de l’univers.</p>
+    <p>Le partager avec des gens du monde entier est très gratifiant.</p>
+    <p>Je voulais être médecin ou chimiste, jusqu’à ce qu’un mauvais professeur de physique me fasse changer de cap.</p>
+    <p>Je suis alors devenue une scientifique des lettres, autrement dit, philologue.</p>
+    <p>Mes études terminées, j’étais perdue : je m’étais rendu compte que l’enseignement n’était pas pour moi.</p>
+  </div>
+</section>
+
+<!-- ============ Bibi (P-26), con «hasta que volvimos a encontrarnos» (corrección §3.4) ============ -->
+<section class="texto clara" id="en-compania" aria-labelledby="compania-tit">
+  <div class="env">
+    <h2 class="tit" id="compania-tit">Le chemin se parcourt mieux <em>à plusieurs</em></h2>
+    <p>Bien sûr, je ne suis pas seule. J’ai la chance de pouvoir compter sur l’aide de Bibi.</p>
+    <p>Le hasard a voulu que, pendant des années, nous prenions le même bus pour aller à l’école. Nous participions aux mêmes activités que le village proposait aux jeunes.</p>
+    <p>Chacune a suivi son destin, jusqu’à ce que nous nous retrouvions.</p>
+    <p>J’avais besoin d’aide pour le ménage, d’une personne de confiance qui aime le travail bien fait.</p>
+    <p>Depuis, elle est devenue mon bras droit.</p>
+    <p>Elle prend son travail trèèès au sérieux.</p>
+    <p>Elle est toujours attentive à ce dont les hôtes ont besoin.</p>
+  </div>
+</section>
+
+<!-- ============ el au pair en Francia y el verano de 2001 ============ -->
+<section class="texto clara" id="una-sorpresa" aria-labelledby="sorpresa-tit">
+  <div class="env">
+    <h2 class="tit" id="sorpresa-tit">L’avenir me réservait <em>une surprise</em></h2>
+    <p>Mes sœurs commençaient à prendre leur envol.</p>
+    <p>Moi aussi, j’ai décidé de vivre de nouvelles expériences et je suis partie en France comme jeune fille au pair.</p>
+    <p>Pendant ce temps, mes parents ont commencé à transformer notre maison en maison d’hôtes et à redonner vie aux chambres.</p>
+    <p>Je suis revenue les aider pendant l’été 2001.</p>
+    <p>Ça, c’était une véritable odyssée.</p>
+    <p>Avec les années, je suis tombée amoureuse de ce métier et j’ai décidé de rester.</p>
+  </div>
+</section>
+
+<!-- ============ los monjes de San Martín Pinario: se quedan, es su texto (spec 002 §3.4; P-25 sigue para la portada) ============ -->
+<section class="texto clara" id="enigmas" aria-labelledby="enigmas-tit">
+  <div class="env">
+    <h2 class="tit" id="enigmas-tit">Énigmes <em>du passé</em></h2>
+    <p>En cherchant des informations sur la maison dans les anciens documents de la famille, nous avons découvert des choses surprenantes.</p>
+    <p>Ici vivaient des moines venus de San Martín Pinario.</p>
+    <p>Ce qui les a poussés à quitter Saint-Jacques-de-Compostelle pour Casa de Casal reste un mystère.</p>
+    <p>La tranquillité qu’on y respire a pu être l’une des raisons.</p>
+    <div class="finca__mosaico">
+      <figure class="foto foto--ancha gable" data-revela><picture data-foto="aparador"><source type="image/avif" srcset="../../img/fotos/aparador-480.avif 480w, ../../img/fotos/aparador-800.avif 800w, ../../img/fotos/aparador-1197.avif 1197w" sizes="(max-width: 899px) 100vw, 460px"><source type="image/webp" srcset="../../img/fotos/aparador-480.webp 480w, ../../img/fotos/aparador-800.webp 800w, ../../img/fotos/aparador-1197.webp 1197w" sizes="(max-width: 899px) 100vw, 460px"><img src="../../img/fotos/aparador-800.jpg" srcset="../../img/fotos/aparador-480.jpg 480w, ../../img/fotos/aparador-800.jpg 800w, ../../img/fotos/aparador-1197.jpg 1197w" sizes="(max-width: 899px) 100vw, 460px" width="1197" height="900" alt="Un ancien buffet en bois sculpté contre le mur de pierre, avec des chandeliers allumés, un gramophone à pavillon doré, une lanterne et un vieux fusil accroché" loading="lazy" decoding="async"></picture></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ «nunca dejar de aprender»: la Casa Pequena y la piscina en la pandemia ============ -->
+<section class="texto clara" id="aprender" aria-labelledby="aprender-tit">
+  <div class="env">
+    <h2 class="tit" id="aprender-tit">Notre devise : ne jamais cesser <em>d’apprendre et de progresser</em></h2>
+    <p>Au début, nous avons fait beaucoup d’erreurs que les hôtes, la plupart du temps, nous pardonnaient.</p>
+    <p>Grâce à leurs commentaires, nous nous sommes améliorés petit à petit.</p>
+    <p>Nous ne cessons jamais d’améliorer nos installations, d’apprendre de nouvelles recettes et d’élargir nos services.</p>
+    <p>Même le coronavirus n’a pas réussi à nous arrêter.</p>
+    <p>En pleine pandémie, nous avons inauguré la <a href="../casa-pequena/">Casa Pequena do Casal</a> et rénové la <a href="../piscine-eau-salee/">piscine</a>.</p>
+    <div class="finca__mosaico">
+      <figure class="foto foto--ancha gable" data-revela><picture data-foto="pequena-fuera"><source type="image/avif" srcset="../../img/fotos/pequena-fuera-480.avif 480w, ../../img/fotos/pequena-fuera-800.avif 800w, ../../img/fotos/pequena-fuera-1200.avif 1200w, ../../img/fotos/pequena-fuera-1600.avif 1600w, ../../img/fotos/pequena-fuera-2200.avif 2200w" sizes="(max-width: 899px) 100vw, 460px"><source type="image/webp" srcset="../../img/fotos/pequena-fuera-480.webp 480w, ../../img/fotos/pequena-fuera-800.webp 800w, ../../img/fotos/pequena-fuera-1200.webp 1200w, ../../img/fotos/pequena-fuera-1600.webp 1600w, ../../img/fotos/pequena-fuera-2200.webp 2200w" sizes="(max-width: 899px) 100vw, 460px"><img src="../../img/fotos/pequena-fuera-800.jpg" srcset="../../img/fotos/pequena-fuera-480.jpg 480w, ../../img/fotos/pequena-fuera-800.jpg 800w, ../../img/fotos/pequena-fuera-1200.jpg 1200w, ../../img/fotos/pequena-fuera-1600.jpg 1600w, ../../img/fotos/pequena-fuera-2200.jpg 2200w" sizes="(max-width: 899px) 100vw, 460px" width="2200" height="2200" alt="La Casa Pequena, en pierre et tuiles, au bord du chemin du domaine, avec la pergola au fond" loading="lazy" decoding="async"></picture></figure>
+      <figure class="foto gable" data-revela><picture data-foto="piscina"><source type="image/avif" srcset="../../img/fotos/piscina-480.avif 480w, ../../img/fotos/piscina-800.avif 800w, ../../img/fotos/piscina-1200.avif 1200w, ../../img/fotos/piscina-1600.avif 1600w, ../../img/fotos/piscina-1920.avif 1920w" sizes="(max-width: 899px) 100vw, 230px"><source type="image/webp" srcset="../../img/fotos/piscina-480.webp 480w, ../../img/fotos/piscina-800.webp 800w, ../../img/fotos/piscina-1200.webp 1200w, ../../img/fotos/piscina-1600.webp 1600w, ../../img/fotos/piscina-1920.webp 1920w" sizes="(max-width: 899px) 100vw, 230px"><img src="../../img/fotos/piscina-800.jpg" srcset="../../img/fotos/piscina-480.jpg 480w, ../../img/fotos/piscina-800.jpg 800w, ../../img/fotos/piscina-1200.jpg 1200w, ../../img/fotos/piscina-1600.jpg 1600w, ../../img/fotos/piscina-1920.jpg 1920w" sizes="(max-width: 899px) 100vw, 230px" width="1920" height="1080" alt="La piscine d’eau salée avec sa margelle en pierre, la pelouse et les arbres autour" loading="lazy" decoding="async"></picture></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ¿Merece la pena? Sin la frase de las valoraciones en webs de reservas y con el sello en pasado (corrección §3.4, P-26) ============ -->
+<section class="texto clara" id="merece-la-pena" aria-labelledby="merece-tit">
+  <div class="env">
+    <h2 class="tit" id="merece-tit">Est-ce que ça <em>en vaut la peine</em> ?</h2>
+    <p>Bien sûr. Nous sommes fiers des efforts accomplis.</p>
+    <p>En 2021, nous avons reçu le label « Qualité touristique en destination ». Une autre récompense pour l’effort fourni jour après jour.</p>
+    <p>Voir repartir un hôte content est notre plus belle récompense.</p>
+    <p>Qui sait quelles autres surprises l’avenir nous réserve !</p>
+    <p><a class="btn btn--hueco-osc" href="../#historia">Voir l’histoire de la maison</a></p>
+  </div>
+</section>
+
+<nav class="sigue-leyendo" aria-labelledby="sigue-leyendo-tit">
+  <div class="env">
+    <h2 class="eti" id="sigue-leyendo-tit">À lire aussi</h2>
+    <ul class="sigue-leyendo__lista">
+      <li><a class="sigue-leyendo__enlace" href="../contact/"><picture data-foto="casa-escalera"><source type="image/avif" srcset="../../img/fotos/casa-escalera-480.avif 480w, ../../img/fotos/casa-escalera-800.avif 800w, ../../img/fotos/casa-escalera-1200.avif 1200w, ../../img/fotos/casa-escalera-1440.avif 1440w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/casa-escalera-480.webp 480w, ../../img/fotos/casa-escalera-800.webp 800w, ../../img/fotos/casa-escalera-1200.webp 1200w, ../../img/fotos/casa-escalera-1440.webp 1440w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/casa-escalera-800.jpg" srcset="../../img/fotos/casa-escalera-480.jpg 480w, ../../img/fotos/casa-escalera-800.jpg 800w, ../../img/fotos/casa-escalera-1200.jpg 1200w, ../../img/fotos/casa-escalera-1440.jpg 1440w" sizes="(max-width: 699px) 112px, 380px" width="1440" height="1080" alt="" loading="lazy" decoding="async"></picture><span>Contact</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../chambres/"><picture data-foto="hab-mouros"><source type="image/avif" srcset="../../img/fotos/hab-mouros-480.avif 480w, ../../img/fotos/hab-mouros-800.avif 800w, ../../img/fotos/hab-mouros-1200.avif 1200w, ../../img/fotos/hab-mouros-1600.avif 1600w, ../../img/fotos/hab-mouros-2200.avif 2200w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/hab-mouros-480.webp 480w, ../../img/fotos/hab-mouros-800.webp 800w, ../../img/fotos/hab-mouros-1200.webp 1200w, ../../img/fotos/hab-mouros-1600.webp 1600w, ../../img/fotos/hab-mouros-2200.webp 2200w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/hab-mouros-800.jpg" srcset="../../img/fotos/hab-mouros-480.jpg 480w, ../../img/fotos/hab-mouros-800.jpg 800w, ../../img/fotos/hab-mouros-1200.jpg 1200w, ../../img/fotos/hab-mouros-1600.jpg 1600w, ../../img/fotos/hab-mouros-2200.jpg 2200w" sizes="(max-width: 699px) 112px, 380px" width="2200" height="1467" alt="" loading="lazy" decoding="async"></picture><span>Chambres</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../casa-pequena/"><picture data-foto="pequena-puerta"><source type="image/avif" srcset="../../img/fotos/pequena-puerta-480.avif 480w, ../../img/fotos/pequena-puerta-800.avif 800w, ../../img/fotos/pequena-puerta-1200.avif 1200w, ../../img/fotos/pequena-puerta-1530.avif 1530w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/pequena-puerta-480.webp 480w, ../../img/fotos/pequena-puerta-800.webp 800w, ../../img/fotos/pequena-puerta-1200.webp 1200w, ../../img/fotos/pequena-puerta-1530.webp 1530w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/pequena-puerta-800.jpg" srcset="../../img/fotos/pequena-puerta-480.jpg 480w, ../../img/fotos/pequena-puerta-800.jpg 800w, ../../img/fotos/pequena-puerta-1200.jpg 1200w, ../../img/fotos/pequena-puerta-1530.jpg 1530w" sizes="(max-width: 699px) 112px, 380px" width="1530" height="1530" alt="" loading="lazy" decoding="async"></picture><span>Casa Pequena</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ franja final de una página interior: ¿te quedas? (spec 001 §3.1.10) ============ -->
+<section class="te-quedas clara" aria-labelledby="te-quedas-tit">
+  <div class="env te-quedas__in">
+    <h2 class="tit" id="te-quedas-tit">Vous <em>restez</em> ?</h2>
+    <p class="suave">Appelez ou écrivez sur WhatsApp au <a class="enlace" href="tel:+34698148323">+34 698 148 323</a>. On parle anglais et français.</p>
+    <a class="btn btn--oro" href="../#reserva">Voir les disponibilités</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ pie: el tejado se posa sobre la C ============ -->
+<footer class="pie" id="pie">
+  <div class="env">
+    <div class="pie__marca">
+      <div class="pie__logo" role="img" aria-label="Casa de Casal">
+        <img class="pie__entero" src="../../marca/logo-oro-sin-tejado-840.png" alt="" width="840" height="454" loading="lazy">
+        <img class="pie__tejado" src="../../marca/tejado-oro-290.png" alt="" width="290" height="282" loading="lazy">
+      </div>
+      <p>Corps de ferme sur un domaine de quatre hectares, au pied du Pico Sacro.</p>
+    </div>
+    <div class="pie__cols">
+      <div>
+        <h2>Où nous trouver</h2>
+        <address>Rúa Pedro Ballesteros, 17<br>15881 Lestedo, Boqueixón (A Coruña)</address>
+        <p>Registre du tourisme TR-CO-000081</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</li>
+          <li><a href="mailto:info@casadecasal.com">info@casadecasal.com</a></li>
+        </ul>
+      </div>
+      <div class="pie__web">
+        <div class="pie__grupos">
+          <div class="pie__grupo">
+            <h2>La maison</h2>
+            <ul>
+              <li><a href="../chambres/">Chambres</a></li>
+              <li><a href="../casa-pequena/">Casa Pequena</a></li>
+              <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+              <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+              <li><a href="../coins-preferes/">Coins préférés</a></li>
+              <li><a href="../piscine-eau-salee/">Piscine</a></li>
+              <li><a href="../avec-enfants/">Avec des enfants</a></li>
+              <li><a href="../services/">Services</a></li>
+              <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+              <li><a href="../experiences/">Expériences</a></li>
+              <li><a href="../notre-histoire/" aria-current="page">Notre histoire</a></li>
+              <li><a href="../contact/">Contact</a></li>
+            </ul>
+          </div>
+          <div class="pie__grupo">
+            <h2>Alentours</h2>
+            <ul>
+              <li><a href="../environs/">Alentours</a></li>
+              <li><a href="../pico-sacro/">Le Pico</a></li>
+              <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+              <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+              <li><a href="../cascade-du-toxa/">Cascade du Toxa</a></li>
+              <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+              <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+              <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="pie__reservar"><a href="../#reserva">Réserver</a></p>
+      </div>
+    </div>
+    <div class="pie__legal">
+      <span>© <span id="anno">2026</span> Casa de Casal</span> <a href="../mentions-legales/">Mentions légales</a> <a href="../confidentialite/">Confidentialité</a> <a href="../cookies/">Cookies</a> <a href="../accessibilite/">Accessibilité</a> <a href="../conditions-de-reservation/">Conditions de réservation</a>
+      <button type="button" id="abrir-cookies">Préférences de cookies</button>
+      <nav class="idiomas" aria-label="Langue"><a href="../../nuestro-camino/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/our-story/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra" aria-hidden="true">
+  <a class="btn btn--hueco" href="tel:+34698148323" tabindex="-1">Appeler</a> <a class="btn btn--oro" href="../#reserva" tabindex="-1">Réserver</a>
+</div>
+
+<div class="cookies" id="cookies" role="region" aria-label="Information sur les cookies" hidden>
+  <p>Ce site ne dépose aucun cookie d’analyse ni de publicité qui lui soit propre. Il enregistre dans votre navigateur que vous avez vu ce message ; la carte Google, la météo du Pico et le moteur de réservation (qui charge YouTube et ses cookies) ne se chargent que si vous les demandez ou lorsque vous arrivez à leur section. <a href="../cookies/">En savoir plus</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--oro" type="button" id="ck-si">Compris</button>
+    <button class="btn btn--hueco" type="button" id="ck-no">Uniquement le nécessaire</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+<script defer src="../../js/fr.js?v=edf739b0"></script>
+<script src="../../js/comun.js?v=e48744f2" defer></script>
+</body>
+</html>

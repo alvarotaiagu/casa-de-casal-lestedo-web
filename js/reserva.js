@@ -20,7 +20,7 @@
   'use strict';
   const raiz = document.getElementById('motor');
   if (!raiz || !window.CASAL || !window.CASALfechas) return;
-  const { t, mayus, idioma, R } = window.CASAL;
+  const { t, mayus, idioma, RI, rutas } = window.CASAL;   // las rutas de página, en su idioma (spec 004 §3.6)
   const F = window.CASALfechas;
   // temporadas, noches cerradas y ventana: datos/casa.json; los tipos con su singular: habitaciones.json (los pone la construcción)
   const leerDatos = (id) => { try { return JSON.parse(document.getElementById(id).textContent); } catch (e) { return null; } };
@@ -156,7 +156,7 @@
         <h3>${t('Tu estancia')}</h3>
         <div id="motor-estancia"></div>
         <div class="motor__avisos" id="motor-avisos" aria-live="polite"></div>
-        <p class="motor__nota" id="motor-nota">${t('Al pulsar, se abre el buscador de reservas de Mr Plan. Guarda datos en tu navegador y carga YouTube, que instala cookies para medir visitas y personalizar publicidad. <a class="enlace" href="{cookies}">Más información</a>', { cookies: R + 'cookies/' })}</p>
+        <p class="motor__nota" id="motor-nota">${t('Al pulsar, se abre el buscador de reservas de Mr Plan. Guarda datos en tu navegador y carga YouTube, que instala cookies para medir visitas y personalizar publicidad. <a class="enlace" href="{cookies}">Más información</a>', { cookies: RI + rutas.cookies })}</p>
         <button type="button" class="btn btn--oro" id="motor-ver" data-acc="ver" aria-describedby="motor-nota" aria-disabled="true">${t('Ver disponibilidad y precio')}</button>
       </div></div>`;
   const $ = (sel) => raiz.querySelector(sel);
@@ -235,7 +235,7 @@
     q.set('llegada', st.ini);
     q.set('noches', String(n));
     if (tipoValido(st.tipo)) q.set('tipo', st.tipo);
-    location.href = R + 'reserva-aqui/?' + q.toString() + '#buscador';
+    location.href = RI + rutas.reservas + '?' + q.toString() + '#buscador';   // la página de reservas de su idioma
   }
 
   raiz.addEventListener('click', (e) => {

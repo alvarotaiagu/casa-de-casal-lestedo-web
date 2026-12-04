@@ -13,8 +13,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import './pruebas-unidades.mjs'; // T02-T03 (spec 004): scripts/lib/unidades.mjs y CA-33
 import './pruebas-diff-origen.mjs'; // T02 (spec 002): scripts/diff-origen.mjs
 import './pruebas-fechas.mjs'; // T04 (spec 003): js/fechas.js
+import './pruebas-idiomas.mjs'; // T01 (spec 004): los criterios «build» de la 004
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -48,7 +50,7 @@ function paginasGeneradas(dir = RAIZ) {
    ejemplo sin tocar el de verdad. Sin .git, sin las fotos (solo fotos.json) y
    sin lo que no se construye. Se borra al terminar las pruebas. */
 const temporales = [];
-function copiaTemporal() {
+function copiaTemporal({ conIdiomas = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'casal-build-'));
   temporales.push(dir);
   const fuera = new Set(['.git', 'node_modules', 'pruebas', 'specs', 'marca']);
@@ -61,6 +63,18 @@ function copiaTemporal() {
       return true;
     },
   });
+  // con la 004 (T15): las copias de las pruebas de la 001-003 se construyen solo en castellano.
+  // Lo que prueban es el castellano, y sus fuentes de ejemplo no tienen traducción ni `rutas`
+  // (el estricto, 004 §3.3, las rechazaría). El inglés y el francés los prueba
+  // pruebas-idiomas.mjs con su propia copia; que el castellano sale igual con los dos idiomas
+  // activos que sin ellos, salvo lo que añade la 004, es su CA-35.
+  // Con `conIdiomas`, la copia se queda como el repo: para las que comparan su salida con la del repo.
+  const fIdiomas = path.join(dir, 'datos', 'idiomas.json');
+  if (!conIdiomas && fs.existsSync(fIdiomas)) {
+    const idiomas = JSON.parse(fs.readFileSync(fIdiomas, 'utf8'));
+    for (const i of ['en', 'fr']) if (idiomas[i]) idiomas[i].activo = false;
+    fs.writeFileSync(fIdiomas, JSON.stringify(idiomas, null, 2) + '\n');
+  }
   return dir;
 }
 after(() => { for (const d of temporales) fs.rmSync(d, { recursive: true, force: true }); });
@@ -129,8 +143,8 @@ const conEjemplo = () => {
 };
 
 /* Mete `cambio` en una fuente de una copia temporal y devuelve la construcción. */
-function construirCon(rel, cambiar) {
-  const dir = copiaTemporal();
+function construirCon(rel, cambiar, opciones) {
+  const dir = copiaTemporal(opciones);
   const f = path.join(dir, ...rel.split('/'));
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, cambiar(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''));
@@ -199,11 +213,19 @@ test('§3.1.3 · en la portada {{raiz}}#x sale como #x', () => {
   assert.match(leer('prueba/index.html', dir), /<a href="\.\.\/#casa">La casa<\/a>/, 'en una interior, ../#casa');
 });
 
-test('§3.1.3 · <html data-raiz> en todas las páginas, con la raíz de su profundidad', () => {
+/* <html> de una página castellana: data-raiz y, desde la 004 (§3.4, T06),
+   data-raiz-idioma (igual que data-raiz en castellano) y los tres data-ruta-*.
+   `resto`: lo que va detrás en la fuente (' class="cortina-fuera"'). */
+const htmlEs = (raiz, resto = '') => {
+  const r = raiz.replace(/[.]/g, '\\.');
+  return new RegExp(`<html lang="es" data-raiz="${r}" data-raiz-idioma="${r}" data-ruta-reservas="reserva-aqui/" data-ruta-cookies="cookies/" data-ruta-confirmacion="confirmacion\\.html"${resto}>`);
+};
+
+test('§3.1.3 · <html data-raiz> en todas las páginas, con la raíz de su profundidad (con la 004: data-raiz-idioma y data-ruta-*)', () => {
   // la 404 es la excepción de §9: sus rutas las calcula su propio script (T03)
-  assert.match(leer('index.html'), /<html lang="es" data-raiz="\.\/">/);
+  assert.match(leer('index.html'), htmlEs('./'));
   const { dir } = conEjemplo();
-  assert.match(leer('prueba/index.html', dir), /<html lang="es" data-raiz="\.\.\/">/);
+  assert.match(leer('prueba/index.html', dir), htmlEs('../'));
 });
 
 test('§3.1.4 · las fotos llevan la raíz de su página y CSS y JS llevan ?v= también bajo <slug>/', () => {
@@ -263,17 +285,28 @@ function bloque(html, nombre, rel) {
   assert.ok(m, `${rel}: no se encuentra el bloque «${nombre}»`);
   return m[0]
     .replace(/ aria-current="page"/g, '')
+    // con la 004 (§3.5): los enlaces del selector de idioma van a la página equivalente de cada idioma
+    .replace(/<nav class="idiomas"[\s\S]*?<\/nav>/g, (n) => n.replace(/\bhref="[^"]*"/g, 'href="{selector}"'))
     .replace(/\b(href|src|srcset)="(?:\.\/|(?:\.\.\/)+)/g, '$1="{raiz}')
     .replace(/href="\{raiz\}#/g, 'href="#');
 }
 
-test('CA-4 · cabecera, pie y aviso de cookies idénticos en la portada y los cuatro legales (salvo {{raiz}} y aria-current)', () => {
-  const portada = leer('index.html');
-  for (const nombre of Object.keys(BLOQUES)) {
-    const esperado = bloque(portada, nombre, 'index.html');
-    for (const slug of LEGALES) {
-      const rel = `${slug}/index.html`;
-      assert.equal(bloque(leer(rel), nombre, rel), esperado, `${rel}: el bloque «${nombre}» no es el de la portada`);
+test('CA-4 · cabecera, pie y aviso de cookies idénticos en la portada y los cuatro legales de un mismo idioma (salvo {{raiz}}, aria-current y los enlaces del selector de idioma) (con la 004)', () => {
+  // con la 004: en castellano, y en en/ y fr/ si el idioma está activo (sus rutas, de mapa-url.json)
+  const mapa = JSON.parse(leer('datos/mapa-url.json'));
+  const idiomas = JSON.parse(leer('datos/idiomas.json'));
+  const rutaDe = (slug, i) => mapa.find((e) => e.ruta === `/${slug}/`).rutas[i].replace(/^\//, '') + 'index.html';
+  const grupos = [{ portada: 'index.html', legales: LEGALES.map((s) => `${s}/index.html`) }];
+  for (const i of ['en', 'fr']) {
+    if (idiomas[i].activo) grupos.push({ portada: `${i}/index.html`, legales: LEGALES.map((s) => rutaDe(s, i)) });
+  }
+  for (const { portada: relPortada, legales } of grupos) {
+    const portada = leer(relPortada);
+    for (const nombre of Object.keys(BLOQUES)) {
+      const esperado = bloque(portada, nombre, relPortada);
+      for (const rel of legales) {
+        assert.equal(bloque(leer(rel), nombre, rel), esperado, `${rel}: el bloque «${nombre}» no es el de ${relPortada}`);
+      }
     }
   }
   // y lo que sí cambia, cambia bien: en un legal el menú lleva a la portada con ../
@@ -349,7 +382,7 @@ test('§9 · 404.html no depende de ningún fichero relativo', () => {
   for (const h of ['/#casa', '/tu-habitacion/', '/#finca', '/pico-sacro-v2/', '/entorno/', '/#llegar', '/#reserva']) assert.ok(html.includes(`href="${h}"`), `el menú del 404 lleva a ${h}`);
 });
 
-test('§9 · el script del 404 pone el prefijo del escaparate a sus enlaces y en la raíz los deja', async () => {
+test('§9 · el script del 404 pone el prefijo del escaparate a sus enlaces y en la raíz los deja (con la 004)', async () => {
   const { default: vm } = await import('node:vm');
   const html = leer('404.html');
   const codigo = /<script>([\s\S]*?)<\/script>/.exec(html)[1];
@@ -361,10 +394,13 @@ test('§9 · el script del 404 pone el prefijo del escaparate a sus enlaces y en
     return enlaces.map((e) => e.h);
   };
   const pre = '/casa-de-casal-lestedo-web/';
+  // con la 004 (§3.8), las líneas de los otros idiomas van antes: «Volver a la portada» es el enlace a «/»
+  const portada = hrefs.indexOf('/');
+  assert.ok(portada >= 0, '«Volver a la portada» a /');
   assert.deepEqual(ejecutar(pre + 'tu-habitacion/no-existe'), hrefs.map((h) => pre + h.slice(1)), 'con prefijo');
-  assert.equal(ejecutar(pre + 'no-existe/')[0], pre, '«Volver a la portada» con prefijo');
+  assert.equal(ejecutar(pre + 'no-existe/')[portada], pre, '«Volver a la portada» con prefijo');
   assert.deepEqual(ejecutar('/tu-habitacion/no-existe'), hrefs, 'sin prefijo, igual');
-  assert.equal(ejecutar('/no-existe')[0], '/', '«Volver a la portada» en la raíz');
+  assert.equal(ejecutar('/no-existe')[portada], '/', '«Volver a la portada» en la raíz');
 });
 
 // T04 · mapa de URL y redirecciones
@@ -379,22 +415,35 @@ const sinBarraFinal = (r) => (r.length > 1 && r.endsWith('/') ? r.slice(0, -1) :
 const construirConMapa = (json) => construirCon('datos/mapa-url.json', () => (typeof json === 'string' ? json : JSON.stringify(json)));
 const mapaDeEjemplo = (nombre) => fs.readFileSync(path.join(RAIZ, 'scripts', 'pruebas-datos', nombre), 'utf8');
 
-test('CA-8 · _redirects y .htaccess tienen una regla 301 por cada entrada 301 (23 desde la spec 003) y ninguna por las pendiente (con la 003)', () => {
+/* Adónde va y con qué código la regla de una entrada 301 (004 §3.2): con
+   idioma, 301 a la ruta de su destino en ese idioma si está activo en
+   datos/idiomas.json, y 302 a su destino castellano si no. */
+const idiomasWeb = () => leerJSON('datos/idiomas.json');
+const reglaDe = (e, mapa, idiomas = idiomasWeb()) => {
+  if (!e.idioma) return { a: e.destino, c: '301' };
+  if (idiomas[e.idioma] && idiomas[e.idioma].activo === true) return { a: mapa.find((x) => x.ruta === e.destino).rutas[e.idioma], c: '301' };
+  return { a: e.destino, c: '302' };
+};
+const inglesActivo = () => idiomasWeb().en.activo === true;
+
+test('CA-8 · _redirects y .htaccess tienen una regla por cada entrada 301 (30 desde la spec 004: con el inglés inactivo, las siete inglesas de 2020 son 302) y ninguna por las pendiente (con la 003) (con la 004)', () => {
   const mapa = mapaUrl();
+  const idiomas = idiomasWeb();
   const r301 = mapa.filter((e) => e.accion === '301');
-  assert.equal(r301.length, 23, 'veintitrés entradas 301 en el mapa (spec 003 §3.6)');
+  assert.equal(r301.length, 30, 'treinta entradas 301 en el mapa (spec 004 §3.2)');
   const redirects = lineasDe('_redirects').map((l) => l.split(/\s+/));
   const htaccess = lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch'));
-  assert.equal(htaccess.length, 23, '.htaccess: una RedirectMatch por cada 301');
-  // el número de líneas de _redirects (44 según la 003) va aparte, en «003 §3.6 · _redirects…» (C-33);
-  // mientras, que no sobre ninguna: cada línea es una forma (con o sin barra) de un 301 del mapa, a su destino
+  assert.equal(htaccess.length, 30, '.htaccess: una RedirectMatch por cada 301');
+  // el número de líneas de _redirects (44 + 14 o 58 según el inglés) va aparte, en «003 §3.6 · _redirects…» (C-33);
+  // mientras, que no sobre ninguna: cada línea es una forma (con o sin barra) de un 301 del mapa, a su destino y con su código
   for (const [de, a, c] of redirects) {
-    assert.ok(r301.some((e) => (de === e.ruta || de === sinBarraFinal(e.ruta) || de === e.ruta + '/') && a === e.destino && c === '301'), `_redirects: sobra «${de} ${a} ${c}»`);
+    assert.ok(r301.some((e) => { const r = reglaDe(e, mapa, idiomas); return (de === e.ruta || de === sinBarraFinal(e.ruta) || de === e.ruta + '/') && a === r.a && c === r.c; }), `_redirects: sobra «${de} ${a} ${c}»`);
   }
   for (const e of r301) {
-    assert.ok(redirects.some(([de, a, c]) => de === e.ruta && a === e.destino && c === '301'), `_redirects: ${e.ruta} → ${e.destino}`);
+    const r = reglaDe(e, mapa, idiomas);
+    assert.ok(redirects.some(([de, a, c]) => de === e.ruta && a === r.a && c === r.c), `_redirects: ${e.ruta} → ${r.a} (${r.c})`);
     // .htaccess escapa el punto de las rutas de fichero (/reservas.html → ^/reservas\.html/?$)
-    assert.ok(htaccess.some((l) => l.startsWith(`RedirectMatch 301 ^${sinBarraFinal(e.ruta).replace(/[.]/g, '\\.')}/?$ ${e.destino}`)), `.htaccess: ${e.ruta} → ${e.destino}`);
+    assert.ok(htaccess.some((l) => l.startsWith(`RedirectMatch ${r.c} ^${sinBarraFinal(e.ruta).replace(/[.]/g, '\\.')}/?$ ${r.a}`)), `.htaccess: ${e.ruta} → ${r.a} (${r.c})`);
   }
   // ninguna regla por las pendiente (ni por las pagina o nueva)
   for (const e of mapa.filter((x) => x.accion !== '301')) {
@@ -405,13 +454,13 @@ test('CA-8 · _redirects y .htaccess tienen una regla 301 por cada entrada 301 (
   }
 });
 
-test('CA-27 · mapa-url.json tiene 58 entradas y cumple las reglas de §3.2 (con la 002) (con la 003)', () => {
+test('CA-27 · mapa-url.json tiene 58 entradas y cumple las reglas de §3.2 (con la 002) (con la 003) (con la 004)', () => {
   const mapa = mapaUrl();
   assert.equal(mapa.length, 58);
   assert.deepEqual(validarMapa(mapa), []);
   const cuenta = {};
   for (const e of mapa) cuenta[e.accion] = (cuenta[e.accion] || 0) + 1;
-  assert.deepEqual(cuenta, { pagina: 24, '301': 23, nueva: 4, pendiente: 7 }, '54 viejas (24 + 23 + 7) y 4 nuevas (spec 002 §3.2; la 003 pasa tres pendiente a 301, §3.6)');
+  assert.deepEqual(cuenta, { pagina: 24, '301': 30, nueva: 4 }, '54 viejas (24 + 30) y 4 nuevas (spec 002 §3.2; la 003 pasa tres pendiente a 301, §3.6; la 004, las siete inglesas de 2020, §3.2)');
   for (const e of mapa) {
     assert.match(e.ruta, /^\/[a-z0-9\-/.]*$/, e.ruta);
     assert.ok(['ruta', 'accion', 'destino', 'spec', 'nota'].every((k) => k in e), `${e.ruta}: tiene los cinco campos`);
@@ -420,7 +469,7 @@ test('CA-27 · mapa-url.json tiene 58 entradas y cumple las reglas de §3.2 (con
   const de = (r) => mapa.find((e) => e.ruta === r);
   assert.equal(de('/hoteles-con-encanto-v2/').destino, '/entorno/');
   assert.equal(de('/confirmacion.html').accion, 'pagina');
-  assert.equal(de('/home/').destino, '/en/');
+  assert.equal(de('/home/').destino, '/');   // 004 §3.2: su destino castellano; idioma "en" decide si va a la ruta inglesa
   for (const r of ['/aviso-legal/', '/privacidad/', '/cookies/', '/accesibilidad/']) assert.equal(de(r).accion, 'nueva', r);
 });
 
@@ -449,13 +498,13 @@ test('CA-27 · un bucle de 301 hace fallar la construcción', () => {
   assert.equal(r.ok, false);
   assert.match(r.salida, /bucle de 301/);
   // también un 301 a sí mismo
-  const solo = construirConMapa([{ ruta: '/', accion: 'pagina', destino: '/', spec: '001', nota: '' }, { ruta: '/a/', accion: '301', destino: '/a/', spec: '001', nota: '' }]);
+  const solo = construirConMapa([{ ruta: '/', accion: 'pagina', destino: '/', rutas: { en: '/en/', fr: '/fr/' }, spec: '001', nota: '' }, { ruta: '/a/', accion: '301', destino: '/a/', spec: '001', nota: '' }]);
   assert.equal(solo.ok, false);
   assert.match(solo.salida, /bucle de 301/);
 });
 
 test('§3.2 · un 301 a una dirección pendiente, que no está o con una ruta fuera de la regla hace fallar la construcción', () => {
-  const base = [{ ruta: '/', accion: 'pagina', destino: '/', spec: '001', nota: '' }, { ruta: '/home/', accion: 'pendiente', destino: '/en/', spec: '004', nota: '' }];
+  const base = [{ ruta: '/', accion: 'pagina', destino: '/', rutas: { en: '/en/', fr: '/fr/' }, spec: '001', nota: '' }, { ruta: '/home/', accion: 'pendiente', destino: '/en/', spec: '004', nota: '' }];
   const casos = {
     'a una pendiente': [...base, { ruta: '/a/', accion: '301', destino: '/home/', spec: '001', nota: '' }],
     'a una que no está': [...base, { ruta: '/a/', accion: '301', destino: '/no-esta/', spec: '001', nota: '' }],
@@ -466,21 +515,23 @@ test('§3.2 · un 301 a una dirección pendiente, que no está o con una ruta fu
   for (const [nombre, mapa] of Object.entries(casos)) assert.equal(construirConMapa(mapa).ok, false, nombre);
 });
 
-test('CA-27 · .htaccess lleva ErrorDocument 404 /404.html y cada regla es RedirectMatch 301 ^…/?$', () => {
+test('CA-27 · .htaccess lleva ErrorDocument 404 /404.html y cada regla es RedirectMatch 301 ^…/?$ (o 302, las inglesas de 2020 con el inglés inactivo) (con la 004)', () => {
   const lineas = lineasDe('.htaccess');
   assert.ok(lineas.includes('ErrorDocument 404 /404.html'));
   for (const l of lineas.filter((x) => x !== 'ErrorDocument 404 /404.html')) {
-    assert.match(l, /^RedirectMatch 301 \^\/[a-z0-9\-/\\.]*\/\?\$ \/[a-z0-9\-/.]*$/, l);
+    assert.match(l, /^RedirectMatch 30[12] \^\/[a-z0-9\-/\\.]*\/\?\$ \/[a-z0-9\-/.]*$/, l);
   }
 });
 
-test('§3.2 · _redirects lleva la forma con barra y sin barra de cada 301', () => {
+test('§3.2 · _redirects lleva la forma con barra y sin barra de cada 301, a su destino y con su código (con la 004)', () => {
   const lineas = lineasDe('_redirects');
-  for (const e of mapaUrl().filter((x) => x.accion === '301')) {
-    assert.ok(lineas.includes(`${e.ruta} ${e.destino} 301`), `${e.ruta} con barra`);
-    assert.ok(lineas.includes(`${sinBarraFinal(e.ruta)} ${e.destino} 301`), `${e.ruta} sin barra`);
+  const mapa = mapaUrl();
+  for (const e of mapa.filter((x) => x.accion === '301')) {
+    const r = reglaDe(e, mapa);
+    assert.ok(lineas.includes(`${e.ruta} ${r.a} ${r.c}`), `${e.ruta} con barra`);
+    assert.ok(lineas.includes(`${sinBarraFinal(e.ruta)} ${r.a} ${r.c}`), `${e.ruta} sin barra`);
   }
-  for (const l of lineas) assert.match(l, /^\/[a-z0-9\-/.]* \/[a-z0-9\-/.]* 301$/, l);
+  for (const l of lineas) assert.match(l, /^\/[a-z0-9\-/.]* \/[a-z0-9\-/.]* 30[12]$/, l);
 });
 
 test('§3.2 · estaConstruida: /, /aviso-legal/ y /condiciones-de-reserva/ sí; una pagina sin fuente, no (con la 003)', () => {
@@ -518,8 +569,9 @@ test('CA-12 · la piscina dice «1 jun – 20 sep» en el pie de foto y «del 1 
   assert.equal(listaPiscina(html), '60 m², con zona para adultos y para niños, del 1 de junio al 20 de septiembre.');
 });
 
-test('CA-12 · con hasta=09-30 cambian el pie de foto, la lista y datos-casa', () => {
-  const r = construirConCasa((c) => { c.piscina.hasta = '09-30'; });
+test('CA-12 · con hasta=09-30 cambian el pie de foto, la lista y datos-casa (con la 004)', () => {
+  // con la 004: la copia con los idiomas del repo, porque compara su portada con la del repo
+  const r = construirCon('datos/casa.json', (t) => { const c = JSON.parse(t); c.piscina.hasta = '09-30'; return JSON.stringify(c, null, 2); }, { conIdiomas: true });
   assert.ok(r.ok, r.salida);
   const html = leer('index.html', r.dir);
   assert.equal(pieDePiscina(html), 'Piscina de agua salada, 1 jun – 30 sep');
@@ -664,7 +716,7 @@ test('§3.1.7 · la marca de la cortina es la misma en el <head>, en main.js y e
   for (const s of LEGALES) assert.doesNotMatch(leer(`${s}/index.html`), /id="cortina"/, `${s}: las interiores nunca llevan cortina`);
 });
 
-test('§3.1.4 bis · main.js ya no tiene cabecera, menú, cookies, barra ni carrusel; las rutas propias del JS salen de data-raiz (con la 003)', () => {
+test('§3.1.4 bis · main.js ya no tiene cabecera, menú, cookies, barra ni carrusel; las rutas propias del JS salen de data-raiz (con la 003) (con la 004)', () => {
   const main = leer('js/main.js');
   for (const s of ["'#cab'", "'#menu-btn'", "'#cookies'", "'#ck-si'", "'#barra'", "'pointerdown'", "'#leyendas-lista'", "'#regla'", "new Lenis"]) {
     assert.ok(!main.includes(s), `main.js no debería tener ${s}`);
@@ -678,8 +730,9 @@ test('§3.1.4 bis · main.js ya no tiene cabecera, menú, cookies, barra ni carr
   }
   assert.match(leer('js/main.js'), /`\$\{R\}img\/fotos\//);
   assert.match(leer('js/pico3d.js'), /raiz \+ 'img\/terreno\/'/);
-  // con la 003: el enlace que pinta reserva.js es el «Más información» de la nota de consentimiento, a Cookies
-  assert.match(leer('js/reserva.js'), /href="\{cookies\}"[^\n]*cookies: R \+ 'cookies\/'/);
+  // con la 003: el enlace que pinta reserva.js es el «Más información» de la nota de consentimiento, a Cookies;
+  // con la 004 (§3.6), a la de su idioma: data-raiz-idioma + data-ruta-cookies, sin la ruta escrita en el JS
+  assert.match(leer('js/reserva.js'), /href="\{cookies\}"[^\n]*cookies: RI \+ rutas\.cookies/);
 });
 
 // T07 · t() y el script de cadenas
@@ -825,7 +878,7 @@ test('CA-13 · /tu-habitacion/ tiene las cinco fichas, sin precio, y cada «Ver 
   assert.equal((/<ul class="nombres__lista">([\s\S]*?)<\/ul>/.exec(html) || ['', ''])[1].match(/<picture /g).length, 9, 'los nueve nombres (Patricia, 2026-11-18)');
 });
 
-test('§3.1.10 · /tu-habitacion/ usa la plantilla: portadilla, «¿Te quedas?», cabecera, pie y cookies comunes (con la 002: description definitiva)', () => {
+test('§3.1.10 · /tu-habitacion/ usa la plantilla: portadilla, «¿Te quedas?», cabecera, pie y cookies comunes (con la 002: description definitiva; con la 004: <html> con data-raiz-idioma y data-ruta-*)', () => {
   const html = leer('tu-habitacion/index.html');
   assert.match(html, /<title>Tu habitación · Casa de Casal<\/title>/);
   // la description provisional («Tu habitación · Casa de Casal») pasa a la definitiva de la 002 §3.3 (CA-13)
@@ -835,7 +888,7 @@ test('§3.1.10 · /tu-habitacion/ usa la plantilla: portadilla, «¿Te quedas?»
   assert.match(html, /<section class="te-quedas clara"[\s\S]*?¿Te <em>quedas<\/em>\?[\s\S]*?href="tel:\+34698148323"[\s\S]*?<a class="btn btn--oro" href="\.\.\/#reserva">Ver disponibilidad<\/a>/);
   for (const nombre of Object.keys(BLOQUES)) assert.equal(bloque(html, nombre, 'tu-habitacion'), bloque(leer('index.html'), nombre, 'index.html'), nombre);
   assert.match(html, /<a href="\.\.\/tu-habitacion\/" aria-current="page">Habitaciones<\/a>/);
-  assert.match(html, /<html lang="es" data-raiz="\.\.\/" class="cortina-fuera">/, 'sin cortina en una página interior');
+  assert.match(html, htmlEs('../', ' class="cortina-fuera"'), 'sin cortina en una página interior');
 });
 
 test('T08 · ningún id de <main> se repite entre la portada y /tu-habitacion/', () => {
@@ -1253,7 +1306,7 @@ test('CA-16 · el Pico de la portada tiene «Saber más» a pico-sacro-v2/ y no 
   assert.match(leer('js/main.js'), /import\('\.\/pico3d\.js'\)/, 'el 3D sigue en la portada');
 });
 
-test('CA-16 · /pico-sacro-v2/ tiene las leyendas con su lista (con la 002: en el HTML)', () => {
+test('CA-16 · /pico-sacro-v2/ tiene las leyendas con su lista (con la 002: en el HTML; con la 004: <html> con data-raiz-idioma y data-ruta-*)', () => {
   assert.ok(existe('pico-sacro-v2/index.html'), 'falta pico-sacro-v2/index.html');
   const html = leer('pico-sacro-v2/index.html');
   assert.match(html, /<section class="portadilla oscura"[\s\S]*?<p class="eti">El Pico Sacro<\/p>\s*<h1 class="tit" id="portadilla-tit" data-partir>El monte de <em>la Reina Lupa<\/em><\/h1>/);
@@ -1269,7 +1322,7 @@ test('CA-16 · /pico-sacro-v2/ tiene las leyendas con su lista (con la 002: en e
   assert.deepEqual(scriptsDe(html), JS_INTERIOR);
   assert.match(leer('js/comun.js'), /\(function leyendas\(\) \{\s*const lista = \$\('#leyendas-lista'\), hojas = \$\('#leyendas-hojas'\);\s*if \(!lista \|\| !hojas\) return;/);
   assert.match(html, /<a href="\.\.\/pico-sacro-v2\/" aria-current="page">El Pico<\/a>/);
-  assert.match(html, /<html lang="es" data-raiz="\.\.\/" class="cortina-fuera">/, 'sin cortina en una página interior');
+  assert.match(html, htmlEs('../', ' class="cortina-fuera"'), 'sin cortina en una página interior');
   for (const nombre of Object.keys(BLOQUES)) assert.equal(bloque(html, nombre, 'pico-sacro-v2'), bloque(leer('index.html'), nombre, 'index.html'), nombre);
 });
 
@@ -1465,7 +1518,7 @@ function compruebaAlrededores(html, prefijo, construidas, rel) {
   }
 }
 
-test('CA-17 · la portada y /entorno/ llevan el mapa, la lista accesible y sus enlaces (con la 002: <title> definitivo)', () => {
+test('CA-17 · la portada y /entorno/ llevan el mapa, la lista accesible y sus enlaces (con la 002: <title> definitivo; con la 004: <html> con data-raiz-idioma y data-ruta-*)', () => {
   // las páginas de sitios construidas (con la 002 van saliendo en T16-T17)
   const construidas = new Set(leerJSON('datos/alrededores.json').sitios.map((s) => s.slug).filter((slug) => slug && estaConstruida(`/${slug}/`)));
   for (const slug of ['pico-sacro-v2', 'ruta-molinos-vedra-v2', 'fervenza-del-rio-toxa-v2']) assert.ok(construidas.has(slug), `${slug} tiene página`);
@@ -1484,7 +1537,7 @@ test('CA-17 · la portada y /entorno/ llevan el mapa, la lista accesible y sus e
   assert.match(entorno, /<figure class="alr-mapa alr-mapa--grande">/, 'el mapa, en grande');
   assert.match(entorno, /<h3 id="pere-tit">Si haces el Camino<\/h3>/);
   assert.match(entorno, /<a href="\.\.\/entorno\/" aria-current="page">Entorno<\/a>/);
-  assert.match(entorno, /<html lang="es" data-raiz="\.\.\/" class="cortina-fuera">/, 'sin cortina en una página interior');
+  assert.match(entorno, htmlEs('../', ' class="cortina-fuera"'), 'sin cortina en una página interior');
   for (const nombre of Object.keys(BLOQUES)) assert.equal(bloque(entorno, nombre, 'entorno'), bloque(portada, nombre, 'index.html'), nombre);
 });
 
@@ -1516,15 +1569,18 @@ test('CA-17 · un sitio cuya página se construye pasa a ser enlace en la lista 
   assert.equal((entorno.match(/<a class="alr-mapa__marca" href="\.\.\/pazo-de-oca-v2\/"/g) || []).length, 2);
 });
 
-test('CA-19 · en /entorno/ ningún enlace lleva a una página no construida', () => {
+test('CA-19 · en /entorno/ ningún enlace lleva a una página no construida (con la 004: los del selector, a la misma página en su idioma)', () => {
   const html = leer('entorno/index.html');
   const enlaces = [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+  // con la 004 (§3.2 y §3.5): una ruta de /en/ o /fr/ cuenta como su entrada castellana
+  const mapa = leerJSON('datos/mapa-url.json');
+  const castellana = (ruta) => (mapa.find((x) => Object.values(x.rutas || {}).includes(ruta)) || { ruta }).ruta;
   let propios = 0;
   for (const h of enlaces) {
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(h) || h.startsWith('#')) continue;   // fuera de la web, teléfono, correo o la misma página
     const ruta = new URL(h, 'https://casa.test/entorno/').pathname;
     propios++;
-    assert.ok(estaConstruida(ruta), `${h} → ${ruta}: no es una página construida`);
+    assert.ok(estaConstruida(castellana(ruta)), `${h} → ${ruta}: no es una página construida`);
     const salida = ruta === '/' ? 'index.html' : ruta.slice(1) + (ruta.endsWith('/') ? 'index.html' : '');
     assert.ok(existe(salida), `${h}: falta ${salida}`);
   }
@@ -1903,11 +1959,11 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
     ['/reservas.html', '301', '/reserva-aqui/', '003'],
     ['/casapequena/reservas.html', '301', '/reserva-aqui/', '003'],
   ];
-  test('CA-3 · mapa-url.json: 58 entradas (23 301, 4 nueva, 7 pendiente, 24 pagina) y las once de §3.2; .htaccess 23 RedirectMatch (con la 003)', () => {
+  test('CA-3 · mapa-url.json: 58 entradas (30 301, 4 nueva, 24 pagina y ninguna pendiente) y las once de §3.2; .htaccess 30 RedirectMatch 301 con el inglés activo, y 23 + 7 302 con él inactivo (con la 003) (con la 004)', () => {
     const mapa = mapaUrl();
     assert.equal(mapa.length, 58);
     const cuenta = (a) => mapa.filter((e) => e.accion === a).length;
-    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 23, nueva: 4, pendiente: 7, pagina: 24 });
+    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 30, nueva: 4, pendiente: 0, pagina: 24 });
     assert.deepEqual(validarMapa(mapa), []);
     for (const [ruta, accion, destino, spec] of ONCE) {
       const e = mapa.find((x) => x.ruta === ruta);
@@ -1920,8 +1976,9 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       assert.ok(e.nota, `${ruta}: con su nota`);
     }
     assert.equal(mapa.find((x) => x.ruta === '/nuestro-camino/').nota, 'La historia de Patricia');
-    assert.equal(lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch 301 ')).length, 23);
-    // las líneas de _redirects (44 según la 003): en «003 §3.6 · _redirects…» (C-33)
+    const htaccess = lineasDe('.htaccess');
+    assert.deepEqual([htaccess.filter((l) => l.startsWith('RedirectMatch 301 ')).length, htaccess.filter((l) => l.startsWith('RedirectMatch 302 ')).length], inglesActivo() ? [30, 0] : [23, 7]);
+    // las líneas de _redirects (58, o 44 + 14 con el inglés inactivo): en «003 §3.6 · _redirects…» (C-33)
   });
 
   // T04 · CA-5, CA-6, CA-8 y «Sigue leyendo» (§3.5)
@@ -1931,10 +1988,11 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
   const construidasDe = (g, dir = RAIZ) => g.paginas.filter((p) => estaConstruida(`/${p.slug}/`, dir));
   const ARRIBA = ['tu-habitacion', 'pico-sacro-v2', 'entorno'];   // ya en los siete enlaces del menú
   const slugsDe = (trozo, rel) => enlacesDe(trozo).map((a) => slugDeRuta(rutaDe(a.href, rel) || '')).filter(Boolean);
-  test('CA-5 · pie y menú móvil: los dos grupos con solo las construidas y en su orden (el menú sin Habitaciones, El Pico ni Entorno); aria-current en el enlace propio', () => {
+  test('CA-5 · pie y menú móvil: los dos grupos con solo las construidas y en su orden (el menú sin Habitaciones, El Pico ni Entorno); aria-current en el enlace propio (con la 004)', () => {
     const gs = grupos();
     for (const rel of paginasGeneradas().filter((r) => r !== '404.html')) {   // el 404 no lleva cabecera, menú ni pie
-      const html = leer(rel);
+      // con la 004 (§3.5): el selector de idioma del menú y del pie no es de ningún grupo
+      const html = leer(rel).replace(/<nav class="idiomas"[\s\S]*?<\/nav>/g, '');
       const pie = (/<footer class="pie"[\s\S]*?<\/footer>/.exec(html) || [''])[0];
       const menu = (/<div class="menu-movil"[\s\S]*?\n<\/div>/.exec(html) || [''])[0];
       assert.ok(pie && menu, `${rel}: pie y menú móvil`);
@@ -1964,12 +2022,14 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       }
     }
   });
-  test('CA-6 · la cabecera de escritorio es idéntica a la de la 001 (salvo {{raiz}} y aria-current)', () => {
+  test('CA-6 · la cabecera de escritorio es idéntica a la de la 001 (salvo {{raiz}}, aria-current y el selector de idioma) (con la 004)', () => {
     const ref = normalizar(RE_CABECERA.exec(deGit('index.html'))[0]);
+    // con la 004 (§3.5): el selector de idioma va detrás de «Reservar» si hay otro idioma activo
+    const sinSelector = (s) => s.replace(/\n[ \t]*<nav class="idiomas"[\s\S]*?<\/nav>(?=\n)/, '');
     for (const rel of paginasGeneradas().filter((r) => r !== '404.html')) {
       const m = RE_CABECERA.exec(leer(rel));
       assert.ok(m, `${rel}: sin cabecera`);
-      assert.equal(normalizar(m[0]), ref, `${rel}: la cabecera de escritorio ha cambiado`);
+      assert.equal(normalizar(sinSelector(m[0])), ref, `${rel}: la cabecera de escritorio ha cambiado`);
     }
   });
   test('CA-8 · paginas.json con un slug que no existe, uno que no es pagina, uno repetido o una página de la 002 construida sin grupo hace fallar la construcción', () => {
@@ -2041,14 +2101,15 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       assert.ok(r.ok, `${rel}: la regla del href a mano no mira la portada ni los parciales:\n${r.salida}`);
     }
   });
-  test('CA-4 · (construcción) ningún href interno de los HTML generados lleva a una dirección 301, pendiente o sin construir', () => {
+  test('CA-4 · (construcción) ningún href interno de los HTML generados lleva a una dirección 301, pendiente o sin construir (con la 004: los enlaces a /en/ y /fr/ valen por las `rutas` de su entrada)', () => {
     const mapa = mapaUrl();
     const malas = [];
     for (const rel of paginasGeneradas().filter((r) => r !== '404.html')) {
       for (const m of leer(rel).matchAll(/\bhref="([^"]*)"/g)) {
         const r = rutaDe(desentidades(m[1]), rel);
         if (!r || /\.(css|js|png|jpe?g|webp|avif|svg|ico|json|webmanifest|pdf|xml|txt)$/i.test(r)) continue;
-        const e = mapa.find((x) => x.ruta === r || x.ruta === r + '/');
+        // con la 004 (§3.2): el selector y los hreflang llevan a la ruta traducida de la misma entrada
+        const e = mapa.find((x) => x.ruta === r || x.ruta === r + '/' || Object.values(x.rutas || {}).some((t) => t === r || t === r + '/'));
         if (!e) { malas.push(`${rel}: ${m[1]} (${r}) no está en el mapa`); continue; }
         if (e.accion === '301' || e.accion === 'pendiente') malas.push(`${rel}: ${m[1]} lleva a un ${e.accion}`);
         else if (!estaConstruida(e.ruta, RAIZ, mapa)) malas.push(`${rel}: ${m[1]} lleva a una sin construir`);
@@ -2798,7 +2859,7 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
   /* ================= T08 · confirmacion.html ================= */
 
   // T08 · CA-13 (build)
-  test('003 CA-13 · confirmacion.html en la raíz (no confirmacion/), con noindex, su description, título, frase con enlace a Privacidad y #mrplan-cesta con su clase; ninguna página la enlaza', () => {
+  test('003 CA-13 · confirmacion.html en la raíz (no confirmacion/), con noindex, su description, título, frase con enlace a Privacidad y #mrplan-cesta con su clase; ninguna página la enlaza (con la 004: salvo data-ruta-confirmacion de <html>)', () => {
     assert.ok(existe(CONFIRMACION), 'falta confirmacion.html en la raíz');
     assert.ok(!existe('confirmacion/index.html'), 'es un fichero, no una carpeta');
     const html = leer(CONFIRMACION);
@@ -2817,7 +2878,9 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
     for (const rel of paginas003()) {
       const h = leer(rel);
       assert.doesNotMatch(h, /href="[^"]*confirmacion/, `${rel}: enlaza a confirmacion.html`);
-      assert.ok(!h.replace(/<script\b[\s\S]*?<\/script>/gi, '').includes('confirmacion.html'), `${rel}: nombra confirmacion.html`);
+      // con la 004, salvo el data-ruta-confirmacion de <html>, que es para mrplan.js (004 §3.4)
+      const sinHtml = h.replace(/<html\b[^>]*>/i, (m) => m.replace(/\sdata-ruta-confirmacion="confirmacion\.html"/, ''));
+      assert.ok(!sinHtml.replace(/<script\b[\s\S]*?<\/script>/gi, '').includes('confirmacion.html'), `${rel}: nombra confirmacion.html`);
     }
   });
 
@@ -2906,20 +2969,24 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
   });
 
   // T09 · §3.6
-  test('003 §3.6 · mapa-url.json: 58 entradas (23 301, 4 nueva, 7 pendiente, 24 pagina); .htaccess 23 RedirectMatch', () => {
+  test('003 §3.6 · mapa-url.json: 58 entradas (30 301, 4 nueva, 24 pagina, ninguna pendiente); .htaccess 23 RedirectMatch 301 (desde la 004, 30 con el inglés activo) (con la 004)', () => {
     const mapa = mapaUrl();
     assert.equal(mapa.length, 58);
     const cuenta = (a) => mapa.filter((e) => e.accion === a).length;
-    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 23, nueva: 4, pendiente: 7, pagina: 24 });
+    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 30, nueva: 4, pendiente: 0, pagina: 24 });
     assert.deepEqual(validarMapa(mapa), []);
-    assert.equal(lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch 301 ')).length, 23);
+    assert.equal(lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch 301 ')).length, inglesActivo() ? 30 : 23);
     // la nota nueva de /confirmacion.html (delta a la 001 §3.2)
     assert.equal(mapa.find((e) => e.ruta === '/confirmacion.html').nota, 'Vuelta de Mr Plan: cesta, datos y pago');
   });
   // C-33.1 (2026-11-19): 44 líneas 301; las dos rutas de fichero (/reservas.html y
   // /casapequena/reservas.html) no llevan la forma «/x.html/». .htaccess sí lleva las 23.
-  test('003 §3.6 · _redirects 44 líneas 301 (C-33)', () => {
-    assert.equal(lineasDe('_redirects').filter((l) => /\s301$/.test(l.trim())).length, 44);
+  // Desde la 004 son 58 con el inglés activo: dos líneas por cada inglesa de 2020, que
+  // con él inactivo salen como 302 (44 + 14).
+  test('003 §3.6 · _redirects 44 líneas 301 (C-33) (desde la 004, 58 con el inglés activo, y 14 302 con él inactivo) (con la 004)', () => {
+    const lineas = lineasDe('_redirects').map((l) => l.trim());
+    const n = (re) => lineas.filter((l) => re.test(l)).length;
+    assert.deepEqual([n(/\s301$/), n(/\s302$/)], inglesActivo() ? [58, 0] : [44, 14]);
   });
 
   /* ================= T10 · cookies, privacidad, aviso legal y accesibilidad ================= */

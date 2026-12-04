@@ -23,6 +23,7 @@
       ".gablete__foto",
       ".hero",
       ".hero [data-partir]",
+      ".idiomas a[hreflang]",
       ".lados__pest",
       ".motor__meses .mes",
       ".pie__marca",
@@ -160,6 +161,7 @@
       "text"
     ],
     "eventos": [
+      "auxclick",
       "change",
       "click",
       "end",
@@ -223,11 +225,10 @@
     ],
     "url": [
       "${…}img/fotos/${…}-${…}.jpg",
+      "&hl=",
       "&z=15&output=embed",
       "./pico3d.js",
       "alturas-${…}.bin",
-      "confirmacion.html",
-      "cookies/",
       "foto-1024.jpg",
       "foto-1536.jpg",
       "http://www.w3.org/2000/svg",
@@ -235,7 +236,6 @@
       "https://wa.me/34698148323",
       "https://www.google.com/maps?q=",
       "img/terreno/",
-      "reserva-aqui/?",
       "tel:+34698148323",
       "terreno.json",
       "three",

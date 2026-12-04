@@ -5,6 +5,9 @@
 .legal__texto { padding: clamp(40px, 6vw, 76px) 0 clamp(60px, 8vw, 110px); }
 .legal .env { max-width: 760px; }
 .legal h1 { font-family: var(--letra-tit); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; }
+/* la nota de los legales traducidos, debajo del título (spec 004 §3.7); en castellano no sale */
+.legal__cab .nota-idioma { margin-top: 18px; max-width: 40em; color: var(--cal-3); font-size: .95rem; }
+.legal__cab .nota-idioma a { color: var(--cal); text-underline-offset: .2em; }
 .legal h2 { font-family: var(--letra-tit); font-weight: 400; font-size: 1.8rem; margin: 38px 0 12px; }
 .legal__texto .env > :first-child { margin-top: 0; }
 .legal p, .legal li { margin-bottom: 12px; color: var(--tinta); }

@@ -13,6 +13,10 @@
 
   const raiz = document.documentElement;
   const R = raiz.dataset.raiz || './';            // raíz relativa de la página: toda ruta propia empieza aquí
+  // las páginas, en el idioma de la página (spec 004 §3.6): RI es su portada y cada ruta va
+  // relativa a RI. Las pone la construcción en <html>: ninguna ruta de página escrita en el JS
+  const RI = raiz.dataset.raizIdioma || R;
+  const rutas = { reservas: raiz.dataset.rutaReservas, cookies: raiz.dataset.rutaCookies, confirmacion: raiz.dataset.rutaConfirmacion };
   const idioma = raiz.lang || 'es';
   const hayGSAP = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -310,6 +314,23 @@
     });
   });
 
+  /* ============ selector de idioma (spec 004 §3.5) ============
+     Al pulsar un idioma, el enlace se lleva la consulta y el ancla de la
+     dirección: las fechas pasan a la página de reservas del otro idioma
+     (?llegada=…&noches=…#buscador). Sin JavaScript va a la página sin consulta.
+     No se guarda nada: ni cookies ni almacenamiento. */
+  $$('.idiomas a[hreflang]').forEach((a) => {
+    const base = a.getAttribute('href');
+    const conDireccion = () => {
+      const u = new URL(base, location.href);
+      u.search = location.search;
+      u.hash = location.hash;
+      a.href = u.href;
+    };
+    a.addEventListener('click', conDireccion);
+    a.addEventListener('auxclick', conDireccion);
+  });
+
   /* ============ cookies: un solo aviso y una sola marca para toda la web ============
      En la portada sale al retirarse la cortina (main.js llama a
      CASAL.mostrarCookies); en las demás páginas, al cargar. */
@@ -367,7 +388,9 @@
   if (mapaBtn) mapaBtn.addEventListener('click', () => {
     const marco = document.createElement('iframe');
     const punto = '42.80472,-8.46366';
-    marco.src = 'https://www.google.com/maps?q=' + encodeURIComponent(`${punto} (${t('Casa de Casal')})`) + '&z=15&output=embed';
+    // en inglés y en francés, el mapa en el idioma de la página (spec 004 §3.4); en castellano, como siempre
+    const hl = /^es\b/i.test(idioma) ? '' : '&hl=' + idioma.slice(0, 2).toLowerCase();
+    marco.src = 'https://www.google.com/maps?q=' + encodeURIComponent(`${punto} (${t('Casa de Casal')})`) + '&z=15&output=embed' + hl;
     marco.loading = 'lazy';
     marco.title = t('Mapa con Casa de Casal en Lestedo');
     marco.referrerPolicy = 'no-referrer-when-downgrade';
@@ -384,7 +407,7 @@
   })();
 
   window.CASAL = {
-    t, mayus, idioma, R, $, $$, f, limitar, svgEl, hayGSAP, quieto, fino, motion,
+    t, mayus, idioma, R, RI, rutas, $, $$, f, limitar, svgEl, hayGSAP, quieto, fino, motion,
     get lenis() { return lenis; },
     irA, anclar, carrusel, mostrarCookies, verMando,
   };

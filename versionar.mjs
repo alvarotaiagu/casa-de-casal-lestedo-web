@@ -1,7 +1,8 @@
 /* Pone ?v=<huella> a los CSS y JS propios de cada HTML generado, para que
    GitHub Pages no sirva ficheros viejos de la cache del navegador tras un cambio.
-   Recorre los .html de la raíz (no los *.src.html) y los <carpeta>/index.html,
-   y entiende css/…, ./css/… y ../css/… (lo mismo con js/). El mismo fichero
+   Recorre los .html de la raíz (no los *.src.html), los <carpeta>/index.html y
+   todos los .html de en/ y fr/ (también su confirmacion.html, spec 004), y
+   entiende css/…, ./css/…, ../css/… y ../../css/… (lo mismo con js/). El mismo fichero
    lleva la misma huella en todas las páginas.
    Solo toca los atributos href= y src= (nunca texto suelto que se parezca). */
 import fs from 'node:fs';
@@ -12,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 // carpetas que no son páginas: fuentes, parciales, recursos y lo que no se publica
 const NO_PAGINAS = new Set(['.git', 'node_modules', 'pruebas', 'paginas', 'parciales', 'specs', 'scripts', 'css', 'js', 'img', 'marca', 'datos']);
+// las carpetas de los idiomas: además de los index.html, su confirmacion.html (spec 004 §3.3, punto 1)
+const IDIOMAS = new Set(['en', 'fr']);
 const huellas = new Map();
 
 function huella(abs) {
@@ -27,7 +30,7 @@ function paginas(dir = RAIZ, lista = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const f = path.join(dir, e.name);
     if (e.isDirectory()) { if (!NO_PAGINAS.has(e.name) && !e.name.startsWith('.')) paginas(f, lista); }
-    else if (dir === RAIZ ? e.name.endsWith('.html') && !e.name.endsWith('.src.html') : e.name === 'index.html') lista.push(f);
+    else if (dir === RAIZ || IDIOMAS.has(path.relative(RAIZ, dir)) ? e.name.endsWith('.html') && !e.name.endsWith('.src.html') : e.name === 'index.html') lista.push(f);
   }
   return lista;
 }

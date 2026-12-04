@@ -13,7 +13,10 @@
        href="{{raiz}}<slug>/…" a una entrada con spec exactamente 002 o 003:
        va por {{enlace:…}}.
        La portada, los parciales y lo que generan las directivas quedan
-       fuera de esta regla: ya deciden con estaConstruida. */
+       fuera de esta regla: ya deciden con estaConstruida. También el enlace
+       de una página a sí misma con data-idioma-fijo="es" (la nota de las
+       condiciones de reserva traducidas, spec 004 §3.7): {{enlace:…}} no
+       lleva sus atributos, y la página existe porque es ella. */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { estaConstruida } from './mapa-url.mjs';
@@ -29,7 +32,10 @@ const linea = (texto, i) => texto.slice(0, i).split('\n').length;
 /* Errores de la regla del href escrito a mano, en la fuente cruda de una página de paginas/. */
 export function hrefsAMano(fuente, src, mapa) {
   const errores = [];
+  const propio = path.basename(src).replace(/\.src\.html$/, '');
   for (const m of fuente.matchAll(RE_HREF_A_MANO)) {
+    const etiqueta = fuente.slice(fuente.lastIndexOf('<', m.index), fuente.indexOf('>', m.index) + 1);
+    if (m[1] === propio && /\sdata-idioma-fijo=["']es["']/.test(etiqueta)) continue;   // spec 004 §3.7: la nota, a su propia página en castellano
     const e = entradaDe(mapa, m[1]);
     if (e && SPECS_POR_ENLACE.has(e.spec)) {
       errores.push(`${src}: l. ${linea(fuente, m.index)}: href a mano a /${m[1]}/ (spec ${e.spec}); escríbelo {{enlace:${m[1]}|…}}`);

@@ -2,3 +2,6 @@
 pruebas/
 node_modules/
 PENDIENTES.md
+
+# spec 004: las listas de traducir.mjs --faltan (de trabajo, no son la web)
+traducciones/faltan-*.json

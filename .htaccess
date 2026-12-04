@@ -12,6 +12,13 @@ RedirectMatch 301 ^/declaracion-de-privacidad-ue/?$ /privacidad/
 RedirectMatch 301 ^/politica-de-cookie-ue/?$ /cookies/
 RedirectMatch 301 ^/condiciones-de-uso-privacidad-y-cookies/?$ /aviso-legal/
 RedirectMatch 301 ^/descargo-de-responsabilidad/?$ /aviso-legal/
+RedirectMatch 301 ^/home/?$ /en/
+RedirectMatch 301 ^/prices/?$ /en/rooms/
+RedirectMatch 301 ^/sourrandings/?$ /en/surroundings/
+RedirectMatch 301 ^/contact/?$ /en/contact/
+RedirectMatch 301 ^/amenities/?$ /en/amenities/
+RedirectMatch 301 ^/experiences/?$ /en/experiences/
+RedirectMatch 301 ^/terms-of-use-privacy-and-cookies/?$ /en/legal-notice/
 RedirectMatch 301 ^/entorno/ruta-dos-muinos/?$ /ruta-molinos-vedra-v2/
 RedirectMatch 301 ^/entorno/monasterio-carboeiro/?$ /monasterio-de-carboeiro-v2/
 RedirectMatch 301 ^/entorno/pazo-ortigueira/?$ /pazo-de-ortigueira-v2/

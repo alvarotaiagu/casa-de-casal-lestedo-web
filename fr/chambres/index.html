@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr" data-raiz="../../" data-raiz-idioma="../" data-ruta-reservas="reserver/" data-ruta-cookies="cookies/" data-ruta-confirmacion="confirmacion.html" class="cortina-fuera">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Votre chambre · Casa de Casal</title>
+<meta name="description" content="Nous avons la chambre parfaite pour vous. Toutes ont télévision, sèche-cheveux, produits d’accueil personnalisés, serviettes moelleuses et wifi.">
+<meta name="theme-color" content="#121a24">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:title" content="Votre chambre · Casa de Casal">
+<meta property="og:description" content="Nous avons la chambre parfaite pour vous. Toutes ont télévision, sèche-cheveux, produits d’accueil personnalisés, serviettes moelleuses et wifi.">
+<meta property="og:image" content="../../img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- script bloqueante: clases antes del primer pintado -->
+<script>
+(function (d) {
+  var h = d.documentElement;
+  h.classList.add('js');
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('revision')) {
+      h.classList.add('revision');
+      if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+    }
+  } catch (e) {}
+  // la cortina de la portada, una vez por sesión y nunca si se llega con ancla
+  // (spec 001 §3.1.7): sin ella antes del primer pintado. Si sessionStorage
+  // falla, sale como siempre. main.js guarda la marca al terminar la cortina.
+  try {
+    if (location.hash.length > 1 || sessionStorage.getItem('cdc-cortina')) h.classList.add('cortina-fuera');
+  } catch (e) {}
+  // red de seguridad por si main.js no llega: la cortina se va sola
+  window.__redCortina = setTimeout(function () { h.classList.add('cortina-fuera'); }, 6500);
+})(document);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../../css/estilos.css?v=15a5c09d">
+<link rel="icon" href="../../marca/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../marca/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.json">
+<noscript><style>.cortina{display:none!important}</style></noscript>
+<script type="application/json" id="datos-casa">{"piscina":{"desde":"06-01","hasta":"09-20"},"temporadas":{"habitaciones":{"desde":"04-01","hasta":"10-31","nota":"Habitaciones con desayuno"},"entera":{"desde":"11-01","hasta":"03-31","nota":"La casa grande entera, bajo petición","plazas":22}},"reservas":{"solo_anyo_en_curso":true,"abre_online":null,"cerrada":["12-24","12-25","12-31"],"noches_max":90},"notas":{"booking":{"nota":9.6,"recuento":302,"mirado":"2026-10-16"},"google":{"nota":4.9,"recuento":315,"mirado":"2026-10-16"},"tripadvisor":{"nota":4.7,"recuento":79,"mirado":"2026-10-16"}}}</script>
+<link rel="alternate" hreflang="es" href="../../tu-habitacion/">
+<link rel="alternate" hreflang="en" href="../../en/rooms/">
+<link rel="alternate" hreflang="fr" href="../../fr/chambres/">
+<link rel="alternate" hreflang="x-default" href="../../tu-habitacion/">
+</head>
+<body>
+
+<a class="saltar" href="#principal">Aller au contenu</a>
+
+<!-- ============ cabecera: el tejado se dora al leer ============ -->
+<header class="cab" id="cab">
+  <div class="cab__in">
+    <a class="cab__marca" href="../#principal" aria-label="Casa de Casal, page d’accueil">
+      <img class="cab__logo cab__logo--blanco" src="../../marca/logo-blanco-300.png" alt="" width="300" height="162">
+      <img class="cab__logo cab__logo--oro" src="../../marca/logo-oro-300.png" alt="" width="300" height="162">
+    </a>
+    <span class="cab__lectura" aria-hidden="true"><img src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"><img class="lleno" src="../../marca/tejado-oro-120.png" alt="" width="120" height="117"></span>
+    <nav class="cab__nav" aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/" aria-current="page">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a>
+    </nav>
+    <a class="btn btn--oro cab__cta" href="../#reserva">Réserver</a>
+    <nav class="idiomas" aria-label="Langue"><a href="../../tu-habitacion/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/rooms/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span class="vh">Menu</span><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" aria-hidden="true">
+  <!-- la lista se desplaza; el teléfono queda fijo al pie del panel (spec 002 §3.5) -->
+  <div class="menu-movil__lista" data-lenis-prevent>
+    <nav aria-label="Sections">
+      <a href="../#casa">La maison</a> <a href="../chambres/" aria-current="page">Chambres</a> <a href="../#finca">Le domaine</a> <a href="../pico-sacro/">Le Pico</a> <a href="../environs/">Alentours</a> <a href="../#llegar">Accès</a> <a href="../#reserva">Réserver</a>
+    </nav>
+    <div class="menu-movil__grupos">
+      <p class="menu-movil__eti" id="menu-grupo-casa">La maison</p>
+      <ul aria-labelledby="menu-grupo-casa">
+        <li><a href="../casa-pequena/">Casa Pequena</a></li>
+        <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+        <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+        <li><a href="../coins-preferes/">Coins préférés</a></li>
+        <li><a href="../piscine-eau-salee/">Piscine</a></li>
+        <li><a href="../avec-enfants/">Avec des enfants</a></li>
+        <li><a href="../services/">Services</a></li>
+        <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+        <li><a href="../experiences/">Expériences</a></li>
+        <li><a href="../notre-histoire/">Notre histoire</a></li>
+        <li><a href="../contact/">Contact</a></li>
+      </ul>
+      <p class="menu-movil__eti" id="menu-grupo-entorno">Alentours</p>
+      <ul aria-labelledby="menu-grupo-entorno">
+        <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+        <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+        <li><a href="../cascade-du-toxa/">Cascade du Toxa</a></li>
+        <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+        <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+        <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="idiomas" aria-label="Langue"><a href="../../tu-habitacion/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/rooms/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+  <p class="menu-movil__tel"><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</p>
+</div>
+
+<main id="principal">
+
+<!-- ============ portadilla de una página interior (spec 001 §3.1.10) ============
+     Lee del comentario de datos de la página («pagina»): eti, h1 (con
+     *cursiva*), foto (nombre de img/fotos/fotos.json) y foto_alt. -->
+<section class="portadilla oscura" aria-labelledby="portadilla-tit">
+  <div class="env portadilla__in">
+    <div class="portadilla__txt">
+      <p class="eti">Chambres</p>
+      <h1 class="tit" id="portadilla-tit" data-partir>Votre <em>chambre</em></h1>
+    </div>
+    <figure class="portadilla__foto gable"><picture data-foto="hab-mouros"><source type="image/avif" srcset="../../img/fotos/hab-mouros-480.avif 480w, ../../img/fotos/hab-mouros-800.avif 800w, ../../img/fotos/hab-mouros-1200.avif 1200w, ../../img/fotos/hab-mouros-1600.avif 1600w, ../../img/fotos/hab-mouros-2200.avif 2200w" sizes="(max-width: 899px) 100vw, 50vw"><source type="image/webp" srcset="../../img/fotos/hab-mouros-480.webp 480w, ../../img/fotos/hab-mouros-800.webp 800w, ../../img/fotos/hab-mouros-1200.webp 1200w, ../../img/fotos/hab-mouros-1600.webp 1600w, ../../img/fotos/hab-mouros-2200.webp 2200w" sizes="(max-width: 899px) 100vw, 50vw"><img src="../../img/fotos/hab-mouros-800.jpg" srcset="../../img/fotos/hab-mouros-480.jpg 480w, ../../img/fotos/hab-mouros-800.jpg 800w, ../../img/fotos/hab-mouros-1200.jpg 1200w, ../../img/fotos/hab-mouros-1600.jpg 1600w, ../../img/fotos/hab-mouros-2200.jpg 2200w" sizes="(max-width: 899px) 100vw, 50vw" width="2200" height="1467" alt="Tête de lit sculptée d’une chambre, reflétée dans un miroir ancien" fetchpriority="high" loading="eager" decoding="async"></picture></figure>
+  </div>
+</section>
+
+<!-- ============ su cita y «Tenemos la habitación perfecta para ti», encima de las fichas (spec 002 §3.4) ============ -->
+<section class="bienvenida clara" id="bienvenida" aria-labelledby="bienvenida-tit">
+  <div class="env bienvenida__in">
+    <blockquote class="cita cita--grande" data-revela><p>« Pas à pas, le chemin s’ouvre devant moi. J’emporte avec moi le souvenir de trésors naturels, de délicieux festins et de bonnes gens. De doux rêves dans des lits moelleux… j’ai dormi comme un roi. Rien de tout cela, je ne l’avais vécu auparavant. »</p></blockquote>
+    <div class="bienvenida__txt">
+      <h2 class="tit" id="bienvenida-tit" data-partir>Nous avons la chambre <em>parfaite pour vous</em></h2>
+      <p>Toutes ont une télévision, un sèche-cheveux, des produits d’accueil personnalisés, des serviettes moelleuses et le wifi. En extra, vous pouvez demander gratuitement un mini-réfrigérateur et un coffret pour les infusions.</p>
+      <p>À vous de choisir : un bain relaxant ou une douche à effet pluie réconfortante.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ los cinco tipos (salen de la portada: spec 001 §3.4.4 y §3.5) ============ -->
+<section class="habs habs--pagina oscura" id="tipos-de-habitacion" aria-labelledby="tipos-tit">
+  <div class="env">
+    <h2 class="vh" id="tipos-tit">Les types de chambre</h2>
+    <ul class="tipos" id="tipos">
+      <li class="tipo" data-tipo="clasica" data-revela>
+        <figure class="gable"><picture data-foto="hab-clasica"><source type="image/avif" srcset="../../img/fotos/hab-clasica-480.avif 480w, ../../img/fotos/hab-clasica-800.avif 800w, ../../img/fotos/hab-clasica-1200.avif 1200w, ../../img/fotos/hab-clasica-1600.avif 1600w, ../../img/fotos/hab-clasica-2200.avif 2200w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><source type="image/webp" srcset="../../img/fotos/hab-clasica-480.webp 480w, ../../img/fotos/hab-clasica-800.webp 800w, ../../img/fotos/hab-clasica-1200.webp 1200w, ../../img/fotos/hab-clasica-1600.webp 1600w, ../../img/fotos/hab-clasica-2200.webp 2200w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><img src="../../img/fotos/hab-clasica-800.jpg" srcset="../../img/fotos/hab-clasica-480.jpg 480w, ../../img/fotos/hab-clasica-800.jpg 800w, ../../img/fotos/hab-clasica-1200.jpg 1200w, ../../img/fotos/hab-clasica-1600.jpg 1600w, ../../img/fotos/hab-clasica-2200.jpg 2200w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw" width="2200" height="2200" alt="Chambre Os Mouros : deux lits aux couvre-lits blancs, plafond en bois et un mur de pierre" loading="lazy" decoding="async"></picture></figure>
+        <div class="tipo__txt"><p class="eti">Rez-de-chaussée · sans escaliers</p><h3>Classiques</h3><p>Chambres classiques au rez-de-chaussée. Pensées pour vous, si vous devez éviter de monter des escaliers. C’est ici que se trouve la chambre avec salle de bains adaptée. C’est l’option la plus économique, avec les mêmes services.</p><a class="enlace" href="../?tipo=clasica#reserva">Voir les dates<span class="vh"> : Classiques</span></a></div>
+      </li>
+      <li class="tipo" data-tipo="confort" data-revela>
+        <figure class="gable"><picture data-foto="hab-confort"><source type="image/avif" srcset="../../img/fotos/hab-confort-480.avif 480w, ../../img/fotos/hab-confort-800.avif 800w, ../../img/fotos/hab-confort-1200.avif 1200w, ../../img/fotos/hab-confort-1600.avif 1600w, ../../img/fotos/hab-confort-1920.avif 1920w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><source type="image/webp" srcset="../../img/fotos/hab-confort-480.webp 480w, ../../img/fotos/hab-confort-800.webp 800w, ../../img/fotos/hab-confort-1200.webp 1200w, ../../img/fotos/hab-confort-1600.webp 1600w, ../../img/fotos/hab-confort-1920.webp 1920w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><img src="../../img/fotos/hab-confort-800.jpg" srcset="../../img/fotos/hab-confort-480.jpg 480w, ../../img/fotos/hab-confort-800.jpg 800w, ../../img/fotos/hab-confort-1200.jpg 1200w, ../../img/fotos/hab-confort-1600.jpg 1600w, ../../img/fotos/hab-confort-1920.jpg 1920w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw" width="1920" height="1080" alt="Chambre avec armoire sculptée à la main et lit double" loading="lazy" decoding="async"></picture></figure>
+        <div class="tipo__txt"><p class="eti">Premier étage · vue sur la vallée</p><h3>Confort</h3><p>Grâce à leur situation au premier étage, vous pourrez admirer depuis la fenêtre le magnifique paysage de la vallée de l’Ulla. C’est l’endroit idéal pour les couples plus traditionnels, avec leurs lits doubles de 1,50 m. Murs de pierre et meubles sculptés à la main, dans un style rustique et élégant.</p><a class="enlace" href="../?tipo=confort#reserva">Voir les dates<span class="vh"> : Confort</span></a></div>
+      </li>
+      <li class="tipo" data-tipo="torre" data-revela>
+        <figure class="gable"><picture data-foto="hab-torre"><source type="image/avif" srcset="../../img/fotos/hab-torre-480.avif 480w, ../../img/fotos/hab-torre-675.avif 675w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><source type="image/webp" srcset="../../img/fotos/hab-torre-480.webp 480w, ../../img/fotos/hab-torre-675.webp 675w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><img src="../../img/fotos/hab-torre-675.jpg" srcset="../../img/fotos/hab-torre-480.jpg 480w, ../../img/fotos/hab-torre-675.jpg 675w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw" width="675" height="900" alt="Balcon ouvert avec une petite table, une bouteille de vin et deux verres" loading="lazy" decoding="async"></picture></figure>
+        <div class="tipo__txt"><p class="eti">Premier étage · balcon</p><h3>La Torre</h3><p>Penchez-vous au balcon de la chambre La Torre : l’une des plus belles vues de la maison. Si vous avez besoin d’espace pour dormir, les deux lits de 1,05 m se transforment, grâce au surmatelas de 2,10 × 1,90 m, en un grand lit double où vous perdre. Un lit d’appoint peut être ajouté.</p><a class="enlace" href="../?tipo=torre#reserva">Voir les dates<span class="vh"> : La Torre</span></a></div>
+      </li>
+      <li class="tipo" data-tipo="terraza" data-revela>
+        <figure class="gable"><picture data-foto="hab-terraza"><source type="image/avif" srcset="../../img/fotos/hab-terraza-480.avif 480w, ../../img/fotos/hab-terraza-800.avif 800w, ../../img/fotos/hab-terraza-900.avif 900w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><source type="image/webp" srcset="../../img/fotos/hab-terraza-480.webp 480w, ../../img/fotos/hab-terraza-800.webp 800w, ../../img/fotos/hab-terraza-900.webp 900w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><img src="../../img/fotos/hab-terraza-800.jpg" srcset="../../img/fotos/hab-terraza-480.jpg 480w, ../../img/fotos/hab-terraza-800.jpg 800w, ../../img/fotos/hab-terraza-900.jpg 900w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw" width="900" height="900" alt="Terrasse en bois avec des chaises en fer forgé et une balançoire en osier" loading="lazy" decoding="async"></picture></figure>
+        <div class="tipo__txt"><p class="eti">Premier étage · terrasse de 12 m²</p><h3>Avec terrasse</h3><p>Notre chambre avec terrasse privée de 12 m² est le choix parfait pour profiter des soirées d’été. Décorée de meubles blancs et de quelques touches de vert, c’est la plus lumineuse.</p><a class="enlace" href="../?tipo=terraza#reserva">Voir les dates<span class="vh"> : Avec terrasse</span></a></div>
+      </li>
+      <li class="tipo" data-tipo="familiar" data-revela>
+        <figure class="gable"><picture data-foto="hab-familiar"><source type="image/avif" srcset="../../img/fotos/hab-familiar-480.avif 480w, ../../img/fotos/hab-familiar-800.avif 800w, ../../img/fotos/hab-familiar-1200.avif 1200w, ../../img/fotos/hab-familiar-1600.avif 1600w, ../../img/fotos/hab-familiar-2200.avif 2200w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><source type="image/webp" srcset="../../img/fotos/hab-familiar-480.webp 480w, ../../img/fotos/hab-familiar-800.webp 800w, ../../img/fotos/hab-familiar-1200.webp 1200w, ../../img/fotos/hab-familiar-1600.webp 1600w, ../../img/fotos/hab-familiar-2200.webp 2200w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw"><img src="../../img/fotos/hab-familiar-800.jpg" srcset="../../img/fotos/hab-familiar-480.jpg 480w, ../../img/fotos/hab-familiar-800.jpg 800w, ../../img/fotos/hab-familiar-1200.jpg 1200w, ../../img/fotos/hab-familiar-1600.jpg 1600w, ../../img/fotos/hab-familiar-2200.jpg 2200w" sizes="(max-width: 699px) 92vw, (max-width: 1099px) 45vw, 30vw" width="2200" height="1650" alt="Chambre Pico Sacro : deux lits aux couvre-lits clairs, lustre et plafond en bois" loading="lazy" decoding="async"></picture></figure>
+        <div class="tipo__txt"><p class="eti">Pour 2 adultes et 2 enfants</p><h3>Pico Sacro</h3><p>Si vous voyagez avec de jeunes enfants, la chambre Pico Sacro vous offre l’espace dont vous avez besoin. Elle compte deux lits doubles. 2 adultes et 2 enfants au maximum.</p><a class="enlace" href="../?tipo=familiar#reserva">Voir les dates<span class="vh"> : Pico Sacro</span></a></div>
+      </li>
+    </ul>
+
+    <div class="tabla-envoltura">
+      <table class="tabla-habs">
+        <caption>Les chambres en un coup d’œil</caption>
+        <thead><tr><th scope="col">Type</th><th scope="col">Étage</th><th scope="col">Lits</th><th scope="col">Son atout</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Classiques</th><td>Rez-de-chaussée</td><td>Double</td><td>Sans escaliers ; salle de bains adaptée</td></tr>
+          <tr><th scope="row">Confort</th><td>Premier</td><td>1,50</td><td>Vue sur la vallée de l’Ulla</td></tr>
+          <tr><th scope="row">La Torre</th><td>Premier</td><td>2 × 1,05 (o 2,10)</td><td>Balcon ; lit d’appoint</td></tr>
+          <tr><th scope="row">Avec terrasse</th><td>Premier</td><td>Double</td><td>Terrasse privée de 12 m²</td></tr>
+          <tr><th scope="row">Pico Sacro</th><td>—</td><td>2 lits doubles</td><td>Familiale, 2 + 2</td></tr>
+          <tr><th scope="row">Casa Pequena</th><td>À part</td><td>1,60 × 2,00</td><td>Cuisine et jardin privés</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="nombres" data-revela>
+      <h2>Chaque chambre, une légende</h2>
+      <p class="suave">Les chambres portent les noms des personnages et des légendes des environs.</p>
+      <!-- los nueve nombres, en el orden de sus números (Patricia, 2026-11-18). Reina Lupa, con el Paso de la Reina hasta que llegue su foto -->
+      <ul class="nombres__lista">
+        <li><picture data-foto="hab-encanto"><source type="image/avif" srcset="../../img/fotos/hab-encanto-480.avif 480w, ../../img/fotos/hab-encanto-800.avif 800w, ../../img/fotos/hab-encanto-1200.avif 1200w, ../../img/fotos/hab-encanto-1600.avif 1600w, ../../img/fotos/hab-encanto-1920.avif 1920w" sizes="(max-width: 1099px) 30vw, 130px"><source type="image/webp" srcset="../../img/fotos/hab-encanto-480.webp 480w, ../../img/fotos/hab-encanto-800.webp 800w, ../../img/fotos/hab-encanto-1200.webp 1200w, ../../img/fotos/hab-encanto-1600.webp 1600w, ../../img/fotos/hab-encanto-1920.webp 1920w" sizes="(max-width: 1099px) 30vw, 130px"><img src="../../img/fotos/hab-encanto-800.jpg" srcset="../../img/fotos/hab-encanto-480.jpg 480w, ../../img/fotos/hab-encanto-800.jpg 800w, ../../img/fotos/hab-encanto-1200.jpg 1200w, ../../img/fotos/hab-encanto-1600.jpg 1600w, ../../img/fotos/hab-encanto-1920.jpg 1920w" sizes="(max-width: 1099px) 30vw, 130px" width="1920" height="1080" alt="Serviettes brodées au nom de la maison" loading="lazy" decoding="async"></picture><span>El Encanto</span></li>
+        <li><picture data-foto="hab-torre-camas"><source type="image/avif" srcset="../../img/fotos/hab-torre-camas-480.avif 480w, ../../img/fotos/hab-torre-camas-800.avif 800w, ../../img/fotos/hab-torre-camas-900.avif 900w" sizes="(max-width: 1099px) 30vw, 130px"><source type="image/webp" srcset="../../img/fotos/hab-torre-camas-480.webp 480w, ../../img/fotos/hab-torre-camas-800.webp 800w, ../../img/fotos/hab-torre-camas-900.webp 900w" sizes="(max-width: 1099px) 30vw, 130px"><img src="../../img/fotos/hab-torre-camas-800.jpg" srcset="../../img/fotos/hab-torre-camas-480.jpg 480w, ../../img/fotos/hab-torre-camas-800.jpg 800w, ../../img/fotos/hab-torre-camas-900.jpg 900w" sizes="(max-width: 1099px) 30vw, 130px" width="900" height="600" alt="Deux lits accolés aux couvre-lits en zigzag, mur de pierre et la porte du balcon" loading="lazy" decoding="async"></picture><span>La Torre</span></li>
+        <li><picture data-foto="hab-regulo"><source type="image/avif" srcset="../../img/fotos/hab-regulo-480.avif 480w, ../../img/fotos/hab-regulo-800.avif 800w, ../../img/fotos/hab-regulo-1200.avif 1200w, ../../img/fotos/hab-regulo-1600.avif 1600w, ../../img/fotos/hab-regulo-1920.avif 1920w" sizes="(max-width: 1099px) 30vw, 130px"><source type="image/webp" srcset="../../img/fotos/hab-regulo-480.webp 480w, ../../img/fotos/hab-regulo-800.webp 800w, ../../img/fotos/hab-regulo-1200.webp 1200w, ../../img/fotos/hab-regulo-1600.webp 1600w, ../../img/fotos/hab-regulo-1920.webp 1920w" sizes="(max-width: 1099px) 30vw, 130px"><img src="../../img/fotos/hab-regulo-800.jpg" srcset="../../img/fotos/hab-regulo-480.jpg 480w, ../../img/fotos/hab-regulo-800.jpg 800w, ../../img/fotos/hab-regulo-1200.jpg 1200w, ../../img/fotos/hab-regulo-1600.jpg 1600w, ../../img/fotos/hab-regulo-1920.jpg 1920w" sizes="(max-width: 1099px) 30vw, 130px" width="1920" height="1080" alt="Plateau de petit-déjeuner sur le couvre-lit" loading="lazy" decoding="async"></picture><span>El Régulo</span></li>
+        <li><picture data-foto="hab-coruxa"><source type="image/avif" srcset="../../img/fotos/hab-coruxa-480.avif 480w, ../../img/fotos/hab-coruxa-800.avif 800w, ../../img/fotos/hab-coruxa-1200.avif 1200w, ../../img/fotos/hab-coruxa-1600.avif 1600w, ../../img/fotos/hab-coruxa-2200.avif 2200w" sizes="(max-width: 1099px) 30vw, 130px"><source type="image/webp" srcset="../../img/fotos/hab-coruxa-480.webp 480w, ../../img/fotos/hab-coruxa-800.webp 800w, ../../img/fotos/hab-coruxa-1200.webp 1200w, ../../img/fotos/hab-coruxa-1600.webp 1600w, ../../img/fotos/hab-coruxa-2200.webp 2200w" sizes="(max-width: 1099px) 30vw, 130px"><img src="../../img/fotos/hab-coruxa-800.jpg" srcset="../../img/fotos/hab-coruxa-480.jpg 480w, ../../img/fotos/hab-coruxa-800.jpg 800w, ../../img/fotos/hab-coruxa-1200.jpg 1200w, ../../img/fotos/hab-coruxa-1600.jpg 1600w, ../../img/fotos/hab-coruxa-2200.jpg 2200w" sizes="(max-width: 1099px) 30vw, 130px" width="2200" height="1467" alt="Fenêtre avec rideau et une chaise sculptée" loading="lazy" decoding="async"></picture><span>A Coruxa</span></li>
+        <li><picture data-foto="hab-familiar"><source type="image/avif" srcset="../../img/fotos/hab-familiar-480.avif 480w, ../../img/fotos/hab-familiar-800.avif 800w, ../../img/fotos/hab-familiar-1200.avif 1200w, ../../img/fotos/hab-familiar-1600.avif 1600w, ../../img/fotos/hab-familiar-2200.avif 2200w" sizes="(max-width: 1099px) 30vw, 130px"><source type="image/webp" srcset="../../img/fotos/hab-familiar-480.webp 480w, ../../img/fotos/hab-familiar-800.webp 800w, ../../img/fotos/hab-familiar-1200.webp 1200w, ../../img/fotos/hab-familiar-1600.webp 1600w, ../../img/fotos/hab-familiar-2200.webp 2200w" sizes="(max-width: 1099px) 30vw, 130px"><img src="../../img/fotos/hab-familiar-800.jpg" srcset="../../img/fotos/hab-familiar-480.jpg 480w, ../../img/fotos/hab-familiar-800.jpg 800w, ../../img/fotos/hab-familiar-1200.jpg 1200w, ../../img/fotos/hab-familiar-1600.jpg 1600w, ../../img/fotos/hab-familiar-2200.jpg 2200w" sizes="(max-width: 1099px) 30vw, 130px" width="2200" height="1650" alt="Deux lits aux couvre-lits clairs sous un lustre" loading="lazy" decoding="async"></picture><span>Pico Sacro</span></li>
+        <li><picture data-foto="hab-gigante"><source type="image/avif" srcset="../../img/fotos/hab-gigante-480.avif 480w, ../../img/fotos/hab-gigante-800.avif 800w, ../../img/fotos/hab-gigante-1200.avif 1200w, ../../img/fotos/hab-gigante-1600.avif 1600w, ../../img/fotos/hab-gigante-2200.avif 2200w" sizes="(max-width: 1099px) 30vw, 130px"><source type="image/webp" srcset="../../img/fotos/hab-gigante-480.webp 480w, ../../img/fotos/hab-gigante-800.webp 800w, ../../img/fotos/hab-gigante-1200.webp 1200w, ../../img/fotos/hab-gigante-1600.webp 1600w, ../../img/fotos/hab-gigante-2200.webp 2200w" sizes="(max-width: 1099px) 30vw, 130px"><img src="../../img/fotos/hab-gigante-800.jpg" srcset="../../img/fotos/hab-gigante-480.jpg 480w, ../../img/fotos/hab-gigante-800.jpg 800w, ../../img/fotos/hab-gigante-1200.jpg 1200w, ../../img/fotos/hab-gigante-1600.jpg 1600w, ../../img/fotos/hab-gigante-2200.jpg 2200w" sizes="(max-width: 1099px) 30vw, 130px" width="2200" height="1650" alt="Lit double avec tête de lit en fer forgé, lampe à cinq bras et un bureau blanc" loading="lazy" decoding="async"></picture><span>El Gigante</span></li>
+        <li><picture data-foto="hab-peregrino"><source type="image/avif" srcset="../../img/fotos/hab-peregrino-480.avif 480w, ../../img/fotos/hab-peregrino-800.avif 800w, ../../img/fotos/hab-peregrino-1200.avif 1200w, ../../img/fotos/hab-peregrino-1600.avif 1600w, ../../img/fotos/hab-peregrino-2200.avif 2200w" sizes="(max-width: 1099px) 30vw, 130px"><source type="image/webp" srcset="../../img/fotos/hab-peregrino-480.webp 480w, ../../img/fotos/hab-peregrino-800.webp 800w, ../../img/fotos/hab-peregrino-1200.webp 1200w, ../../img/fotos/hab-peregrino-1600.webp 1600w, ../../img/fotos/hab-peregrino-2200.webp 2200w" sizes="(max-width: 1099px) 30vw, 130px"><img src="../../img/fotos/hab-peregrino-800.jpg" srcset="../../img/fotos/hab-peregrino-480.jpg 480w, ../../img/fotos/hab-peregrino-800.jpg 800w, ../../img/fotos/hab-peregrino-1200.jpg 1200w, ../../img/fotos/hab-peregrino-1600.jpg 1600w, ../../img/fotos/hab-peregrino-2200.jpg 2200w" sizes="(max-width: 1099px) 30vw, 130px" width="2200" height="1467" alt="Sac à dos, bâton et chapeau de pèlerin sur le lit" loading="lazy" decoding="async"></picture><span>El Peregrino</span></li>
+        <li><picture data-foto="pico-paso"><source type="image/avif" srcset="../../img/fotos/pico-paso-480.avif 480w, ../../img/fotos/pico-paso-800.avif 800w, ../../img/fotos/pico-paso-1080.avif 1080w" sizes="(max-width: 1099px) 30vw, 130px"><source type="image/webp" srcset="../../img/fotos/pico-paso-480.webp 480w, ../../img/fotos/pico-paso-800.webp 800w, ../../img/fotos/pico-paso-1080.webp 1080w" sizes="(max-width: 1099px) 30vw, 130px"><img src="../../img/fotos/pico-paso-800.jpg" srcset="../../img/fotos/pico-paso-480.jpg 480w, ../../img/fotos/pico-paso-800.jpg 800w, ../../img/fotos/pico-paso-1080.jpg 1080w" sizes="(max-width: 1099px) 30vw, 130px" width="1080" height="1080" alt="Le Pas de la Reine, sur le Pico Sacro" loading="lazy" decoding="async"></picture><span>Reina Lupa</span></li>
+        <li><picture data-foto="hab-mouros"><source type="image/avif" srcset="../../img/fotos/hab-mouros-480.avif 480w, ../../img/fotos/hab-mouros-800.avif 800w, ../../img/fotos/hab-mouros-1200.avif 1200w, ../../img/fotos/hab-mouros-1600.avif 1600w, ../../img/fotos/hab-mouros-2200.avif 2200w" sizes="(max-width: 1099px) 30vw, 130px"><source type="image/webp" srcset="../../img/fotos/hab-mouros-480.webp 480w, ../../img/fotos/hab-mouros-800.webp 800w, ../../img/fotos/hab-mouros-1200.webp 1200w, ../../img/fotos/hab-mouros-1600.webp 1600w, ../../img/fotos/hab-mouros-2200.webp 2200w" sizes="(max-width: 1099px) 30vw, 130px"><img src="../../img/fotos/hab-mouros-800.jpg" srcset="../../img/fotos/hab-mouros-480.jpg 480w, ../../img/fotos/hab-mouros-800.jpg 800w, ../../img/fotos/hab-mouros-1200.jpg 1200w, ../../img/fotos/hab-mouros-1600.jpg 1600w, ../../img/fotos/hab-mouros-2200.jpg 2200w" sizes="(max-width: 1099px) 30vw, 130px" width="2200" height="1467" alt="Tête de lit sculptée reflétée dans un miroir ancien" loading="lazy" decoding="async"></picture><span>Os Mouros</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<nav class="sigue-leyendo" aria-labelledby="sigue-leyendo-tit">
+  <div class="env">
+    <h2 class="eti" id="sigue-leyendo-tit">À lire aussi</h2>
+    <ul class="sigue-leyendo__lista">
+      <li><a class="sigue-leyendo__enlace" href="../casa-pequena/"><picture data-foto="pequena-puerta"><source type="image/avif" srcset="../../img/fotos/pequena-puerta-480.avif 480w, ../../img/fotos/pequena-puerta-800.avif 800w, ../../img/fotos/pequena-puerta-1200.avif 1200w, ../../img/fotos/pequena-puerta-1530.avif 1530w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/pequena-puerta-480.webp 480w, ../../img/fotos/pequena-puerta-800.webp 800w, ../../img/fotos/pequena-puerta-1200.webp 1200w, ../../img/fotos/pequena-puerta-1530.webp 1530w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/pequena-puerta-800.jpg" srcset="../../img/fotos/pequena-puerta-480.jpg 480w, ../../img/fotos/pequena-puerta-800.jpg 800w, ../../img/fotos/pequena-puerta-1200.jpg 1200w, ../../img/fotos/pequena-puerta-1530.jpg 1530w" sizes="(max-width: 699px) 112px, 380px" width="1530" height="1530" alt="" loading="lazy" decoding="async"></picture><span>Casa Pequena</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../petit-dejeuner/"><picture data-foto="desayuno"><source type="image/avif" srcset="../../img/fotos/desayuno-480.avif 480w, ../../img/fotos/desayuno-800.avif 800w, ../../img/fotos/desayuno-1200.avif 1200w, ../../img/fotos/desayuno-1600.avif 1600w, ../../img/fotos/desayuno-2200.avif 2200w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/desayuno-480.webp 480w, ../../img/fotos/desayuno-800.webp 800w, ../../img/fotos/desayuno-1200.webp 1200w, ../../img/fotos/desayuno-1600.webp 1600w, ../../img/fotos/desayuno-2200.webp 2200w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/desayuno-800.jpg" srcset="../../img/fotos/desayuno-480.jpg 480w, ../../img/fotos/desayuno-800.jpg 800w, ../../img/fotos/desayuno-1200.jpg 1200w, ../../img/fotos/desayuno-1600.jpg 1600w, ../../img/fotos/desayuno-2200.jpg 2200w" sizes="(max-width: 699px) 112px, 380px" width="2200" height="1466" alt="" loading="lazy" decoding="async"></picture><span>Petits-déjeuners</span></a></li>
+      <li><a class="sigue-leyendo__enlace" href="../produits-galiciens/"><picture data-foto="manjares-empanada"><source type="image/avif" srcset="../../img/fotos/manjares-empanada-480.avif 480w, ../../img/fotos/manjares-empanada-800.avif 800w, ../../img/fotos/manjares-empanada-1200.avif 1200w, ../../img/fotos/manjares-empanada-1600.avif 1600w, ../../img/fotos/manjares-empanada-2200.avif 2200w" sizes="(max-width: 699px) 112px, 380px"><source type="image/webp" srcset="../../img/fotos/manjares-empanada-480.webp 480w, ../../img/fotos/manjares-empanada-800.webp 800w, ../../img/fotos/manjares-empanada-1200.webp 1200w, ../../img/fotos/manjares-empanada-1600.webp 1600w, ../../img/fotos/manjares-empanada-2200.webp 2200w" sizes="(max-width: 699px) 112px, 380px"><img src="../../img/fotos/manjares-empanada-800.jpg" srcset="../../img/fotos/manjares-empanada-480.jpg 480w, ../../img/fotos/manjares-empanada-800.jpg 800w, ../../img/fotos/manjares-empanada-1200.jpg 1200w, ../../img/fotos/manjares-empanada-1600.jpg 1600w, ../../img/fotos/manjares-empanada-2200.jpg 2200w" sizes="(max-width: 699px) 112px, 380px" width="2200" height="1238" alt="" loading="lazy" decoding="async"></picture><span>Spécialités galiciennes</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ franja final de una página interior: ¿te quedas? (spec 001 §3.1.10) ============ -->
+<section class="te-quedas clara" aria-labelledby="te-quedas-tit">
+  <div class="env te-quedas__in">
+    <h2 class="tit" id="te-quedas-tit">Vous <em>restez</em> ?</h2>
+    <p class="suave">Appelez ou écrivez sur WhatsApp au <a class="enlace" href="tel:+34698148323">+34 698 148 323</a>. On parle anglais et français.</p>
+    <a class="btn btn--oro" href="../#reserva">Voir les disponibilités</a>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ pie: el tejado se posa sobre la C ============ -->
+<footer class="pie" id="pie">
+  <div class="env">
+    <div class="pie__marca">
+      <div class="pie__logo" role="img" aria-label="Casa de Casal">
+        <img class="pie__entero" src="../../marca/logo-oro-sin-tejado-840.png" alt="" width="840" height="454" loading="lazy">
+        <img class="pie__tejado" src="../../marca/tejado-oro-290.png" alt="" width="290" height="282" loading="lazy">
+      </div>
+      <p>Corps de ferme sur un domaine de quatre hectares, au pied du Pico Sacro.</p>
+    </div>
+    <div class="pie__cols">
+      <div>
+        <h2>Où nous trouver</h2>
+        <address>Rúa Pedro Ballesteros, 17<br>15881 Lestedo, Boqueixón (A Coruña)</address>
+        <p>Registre du tourisme TR-CO-000081</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="tel:+34698148323">+34 698 148 323</a> · téléphone et WhatsApp</li>
+          <li><a href="mailto:info@casadecasal.com">info@casadecasal.com</a></li>
+        </ul>
+      </div>
+      <div class="pie__web">
+        <div class="pie__grupos">
+          <div class="pie__grupo">
+            <h2>La maison</h2>
+            <ul>
+              <li><a href="../chambres/" aria-current="page">Chambres</a></li>
+              <li><a href="../casa-pequena/">Casa Pequena</a></li>
+              <li><a href="../petit-dejeuner/">Petits-déjeuners</a></li>
+              <li><a href="../produits-galiciens/">Spécialités galiciennes</a></li>
+              <li><a href="../coins-preferes/">Coins préférés</a></li>
+              <li><a href="../piscine-eau-salee/">Piscine</a></li>
+              <li><a href="../avec-enfants/">Avec des enfants</a></li>
+              <li><a href="../services/">Services</a></li>
+              <li><a href="../questions-frequentes/">Ce qu’il vous faut</a></li>
+              <li><a href="../experiences/">Expériences</a></li>
+              <li><a href="../notre-histoire/">Notre histoire</a></li>
+              <li><a href="../contact/">Contact</a></li>
+            </ul>
+          </div>
+          <div class="pie__grupo">
+            <h2>Alentours</h2>
+            <ul>
+              <li><a href="../environs/">Alentours</a></li>
+              <li><a href="../pico-sacro/">Le Pico</a></li>
+              <li><a href="../via-de-la-plata/">Via de la Plata</a></li>
+              <li><a href="../moulins-de-vedra/">Moulins de Vedra</a></li>
+              <li><a href="../cascade-du-toxa/">Cascade du Toxa</a></li>
+              <li><a href="../pazo-de-oca/">Pazo de Oca</a></li>
+              <li><a href="../pazo-de-ortigueira/">Pazo de Ortigueira</a></li>
+              <li><a href="../monastere-de-carboeiro/">Monastère de Carboeiro</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="pie__reservar"><a href="../#reserva">Réserver</a></p>
+      </div>
+    </div>
+    <div class="pie__legal">
+      <span>© <span id="anno">2026</span> Casa de Casal</span> <a href="../mentions-legales/">Mentions légales</a> <a href="../confidentialite/">Confidentialité</a> <a href="../cookies/">Cookies</a> <a href="../accessibilite/">Accessibilité</a> <a href="../conditions-de-reservation/">Conditions de réservation</a>
+      <button type="button" id="abrir-cookies">Préférences de cookies</button>
+      <nav class="idiomas" aria-label="Langue"><a href="../../tu-habitacion/" hreflang="es" lang="es" translate="no"><span aria-hidden="true">ES</span><span class="vh" lang="es">Español</span></a><span class="idiomas__sep" aria-hidden="true">·</span><a href="../../en/rooms/" hreflang="en" lang="en" translate="no"><span aria-hidden="true">EN</span><span class="vh" lang="en">English</span></a><span class="idiomas__sep" aria-hidden="true">·</span><span class="idiomas__propio" aria-current="true" translate="no"><span aria-hidden="true">FR</span><span class="vh" lang="fr">Français</span></span></nav>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra" aria-hidden="true">
+  <a class="btn btn--hueco" href="tel:+34698148323" tabindex="-1">Appeler</a> <a class="btn btn--oro" href="../#reserva" tabindex="-1">Réserver</a>
+</div>
+
+<div class="cookies" id="cookies" role="region" aria-label="Information sur les cookies" hidden>
+  <p>Ce site ne dépose aucun cookie d’analyse ni de publicité qui lui soit propre. Il enregistre dans votre navigateur que vous avez vu ce message ; la carte Google, la météo du Pico et le moteur de réservation (qui charge YouTube et ses cookies) ne se chargent que si vous les demandez ou lorsque vous arrivez à leur section. <a href="../cookies/">En savoir plus</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--oro" type="button" id="ck-si">Compris</button>
+    <button class="btn btn--hueco" type="button" id="ck-no">Uniquement le nécessaire</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js" defer></script>
+<script defer src="../../js/fr.js?v=edf739b0"></script>
+<script src="../../js/comun.js?v=e48744f2" defer></script>
+</body>
+</html>

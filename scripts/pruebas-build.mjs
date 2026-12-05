@@ -349,15 +349,16 @@ test('§3.1.8 bis · las fuentes de los legales son las que genera scripts/legal
   assert.equal(leer('404.src.html', dir), leer('404.src.html'), 'legales.mjs ya no escribe el 404');
 });
 
-test('§3.1.8 bis · ningún legal dice «C/ Pedro Ballesteros» y la dirección es «Rúa Pedro Ballesteros, 17»', () => {
+test('§3.1.8 bis · ningún legal dice «C/ Pedro Ballesteros», la dirección es «Rúa Pedro Ballesteros, 17» y salen el titular y el NIF (P-05)', () => {
   for (const slug of LEGALES) assert.ok(!leer(`${slug}/index.html`).includes('C/ Pedro Ballesteros'), `${slug}/index.html`);
   assert.ok(!leer('scripts/legales.mjs').includes('C/ Pedro Ballesteros'), 'scripts/legales.mjs');
   for (const slug of ['aviso-legal', 'privacidad']) {
     const html = leer(`${slug}/index.html`);
     assert.match(html, /<dd>Rúa Pedro Ballesteros, 17 · 15881 Lestedo, Boqueixón \(A Coruña\)<\/dd>/, slug);
-    // el titular y el NIF siguen como PENDIENTE visible (P-05): no se inventan.
-    // Con data-pendiente, para que --dominio no pase mientras falten (C-55.2)
-    assert.match(html, /<p class="aviso" data-pendiente="P-05">PENDIENTE: nombre o razón social del titular y NIF\/CIF/, slug);
+    // el titular y el NIF, los que dio Patricia (P-05, 2026-12-05); ya sin el PENDIENTE
+    assert.match(html, /<dt>Titular<\/dt><dd translate="no">Patricia Calvelo Casal<\/dd>/, slug);
+    assert.match(html, /<dt>NIF<\/dt><dd translate="no">78793784Q<\/dd>/, slug);
+    assert.ok(!html.includes('data-pendiente="P-05"'), `${slug}: sigue el PENDIENTE de P-05`);
   }
 });
 

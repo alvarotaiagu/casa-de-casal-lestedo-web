@@ -9,7 +9,7 @@
      - descripcion: la meta description, de 110 a 155 caracteres, que dice qué
        contiene la página (sin precios ni «Booking»); el script falla si no.
    El 404 ya no sale de aquí: 404.src.html se edita a mano (§9).
-   El titular y el NIF no aparecen en ninguna fuente: van como PENDIENTE visible (P-05).
+   El titular y el NIF los dio Patricia el 2026-12-05 (P-05): persona física, con su DNI.
    Inglés y francés (spec 004 §3.7, plan PD-5 y PD-7): los cuatro se traducen con
    el diccionario como las demás páginas, y llevan
      - debajo del título, la nota «si hay dudas, vale el castellano» (NOTA), con
@@ -27,8 +27,9 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const TITULAR = `<p class="aviso" data-pendiente="P-05">PENDIENTE: nombre o razón social del titular y NIF/CIF (no aparecen en su web actual).</p>
-<dl>
+const TITULAR = `<dl>
+  <dt>Titular</dt><dd translate="no">Patricia Calvelo Casal</dd>
+  <dt>NIF</dt><dd translate="no">78793784Q</dd>
   <dt>Nombre comercial</dt><dd>Casa de Casal</dd>
   <dt>Domicilio</dt><dd>Rúa Pedro Ballesteros, 17 · 15881 Lestedo, Boqueixón (A Coruña)</dd>
   <dt>Teléfono</dt><dd><a href="tel:+34698148323">698 148 323</a></dd>

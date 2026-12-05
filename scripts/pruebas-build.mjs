@@ -879,7 +879,7 @@ test('CA-13 · /tu-habitacion/ tiene las cinco fichas, sin precio, y cada «Ver 
     assert.doesNotMatch(li, /tipo__desde|€/, `${tipo}: sin precio (003 §3.7)`);
   }
   // la tabla sale siempre (no depende de la densidad sobria), sin columna «Desde» (003 §3.7)
-  assert.match(html, /<table class="tabla-habs">\s*<caption>Las habitaciones, de un vistazo<\/caption>/);
+  assert.match(html, /<table class="tabla-habs">\s*<caption[^>]*>Las habitaciones, de un vistazo<\/caption>/);
   assert.doesNotMatch(html, /solo-sobria/);
   const tabla = (/<table class="tabla-habs">[\s\S]*?<\/table>/.exec(html) || [''])[0];
   assert.deepEqual([...((/<thead>([\s\S]*?)<\/thead>/.exec(tabla) || ['', ''])[1]).matchAll(/<th\b[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]), ['Tipo', 'Planta', 'Camas', 'Lo suyo']);
@@ -3130,3 +3130,31 @@ test('D-029 · una foto que ya sale en otra página, la misma dos veces en una p
   assert.equal(otroNombre.ok, false);
   assert.match(otroNombre.salida, /la foto «camino-casa» = «portada-casa» sale 2 veces/);
 });
+/* P-43 (revisión de accesibilidad antes de publicar). */
+{
+  // todas las páginas construidas, en los tres idiomas (las .html fuera de las carpetas de fuentes y datos)
+  const FUERA = new Set(['.git', 'node_modules', 'pruebas', 'specs', 'scripts', 'parciales', 'paginas', 'img', 'marca', 'js', 'css', 'datos', 'traducciones']);
+  const construidas = [];
+  const andar = (d) => {
+    for (const f of fs.readdirSync(path.join(RAIZ, d), { withFileTypes: true })) {
+      if (FUERA.has(f.name)) continue;
+      const rel = d ? `${d}/${f.name}` : f.name;
+      if (f.isDirectory()) andar(rel);
+      else if (f.name.endsWith('.html') && !f.name.endsWith('.src.html')) construidas.push(rel);
+    }
+  };
+  andar('');
+
+  test('P-43 · la tabla de /tu-habitacion/ se desplaza con el teclado en el móvil: región con foco y con nombre (el caption)', () => {
+    const conTabla = construidas.filter((r) => /<div class="tabla-envoltura"/.test(leer(r)));
+    assert.ok(conTabla.length >= 3, 'la tabla, en castellano, inglés y francés');
+    for (const rel of conTabla) {
+      const html = leer(rel);
+      const div = /<div class="tabla-envoltura"([^>]*)>/.exec(html)[1];
+      assert.match(div, /\btabindex="0"/, `${rel}: tabindex="0"`);
+      assert.match(div, /\brole="region"/, `${rel}: role="region"`);
+      const id = (/\baria-labelledby="([^"]+)"/.exec(div) || [])[1];
+      assert.ok(id && new RegExp(`<caption id="${id}">[^<]+</caption>`).test(html), `${rel}: aria-labelledby a su caption`);
+    }
+  });
+}

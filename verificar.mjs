@@ -91,6 +91,9 @@ const SALTAR_EN_PUBLICAR = new Map([
   // C-36.1 (a), 2026-11-19: el cierre de C-33 mezcló scripts/pruebas-build.mjs
   // con spec.md y tasks.md de la 003. Al escaparate, nunca specs/.
   ['e0ffad1616760a568d7ec13676aaa632f71f4493', 'C-36.1 (a): al escaparate solo scripts/pruebas-build.mjs, a mano'],
+  // C-55.1 (a), 2026-12-05: el arreglo de las marcas de conflicto de C-48/C-49
+  // (PR #68) empieza por «fix:» pero solo toca DECISIONES.md.
+  ['2c502d390a1c084b2daaea6eb974e105e6dff19f', 'C-55.1 (a): solo DECISIONES.md: nunca al escaparate'],
 ]);
 if (process.argv.includes('--publicar')) {
   const sig = process.argv[process.argv.indexOf('--publicar') + 1];

@@ -282,11 +282,17 @@
 
   /* ============ menú del móvil y anclas de la propia página ============ */
   const btnMenu = $('#menu-btn'), menu = $('#menu-movil');
+  // con el menú abierto, lo de detrás queda tapado: inert, para que el tabulador no se vaya
+  // a algo que no se ve (WCAG 2.4.11). Quedan la cabecera (el botón que cierra) y el menú.
+  const fondo = (si) => [...document.body.children].forEach((x) => {
+    if (x !== menu && x !== cab && !/^(SCRIPT|NOSCRIPT|TEMPLATE)$/.test(x.tagName)) x.inert = si;
+  });
   const cerrarMenu = () => {
     if (!btnMenu || !menu) return;
     document.body.classList.remove('menu');
     btnMenu.setAttribute('aria-expanded', 'false');
     menu.setAttribute('aria-hidden', 'true');
+    fondo(false);
     if (lenis) lenis.start();
   };
   if (btnMenu && menu) {
@@ -294,9 +300,12 @@
       const abierto = document.body.classList.toggle('menu');
       btnMenu.setAttribute('aria-expanded', String(abierto));
       menu.setAttribute('aria-hidden', String(!abierto));
+      fondo(abierto);
       if (lenis) abierto ? lenis.stop() : lenis.start();
     });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu')) { cerrarMenu(); btnMenu.focus(); } });
+    // si la ventana se ensancha con el menú abierto, el botón desaparece: se cierra
+    matchMedia('(max-width: 999px)').addEventListener('change', (e) => { if (!e.matches) cerrarMenu(); });
   }
   $$('a[href^="#"]').forEach((a) => {
     const destino = a.getAttribute('href');

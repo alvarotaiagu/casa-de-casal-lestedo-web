@@ -97,7 +97,7 @@ ${TITULAR}
   cookies: {
     titulo: 'Cookies',
     h1: 'Política de cookies',
-    descripcion: 'Qué guarda esta web en tu navegador (ninguna cookie de análisis ni de publicidad) y qué servicios de terceros usa, como Google Fonts y Google Maps.',
+    descripcion: 'Qué guarda esta web en tu navegador (ninguna cookie propia de análisis ni de publicidad) y qué servicios de terceros usa, como Google Fonts y Google Maps.',
     cuerpo: `
 <p>Esta web no usa cookies propias de análisis ni de publicidad.</p>
 <h2>Lo que se guarda en tu navegador</h2>

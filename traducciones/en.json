@@ -965,7 +965,7 @@
   "<code1>cdc-cortina</code1>, en el almacenamiento de la sesión, para no repetir la entrada de la portada cada vez que vuelves a ella. Se borra sola al cerrar el navegador.": "<code1>cdc-cortina</code1>, in session storage, so as not to repeat the home page intro every time you go back to it. It deletes itself when you close the browser.",
   "<code1>cdc-mrplan</code1> (almacenamiento de la sesión): recuerda que has pedido abrir el buscador de reservas, para no volver a preguntártelo en la misma visita. Es técnica y se borra sola al cerrar el navegador.": "<code1>cdc-mrplan</code1> (session storage): remembers that you have asked to open the booking search, so as not to ask you again during the same visit. It is technical and deletes itself when you close the browser.",
   "Más detalles en <a1>cookies</a1>.": "More details in <a1>Cookies</a1>.",
-  "Qué guarda esta web en tu navegador (ninguna cookie de análisis ni de publicidad) y qué servicios de terceros usa, como Google Fonts y Google Maps.": "What this website stores in your browser (no analytics or advertising cookies) and which third-party services it uses, such as Google Fonts and Google Maps.",
+  "Qué guarda esta web en tu navegador (ninguna cookie propia de análisis ni de publicidad) y qué servicios de terceros usa, como Google Fonts y Google Maps.": "What this website stores in your browser (no first-party analytics or advertising cookies) and the third-party services it uses, like Google Fonts and Maps.",
   "Política de cookies": "Cookie policy",
   "Esta web no usa cookies propias de análisis ni de publicidad.": "This website does not use its own analytics or advertising cookies.",
   "Lo que se guarda en tu navegador": "What is stored in your browser",

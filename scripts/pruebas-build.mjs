@@ -1857,7 +1857,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       if (!conSitio) return;
       assert.ok(sitio, `alrededores.json no tiene ningún sitio con slug ${slug}`);
       if (slug === 'pazo-de-ortigueira-v2') assert.ok(cerca(sitio.lat, 42.771) && cerca(sitio.lon, -8.426), 'Ortigueira: 42,771 N / 8,426 O en alrededores.json');
-      const maps = enlacesDe(mainDe(html)).filter((a) => a.texto === 'Abrir en Google Maps');
+      const maps = enlacesDe(mainDe(html)).filter((a) => /^Abrir en Google Maps( \(se abre en otra pestaña\))?$/.test(a.texto));   // P-43: el aviso, dentro del enlace
       assert.ok(maps.length, 'falta el enlace «Abrir en Google Maps»');
       for (const a of maps) {
         const m = /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=(-?[\d.]+),(-?[\d.]+)$/.exec(a.href);
@@ -3144,6 +3144,17 @@ test('D-029 · una foto que ya sale en otra página, la misma dos veces en una p
     }
   };
   andar('');
+
+  test('P-43 · cada enlace que abre otra pestaña lo dice dentro del propio enlace (lo oye quien recorre los enlaces), en los tres idiomas', () => {
+    assert.ok(construidas.length > 80, `solo ${construidas.length} páginas construidas`);
+    const malos = [];
+    for (const rel of construidas) {
+      for (const m of leer(rel).matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+        if (/\btarget="_blank"/.test(m[1]) && !/<span class="vh">[^<]+<\/span>\s*$/.test(m[2])) malos.push(`${rel}: ${m[0].slice(0, 120)}`);
+      }
+    }
+    assert.deepEqual(malos, []);
+  });
 
   test('P-43 · la tabla de /tu-habitacion/ se desplaza con el teclado en el móvil: región con foco y con nombre (el caption)', () => {
     const conTabla = construidas.filter((r) => /<div class="tabla-envoltura"/.test(leer(r)));

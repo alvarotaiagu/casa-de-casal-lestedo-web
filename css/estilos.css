@@ -781,7 +781,7 @@ html.densidad-sobria .mapa { clip-path: none; }
   .texto .env:has(> :nth-child(5)) { display: block; columns: 2; column-gap: clamp(40px, 5vw, 80px); }
   .texto .env:has(> :nth-child(5)) > * { max-width: none; margin: 0 0 16px; break-inside: avoid-column; }
   .texto .env:has(> :nth-child(5)) > p { break-inside: auto; orphans: 3; widows: 3; }
-  .texto .env:has(> :nth-child(5)) > :is(.tit, .eti, .entrada, .finca__mosaico, .tarjetas, .pendiente, .cita, blockquote) { column-span: all; }
+  .texto .env:has(> :nth-child(5)) > :is(.tit, .eti, .entrada, .finca__mosaico, .tarjetas, .pendiente, .cita, blockquote, .reservar__contacto) { column-span: all; }
   .texto .env:has(> :nth-child(5)) > .tit { margin-bottom: 20px; }
   .texto .env:has(> :nth-child(5)) > .finca__mosaico { margin: 12px 0 28px; }
   .texto .env:has(> :nth-child(5)) > .entrada { max-width: 36em; }

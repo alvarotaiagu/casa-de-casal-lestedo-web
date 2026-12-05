@@ -37,6 +37,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--cab) + 12px); }
+/* lo fijo de abajo (la barra del móvil, el aviso de cookies) se reserva: el foco no se queda debajo (WCAG 2.4.11) */
+html.con-barra { scroll-padding-bottom: calc(var(--barra) + 12px + env(safe-area-inset-bottom, 0px)); }
+html.con-cookies { scroll-padding-bottom: calc(var(--ck-alto, 0px) + 28px + env(safe-area-inset-bottom, 0px)); }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -833,6 +836,7 @@ html.densidad-sobria .mapa { clip-path: none; }
 
 /* ============ pie: el tejado se posa sobre la C ============ */
 .pie { background: var(--noche); color: var(--cal-3); padding: clamp(70px, 9vw, 120px) 0 calc(36px + env(safe-area-inset-bottom, 0px)); }
+html.con-cookies .pie { padding-bottom: calc(36px + var(--ck-alto, 0px) + 28px + env(safe-area-inset-bottom, 0px)); }   /* al final de la página, el aviso no tapa el pie (P-43) */
 .pie .env { display: grid; gap: 50px; }
 .pie__marca { display: grid; justify-items: center; gap: 22px; text-align: center; }
 .pie__logo { position: relative; width: min(70vw, 380px); aspect-ratio: 1000 / 540; }

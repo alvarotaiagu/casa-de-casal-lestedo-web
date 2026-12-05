@@ -350,21 +350,37 @@
   // el mando de maqueta (solo en la portada con ?revision) se aparta mientras están las cookies
   const verMando = () => { const mando = $('#mando'); if (mando && ck && raiz.classList.contains('revision')) mando.hidden = !ck.hidden; };
   let cookiesPendientes = !!ck && !leer();
+  /* Mientras se ve, el aviso tapa el pie de la pantalla: la página reserva ese alto
+     abajo (scroll-padding-bottom, en estilos.css con .con-cookies) y el navegador sube
+     por encima del aviso lo que recibe el foco (WCAG 2.4.11, P-43). */
+  const reservarAbajo = () => {
+    const ver = !!ck && !ck.hidden;
+    raiz.classList.toggle('con-cookies', ver);
+    if (ver) raiz.style.setProperty('--ck-alto', ck.offsetHeight + 'px');
+  };
+  if (ck && window.ResizeObserver) new ResizeObserver(reservarAbajo).observe(ck);
   function mostrarCookies() {
     if (!cookiesPendientes) { verMando(); return; }
     cookiesPendientes = false;
     ck.hidden = false;
+    reservarAbajo();
     verMando();
   }
   if (ck) {
-    const cerrarCk = (v) => { guardar(v); ck.hidden = true; verMando(); };
     const si = $('#ck-si'), no = $('#ck-no'), abrir = $('#abrir-cookies');
+    let desdeAbrir = false;   // abierto con «Preferencias de cookies»: al cerrar, el foco vuelve allí
+    const cerrarCk = (v) => {
+      const conFoco = ck.contains(document.activeElement);
+      guardar(v); ck.hidden = true; reservarAbajo(); verMando();
+      if (conFoco && desdeAbrir && abrir) abrir.focus();
+      desdeAbrir = false;
+    };
     if (si) si.addEventListener('click', () => cerrarCk('si'));
     if (no) no.addEventListener('click', () => cerrarCk('no'));
     // «Preferencias de cookies» retira también el permiso para Mr Plan (003 §3.9): borra la
     // marca de la sesión de mrplan.js, y el buscador vuelve a pedir pulsar
     const retirarMrplan = () => { try { sessionStorage.removeItem('cdc-mrplan'); } catch (e) { /* sin sessionStorage no hay marca */ } };
-    if (abrir) abrir.addEventListener('click', () => { retirarMrplan(); ck.hidden = false; verMando(); if (si) si.focus(); });
+    if (abrir) abrir.addEventListener('click', () => { retirarMrplan(); ck.hidden = false; desdeAbrir = true; reservarAbajo(); verMando(); if (si) si.focus(); });
     if (!$('#cortina')) mostrarCookies();
     // la red de seguridad del <head> retira la cortina a los 6,5 s si main.js no llega
     else setTimeout(() => { if (raiz.classList.contains('cortina-fuera')) mostrarCookies(); }, 6600);

@@ -344,8 +344,9 @@ test('§3.1.8 bis · ningún legal dice «C/ Pedro Ballesteros» y la dirección
   for (const slug of ['aviso-legal', 'privacidad']) {
     const html = leer(`${slug}/index.html`);
     assert.match(html, /<dd>Rúa Pedro Ballesteros, 17 · 15881 Lestedo, Boqueixón \(A Coruña\)<\/dd>/, slug);
-    // el titular y el NIF siguen como PENDIENTE visible (P-05): no se inventan
-    assert.match(html, /<p class="aviso">PENDIENTE: nombre o razón social del titular y NIF\/CIF/, slug);
+    // el titular y el NIF siguen como PENDIENTE visible (P-05): no se inventan.
+    // Con data-pendiente, para que --dominio no pase mientras falten (C-55.2)
+    assert.match(html, /<p class="aviso" data-pendiente="P-05">PENDIENTE: nombre o razón social del titular y NIF\/CIF/, slug);
   }
 });
 

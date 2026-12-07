@@ -994,7 +994,7 @@ function comprobarHtaccess(texto, { origen, https, redirecciones, omitir = [], e
     const c = b.cache;
     assert.match(c, /Header (?:always )?set Cache-Control "no-cache"/, 'cache: no-cache por defecto');
     const si = (cond) => { const m = new RegExp(`<If "${escRe(cond)}">([\\s\\S]*?)</If>`).exec(c); assert.ok(m, `cache: falta <If "${cond}">`); return m[1]; };
-    assert.match(si('%{QUERY_STRING} =~ /(^|&)v=/'), /Cache-Control "public, max-age=31536000, immutable"/);
+    assert.match(si('%{REQUEST_URI} =~ m#^/(css|js)/# && %{QUERY_STRING} =~ /(^|&)v=/'), /Cache-Control "public, max-age=31536000, immutable"/);
     assert.match(si('%{REQUEST_URI} =~ m#^/(vendor|fuentes)/#'), /Cache-Control "public, max-age=31536000, immutable"/);
     assert.match(si('%{REQUEST_URI} =~ m#^/(img|marca)/#'), /Cache-Control "public, max-age=604800"/);
   }
@@ -1347,7 +1347,7 @@ function webFalsa({ romper = 0, origen = ORIGEN } = {}) {
     if (f === '.htaccess') return responder(403, 'Forbidden', { 'Content-Type': 'text/html' });
     if (!ficheros.has(f)) return no();
     const ext = path.posix.extname(f);
-    const cache = /(^|&)v=/.test(u.search.slice(1)) || /^\/(vendor|fuentes)\//.test(ruta) ? 'public, max-age=31536000, immutable'
+    const cache = (/^\/(css|js)\//.test(ruta) && /(^|&)v=/.test(u.search.slice(1))) || /^\/(vendor|fuentes)\//.test(ruta) ? 'public, max-age=31536000, immutable'
       : /^\/(img|marca)\//.test(ruta) ? 'public, max-age=604800' : 'no-cache';
     const extra = { 'Content-Type': romper === 6 && ext === '.woff2' ? 'application/octet-stream' : TIPO[ext] || 'application/octet-stream', 'Cache-Control': cache };
     if (ext === '.html' && /gzip/.test(new Headers(op.headers || {}).get('accept-encoding') || '')) extra['Content-Encoding'] = 'gzip';

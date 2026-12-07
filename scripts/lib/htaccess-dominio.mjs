@@ -110,8 +110,8 @@ function cache() {
   return [
     '# por defecto: los HTML, manifest.json, robots.txt, sitemap.xml y css/ y js/ sin ?v=',
     'Header set Cache-Control "no-cache"',
-    '# CSS y JS con su huella',
-    '<If "%{QUERY_STRING} =~ /(^|&)v=/">',
+    '# CSS y JS con su huella (C-66.5: solo en css/ y js/)',
+    '<If "%{REQUEST_URI} =~ m#^/(css|js)/# && %{QUERY_STRING} =~ /(^|&)v=/">',
     `  ${anio}`,
     '</If>',
     '# la versión va en la ruta',

@@ -1390,7 +1390,7 @@ test('005 §5 · --en-vivo: las diez comprobaciones con respuestas falsas, una p
 
 // T12 · --cambios, rendimiento.mjs --origen, registro-404.mjs y copia-wordpress.mjs
 
-todo('005 §3.14 · --cambios: orden de subida y solo se borra lo de la subida anterior (PD-10): sin volver a construir, lista lo nuevo o cambiado (lo que no es HTML ni .htaccess, después los HTML y al final el .htaccess) y, aparte, para borrar solo lo que estaba en esa subida y ya no está', () => {
+test('005 §3.14 · --cambios: orden de subida y solo se borra lo de la subida anterior (PD-10): sin volver a construir, lista lo nuevo o cambiado (lo que no es HTML ni .htaccess, después los HTML y al final el .htaccess) y, aparte, para borrar solo lo que estaba en esa subida y ya no está', () => {
   const s = conSalida();
   const dir = copiaCompartida();
   // T05/T12: dominio-ficheros.json y subidas/<x>.json, { "<fichero>": "<sha256>" } (si es otra forma, se cambia aquí)
@@ -1421,12 +1421,55 @@ todo('005 §3.14 · --cambios: orden de subida y solo se borra lo de la subida a
   for (const f of ['robots.txt', 'sitemap.xml']) assert.equal(donde(f), -1, `${f} no ha cambiado: no se lista`);
   // para borrar, solo lo que estaba en la subida anterior y ya no está: nada de la salida de ahora
   assert.deepEqual(Object.keys(actual).filter((f) => lineas.slice(borrar + 1).some((l) => nombra(l, f))), [], 'solo se borra lo de la subida anterior');
+  // T12: la misma subida que la salida: nada que subir ni borrar
+  const igual = path.join(path.dirname(fichero), 'igual.json');
+  fs.writeFileSync(igual, JSON.stringify(actual));
+  const nada = construir(dir, ['--dominio', '--cambios', igual, '--prueba', s.base]);
+  assert.ok(nada.ok, nada.salida);
+  for (const f of Object.keys(actual)) assert.equal(nada.salida.split(/\r?\n/).findIndex((l) => nombra(l.trim(), f)), -1, `sin cambios no lista ${f}`);
+  // T12: PD-10, falla si <modo>-version.txt no es del commit actual (y no lista nada)
+  conCambio(s.version, (t) => t.replace(/^commit: .*$/m, 'commit: 0000000000000000000000000000000000000000'), () => {
+    const viejo = construir(dir, ['--dominio', '--cambios', fichero, '--prueba', s.base]);
+    assert.equal(viejo.ok, false, 'con la salida de otro commit, --cambios falla');
+    assert.match(viejo.salida, /node construir\.mjs --dominio/, 'y dice que se construya antes');
+    assert.ok(!viejo.salida.includes('viejo/pagina.html'), 'sin listar nada');
+  });
+  // T12: una subida del ensayo no vale para el dominio
+  const deEnsayo = path.join(carpetaTemporal('casal-subidas-'), 'subidas-ensayo');
+  fs.mkdirSync(deEnsayo);
+  fs.copyFileSync(fichero, path.join(deEnsayo, '2026-12-20-0930.json'));
+  const mezcla = construir(dir, ['--dominio', '--cambios', path.join(deEnsayo, '2026-12-20-0930.json'), '--prueba', s.base]);
+  assert.equal(mezcla.ok, false, 'una subida de subidas-ensayo/ con el dominio falla');
+  assert.match(mezcla.salida, /subidas-ensayo/);
+  // T12: --cambios sin --dominio es un argumento raro
+  const suelto = construir(dir, ['--cambios', fichero]);
+  assert.equal(suelto.ok, false);
+  assert.match(suelto.salida, /--cambios sin --dominio/);
+});
+
+test('005 §3.14 · --cambios con --ensayo: lo mismo con ensayo-ficheros.json (PD-10)', () => {
+  const e = conEnsayo();
+  const dir = copiaCompartida();
+  const actual = JSON.parse(fs.readFileSync(e.ficheros, 'utf8'));
+  const anterior = { ...actual };
+  delete anterior['robots.txt'];
+  anterior['viejo/otra.html'] = 'a'.repeat(64);
+  const subidas = path.join(carpetaTemporal('casal-subidas-'), 'subidas-ensayo');
+  fs.mkdirSync(subidas);
+  const fichero = path.join(subidas, '2026-12-18-1200.json');
+  fs.writeFileSync(fichero, JSON.stringify(anterior));
+  const r = construir(dir, ['--dominio', '--ensayo', '--cambios', fichero, '--prueba', e.base]);
+  assert.ok(r.ok, r.salida);
+  const lineas = r.salida.split(/\r?\n/).map((l) => l.trim());
+  assert.ok(lineas.includes('robots.txt'), `lista robots.txt:\n${r.salida}`);
+  assert.ok(lineas.indexOf('viejo/otra.html') > lineas.findIndex((l) => /borrar/i.test(l)), 'y aparte, para borrar, viejo/otra.html');
+  assert.match(r.salida, /--cambios: ensayo\//);
 });
 
 /* Una línea de registro de Apache, formato combinado, con una IP de documentación (PD-11). */
 const lineaRegistro = (ip, ruta, estado) => `${ip} - - [20/Dec/2026:09:45:12 +0100] "GET ${ruta} HTTP/1.1" ${estado} 1234 "-" "NavegadorDePrueba/1.0 (prueba)"`;
 
-todo('005 §5 · registro-404.mjs: sin ruido, sin IP, falla con otro formato; saca solo ruta y número de visitas, ordenadas, y no escribe nada en disco', () => {
+test('005 §5 · registro-404.mjs: sin ruido, sin IP, falla con otro formato; saca solo ruta y número de visitas, ordenadas, y no escribe nada en disco', () => {
   const dir = carpetaTemporal('casal-registro-');
   const registro = path.join(dir, 'access.log');
   const lineas = [
@@ -1452,6 +1495,18 @@ todo('005 §5 · registro-404.mjs: sin ruido, sin IP, falla con otro formato; sa
   const malo = ejecutar(RAIZ, 'scripts/registro-404.mjs', [registro]);
   assert.notEqual(malo.estado, 0);
   assert.match(malo.salida, /esto no es una línea del registro combinado|línea 2/);
+  // T12: dice el número de la línea, pero no la pega: en un registro de verdad llevaría una IP
+  fs.writeFileSync(registro, lineas[0] + '\n192.0.2.99 esto no es del formato combinado NavegadorDePrueba\n');
+  const conIp = ejecutar(RAIZ, 'scripts/registro-404.mjs', [registro]);
+  assert.notEqual(conIp.estado, 0);
+  assert.match(conIp.salida, /línea 2/);
+  assert.doesNotMatch(conIp.salida, /192\.0\.2\.|NavegadorDePrueba/, 'sin pegar la línea que no entiende');
+  // T12: lo que va detrás de «?» no sale (puede llevar datos de quien visita); la ruta cuenta igual
+  fs.writeFileSync(registro, [lineaRegistro('192.0.2.20', '/vieja-pagina/?correo=inventado%40ejemplo.invalid', 404), lineaRegistro('192.0.2.21', '/vieja-pagina/', 404)].join('\r\n') + '\r\n');
+  const conQuery = ejecutar(RAIZ, 'scripts/registro-404.mjs', [registro]);
+  assert.equal(conQuery.estado, 0, conQuery.salida);
+  assert.match(conQuery.salida, /\b2\D*\/vieja-pagina\//, 'las dos, en la misma ruta (también con CRLF)');
+  assert.doesNotMatch(conQuery.salida, /correo|inventado/);
   assert.doesNotMatch(leer('scripts/registro-404.mjs'), /writeFile|createWriteStream|appendFile/, 'no escribe en disco');
 });
 
@@ -1464,28 +1519,54 @@ function buscar7z() {
   return null;
 }
 
-todo('005 §5 · copia-wordpress.mjs: tablas y filas; falla sin SQL, sin …posts/…options o con un fichero sin cifrar (con 7-Zip), sin enseñar el contenido ni escribir en disco', () => {
+/* T12: la contraseña la pide 7-Zip (PD-11) cada vez que abre la copia (dos
+   por .7z: la lista y el SQL). Con todas las líneas de golpe por la tubería, el
+   primer 7z se las lee todas (lee con búfer) y el segundo se queda sin nada;
+   así que aquí la prueba hace de quien teclea: escribe la contraseña cada vez
+   que el script avisa «7-Zip pide la contraseña», y no antes. Devuelve
+   { estado, salida, pedidas }. */
+async function copiaConClave(carpeta, clave) {
+  const { spawn } = await import('node:child_process');
+  return new Promise((resolver) => {
+    const hijo = spawn(process.execPath, [path.join(RAIZ, 'scripts', 'copia-wordpress.mjs'), carpeta], { cwd: RAIZ, stdio: ['pipe', 'pipe', 'pipe'] });
+    let salida = '', dadas = 0;
+    hijo.stdin.on('error', () => {});   // si el script ya ha salido
+    const oir = (t) => {
+      salida += t;
+      for (const pedidas = (salida.match(/7-Zip pide la contraseña/g) || []).length; dadas < pedidas; dadas++) hijo.stdin.write(clave + '\n');
+    };
+    hijo.stdout.setEncoding('utf8');
+    hijo.stderr.setEncoding('utf8');
+    hijo.stdout.on('data', oir);
+    hijo.stderr.on('data', oir);
+    const reloj = setTimeout(() => { salida += '\n(la prueba lo corta a los 60 s: ¿7-Zip espera una contraseña que no se le da?)'; hijo.kill(); }, 60000);
+    hijo.on('close', (estado) => { clearTimeout(reloj); hijo.stdin.destroy(); resolver({ estado, salida, pedidas: dadas }); });
+  });
+}
+
+test('005 §5 · copia-wordpress.mjs: tablas y filas; falla sin SQL, sin …posts/…options o con un fichero sin cifrar (con 7-Zip), sin enseñar el contenido ni escribir en disco', async () => {
   const siete = buscar7z();
   assert.ok(siete, 'No encuentro 7-Zip: lo busco como «7z» en el PATH y en C:\\Program Files\\7-Zip\\7z.exe (PD-11)');
   const CLAVE = 'ClaveDePrueba-005';   // de prueba, escrita aquí (PD-11)
   const SECRETO = 'fila-inventada-que-no-se-imprime';
   const sql = (tablas) => tablas.map(([t, filas]) => `CREATE TABLE \`${t}\` (\`id\` int, \`valor\` text);\nINSERT INTO \`${t}\` VALUES ${filas.map((_, k) => `(${k + 1},'${SECRETO}')`).join(',')};\n`).join('\n');
   /* Hace una copia cifrada en una carpeta nueva: { carpeta, antes }. */
-  const copia = (contenido) => {
+  const copia = (contenido, { nombresCifrados = true } = {}) => {
     const trabajo = carpetaTemporal('casal-copia-trabajo-');
     const carpeta = carpetaTemporal('casal-copia-');
     for (const [f, t] of Object.entries(contenido)) escribir(f, t, trabajo);
-    execFileSync(siete, ['a', `-p${CLAVE}`, '-mhe=on', path.join(carpeta, 'copia-2026-12-15.7z'), ...new Set(Object.keys(contenido).map((f) => f.split('/')[0]))],{ cwd: trabajo, stdio: 'ignore' });
+    execFileSync(siete, ['a', `-p${CLAVE}`, ...(nombresCifrados ? ['-mhe=on'] : []), path.join(carpeta, 'copia-2026-12-15.7z'), ...new Set(Object.keys(contenido).map((f) => f.split('/')[0]))],{ cwd: trabajo, stdio: 'ignore' });
     return carpeta;
   };
   const WP = { 'wordpress/wp-config.php': "<?php define('DB_PASSWORD', 'inventada');\n", 'wordpress/index.php': '<?php // nada\n' };
-  // T12: la contraseña la pide 7-Zip (PD-11); aquí va por la entrada estándar, una línea por cada vez que la pida
-  const correr = (carpeta) => ejecutar(RAIZ, 'scripts/copia-wordpress.mjs', [carpeta], { input: `${CLAVE}\n`.repeat(4) });
+  // T12: la contraseña la pide 7-Zip (PD-11); aquí se le da cada vez que la pide (copiaConClave, arriba)
+  const correr = (carpeta) => copiaConClave(carpeta, CLAVE);
   // la buena: tablas con su prefijo y sus filas, sin enseñar nada de dentro
   const buena = copia({ ...WP, 'volcado.sql': sql([['cdc_posts', [1, 2]], ['cdc_options', [1]], ['cdc_users', [1, 2, 3]]]) });
   const lista = fs.readdirSync(buena);
-  let r = correr(buena);
+  let r = await correr(buena);
   assert.equal(r.estado, 0, r.salida);
+  assert.equal(r.pedidas, 2, 'la pide 7-Zip dos veces: la lista y el SQL');
   assert.match(r.salida, /volcado\.sql/, 'lista los ficheros');
   assert.match(r.salida, /wp-config\.php/);
   assert.match(r.salida, /cdc_posts\D*2\b/, 'las filas de cada tabla');
@@ -1494,22 +1575,36 @@ todo('005 §5 · copia-wordpress.mjs: tablas y filas; falla sin SQL, sin …post
   assert.ok(!r.salida.includes(SECRETO) && !r.salida.includes('inventada') && !r.salida.includes(CLAVE), 'no enseña el contenido ni la contraseña');
   assert.deepEqual(fs.readdirSync(buena), lista, 'no escribe nada en la carpeta');
   // sin SQL
-  r = correr(copia(WP));
+  r = await correr(copia(WP));
   assert.notEqual(r.estado, 0, 'sin SQL debería fallar');
   assert.match(r.salida, /SQL|\.sql/i);
   // sin …posts ni …options
-  r = correr(copia({ ...WP, 'volcado.sql': sql([['cdc_users', [1]]]) }));
+  r = await correr(copia({ ...WP, 'volcado.sql': sql([['cdc_users', [1]]]) }));
   assert.notEqual(r.estado, 0, 'sin …posts ni …options debería fallar');
   assert.match(r.salida, /posts/);
   assert.match(r.salida, /options/);
+  // T12: el volcado como .sql.gz también vale (se descomprime en memoria), y las tablas de un INSERT con columnas y de varias líneas
+  const gz = (await import('node:zlib')).gzipSync(`-- Volcado inventado\n/*!40101 SET NAMES utf8mb4 */;\nCREATE TABLE IF NOT EXISTS \`cdc_posts\` (\`id\` int);\nINSERT INTO \`cdc_posts\` (\`id\`, \`texto\`) VALUES\n(1, 'una ''coma-secreta'', y un ; dentro'),\n(2, 'otra (con paréntesis) y \\\\'),\n(3, '${SECRETO}');\nCREATE TABLE \`cdc_options\` (\`id\` int);\n`);
+  const conGz = (() => { const t = carpetaTemporal('casal-copia-trabajo-'); const c = carpetaTemporal('casal-copia-'); escribir('wordpress/index.php', '<?php\n', t); fs.writeFileSync(path.join(t, 'volcado.sql.gz'), gz); execFileSync(siete, ['a', `-p${CLAVE}`, '-mhe=on', path.join(c, 'copia.7z'), 'wordpress', 'volcado.sql.gz'], { cwd: t, stdio: 'ignore' }); return c; })();
+  r = await correr(conGz);
+  assert.equal(r.estado, 0, r.salida);
+  assert.match(r.salida, /cdc_posts\D*3\b/, 'tres filas, con comas, punto y coma y paréntesis dentro de las cadenas');
+  assert.match(r.salida, /cdc_options\D*0\b/, 'una tabla sin filas, con 0');
+  assert.ok(!r.salida.includes(SECRETO) && !r.salida.includes('coma-secreta'), 'sin enseñar nada de dentro');
+  // T12: con los nombres sin cifrar (sin -mhe=on) falla sin pedir la contraseña
+  r = await correr(copia({ ...WP, 'volcado.sql': sql([['cdc_posts', [1]], ['cdc_options', [1]]]) }, { nombresCifrados: false }));
+  assert.notEqual(r.estado, 0, 'sin -mhe=on debería fallar');
+  assert.match(r.salida, /-mhe=on/);
+  assert.equal(r.pedidas, 0, 'sin pedir la contraseña');
   // un fichero sin cifrar al lado
   fs.writeFileSync(path.join(buena, 'volcado.sql'), sql([['cdc_posts', [1]]]));
-  r = correr(buena);
+  r = await correr(buena);
   assert.notEqual(r.estado, 0, 'con un fichero sin cifrar debería fallar');
   assert.match(r.salida, /volcado\.sql/, 'dice cuál');
+  assert.equal(r.pedidas, 0, 'T12: lo mira antes de pedir la contraseña');
 });
 
-todo('005 §5 · rendimiento.mjs --origen corta Mr Plan y cloudflareinsights (estático): lee --origen, corta static.cloudflareinsights.com y Mr Plan, y mide con los mismos umbrales', () => {
+test('005 §5 · rendimiento.mjs --origen corta Mr Plan y cloudflareinsights (estático): lee --origen, corta static.cloudflareinsights.com y Mr Plan, y mide con los mismos umbrales', () => {
   const src = leer('scripts/rendimiento.mjs');
   assert.match(src, /--origen/, 'lee --origen');
   const i = src.search(/static\.cloudflareinsights\.com|cloudflareinsights/);
@@ -1519,9 +1614,11 @@ todo('005 §5 · rendimiento.mjs --origen corta Mr Plan y cloudflareinsights (es
   assert.match(src, /\b2500\b|\b2\.5\b/, 'el umbral del LCP sigue (2,5 s)');
 });
 
-todo('005 PD-11 · la contraseña nunca va en los argumentos ni en el entorno de 7z (estático): -p sin valor, la consola heredada y ningún env propio; el script no la lee ni la guarda', () => {
+test('005 PD-11 · la contraseña nunca va en los argumentos ni en el entorno de 7z (estático): sin -p (C-64), la consola heredada y ningún env propio; el script no la lee ni la guarda', () => {
   const src = leer('scripts/copia-wordpress.mjs');
-  assert.match(src, /['"`]-p['"`]/, 'lanza 7z con -p sin valor');
+  // C-64: con «-p» y nada detrás, 7-Zip 23 usa una contraseña vacía y no pregunta («Wrong password?»);
+  // sin -p, la pide él mismo, que es lo que quiere PD-11. Así que T12 lanza 7z sin -p
+  assert.doesNotMatch(src, /['"`]-p['"`]/, 'sin -p: con -p vacío 7-Zip no pide la contraseña (C-64)');
   assert.doesNotMatch(src, /['"`]-p[^'"`\s,\]]+/, 'ningún -p con la contraseña pegada');
   assert.doesNotMatch(src, /['"`]-p['"`]\s*\+|`-p\$\{/, 'ni -p más algo');
   assert.match(src, /stdio\s*:\s*(?:'inherit'|"inherit"|\[\s*['"]inherit['"])/, 'con la consola heredada, para que la pida 7-Zip');

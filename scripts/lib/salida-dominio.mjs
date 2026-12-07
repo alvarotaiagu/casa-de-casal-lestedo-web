@@ -764,5 +764,66 @@ function ponerAnalitica(ctx) {
 }
 
 // T12 · --cambios
+/* §3.14, punto 3, y plan PD-10: `node construir.mjs --dominio --cambios
+   <subida.json>` (con --ensayo, lo mismo con ensayo/) compara
+   <modo>-ficheros.json, el de la última salida, con el de una subida
+   anterior (subidas/AAAA-MM-DD-HHMM.json, una copia de aquel; las del ensayo
+   en subidas-ensayo/), sin volver a construir. Falla si <modo>-version.txt
+   no es del modo pedido ni del commit actual. Devuelve
+   { modo, subir: { otros, html, htaccess }, borrar, lineas }:
+   - subir, en el orden de §3.14: lo nuevo o con otro sha256 que no es HTML ni
+     .htaccess, después los HTML y al final el .htaccess (así una página nueva
+     nunca pide un CSS que aún no está);
+   - borrar: solo lo que estaba en esa subida y ya no está. Lo que nunca vino
+     de una subida (.well-known/, cgi-bin/, lo que pone Dinahosting) no sale.
+   `lineas` es lo que imprime construir.mjs: un fichero por línea, y ningún
+   nombre de fichero de la web en los títulos. */
+const RE_SHA256 = /^[0-9a-f]{64}$/;
+function leerHuellas(f, nombre) {
+  let d;
+  try { d = JSON.parse(leerTexto(f)); } catch (e) { throw new Error(`${nombre} no es un JSON (${e.message})`); }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error(`${nombre} no es una lista de subida: { "<fichero>": "<sha256>" }, como ${path.basename(f).startsWith('ensayo') ? 'ensayo' : 'dominio'}-ficheros.json`);
+  const malas = Object.entries(d).filter(([k, v]) => !k || k.startsWith('/') || k.includes('\\') || k.split('/').includes('..') || typeof v !== 'string' || !RE_SHA256.test(v));
+  if (malas.length) throw new Error(`${nombre}: ${malas.length === 1 ? 'una entrada no es' : `${malas.length} entradas no son`} «"<fichero>": "<sha256>"» (${JSON.stringify(malas[0][0])})`);
+  return d;
+}
 
-function listarCambios(opciones) {}
+function listarCambios({ raiz, ensayo = false, prueba = null, cambios }) {
+  const modo = ensayo ? 'ensayo' : 'dominio';
+  const n = nombresSalida(prueba || raiz, modo);
+  const construye = `node construir.mjs --dominio${ensayo ? ' --ensayo' : ''}`;
+  const subidas = ensayo ? 'subidas-ensayo' : 'subidas';
+  const subida = path.resolve(cambios);
+  const nombreSubida = path.basename(subida);
+  // una subida del dominio no vale para el ensayo, ni al revés
+  const de = path.basename(path.dirname(subida));
+  if ((de === 'subidas' || de === 'subidas-ensayo') && de !== subidas) throw new Error(`${nombreSubida} es de ${de}/ y aquí se mira ${modo}/: ${ensayo ? 'el ensayo va con subidas-ensayo/' : 'el dominio va con subidas/ (el ensayo, con --ensayo)'}`);
+  if (!fs.existsSync(subida) || !fs.statSync(subida).isFile()) throw new Error(`no encuentro ${cambios}: la subida anterior es la copia de ${path.basename(n.ficheros)} que se guardó en ${subidas}/ (§3.14, punto 5)`);
+  for (const f of [n.carpeta, n.version, n.ficheros]) if (!fs.existsSync(f)) throw new Error(`falta ${path.basename(f)}${f === n.carpeta ? '/' : ''}: haz antes ${construye}`);
+  const version = leerVersion(leerTexto(n.version));
+  if (version.modo !== modo) throw new Error(`${path.basename(n.version)} es del modo ${version.modo || '(ninguno)'} y se pide el ${modo}: haz antes ${construye}`);
+  const head = commitDe(raiz);
+  if (version.commit !== head) throw new Error(`${modo}/ es del commit ${String(version.commit).slice(0, 7)} y el actual es ${head.slice(0, 7)}: haz antes ${construye} y node verificar.mjs --dominio${ensayo ? ' --ensayo' : ''}`);
+  const actual = leerHuellas(n.ficheros, path.basename(n.ficheros));
+  const anterior = leerHuellas(subida, nombreSubida);
+  const orden = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const cambiados = Object.keys(actual).filter((f) => anterior[f] !== actual[f]).sort(orden);
+  const subir = {
+    otros: cambiados.filter((f) => f !== '.htaccess' && !f.endsWith('.html')),
+    html: cambiados.filter((f) => f.endsWith('.html')),
+    htaccess: cambiados.filter((f) => f === '.htaccess'),
+  };
+  const borrar = Object.keys(anterior).filter((f) => !(f in actual)).sort(orden);
+  const lineas = [`--cambios: ${modo}/ (commit ${String(version.commit).slice(0, 7)}, ${version.fecha}) frente a la subida ${nombreSubida}`];
+  const grupo = (titulo, lista) => { if (lista.length) lineas.push(`  ${titulo} (${lista.length}):`, ...lista.map((f) => `      ${f}`)); };
+  if (cambiados.length) {
+    lineas.push(`Subir por SFTP, en este orden (${cambiados.length}):`);
+    grupo('1. Lo que no es HTML ni «.htaccess»', subir.otros);
+    grupo('2. Los HTML', subir.html);
+    grupo('3. Al final, el «.htaccess»', subir.htaccess);
+  } else lineas.push('Nada nuevo ni cambiado que subir.');
+  if (borrar.length) lineas.push(`Después, borrar del servidor (${borrar.length}), solo esto: estaba en la subida ${nombreSubida} y ya no está:`, ...borrar.map((f) => `      ${f}`));
+  else lineas.push('Nada que borrar del servidor.');
+  if (cambiados.length || borrar.length) lineas.push(`Al acabar (§3.14, puntos 5 y 6): copia ${path.basename(n.ficheros)} a ${subidas}/AAAA-MM-DD-HHMM.json y node verificar.mjs --en-vivo ${version.origen}`);
+  return { modo, subir, borrar, lineas };
+}

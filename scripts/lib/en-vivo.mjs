@@ -201,7 +201,7 @@ export async function comprobarEnVivo({ origen, subida, mapa, pedir, certificado
       if (problema) fallos.push(`${camino}: ${problema}`);
       else if (url !== hasta) fallos.push(`${camino}: tiene que llegar a ${hasta}`);
       else if (saltos.some((s) => s.status !== 301)) fallos.push(`${camino}: cada salto tiene que ser 301`);
-      else if (saltos.some((s, k) => k > 0 && s.de.startsWith('https:') && s.a.startsWith('http:'))) fallos.push(`${camino}: vuelve a http:// después de https://`);
+      else if (saltos.some((s) => s.de.startsWith('https:') && s.a.startsWith('http:'))) fallos.push(`${camino}: vuelve a http:// después de https://`);
       else if (!saltos.length || saltos.length > permitidos) fallos.push(`${camino}: ${saltos.length} saltos y tiene que ser ${permitidos === 1 ? 'uno' : 'uno o dos (--dos-saltos-http)'}`);
     }
     fila(3, fallos, `${casos.length} variantes`);

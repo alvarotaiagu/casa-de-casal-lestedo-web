@@ -1857,7 +1857,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       if (!conSitio) return;
       assert.ok(sitio, `alrededores.json no tiene ningún sitio con slug ${slug}`);
       if (slug === 'pazo-de-ortigueira-v2') assert.ok(cerca(sitio.lat, 42.771) && cerca(sitio.lon, -8.426), 'Ortigueira: 42,771 N / 8,426 O en alrededores.json');
-      const maps = enlacesDe(mainDe(html)).filter((a) => /^Abrir en Google Maps( \(se abre en otra pestaña\))?$/.test(a.texto));   // P-43: el aviso, dentro del enlace
+      const maps = enlacesDe(mainDe(html)).filter((a) => /^Abrir en Google Maps( \(se abre en otra pestaña\))?$/.test(a.texto));   // P-49: el aviso, dentro del enlace
       assert.ok(maps.length, 'falta el enlace «Abrir en Google Maps»');
       for (const a of maps) {
         const m = /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=(-?[\d.]+),(-?[\d.]+)$/.exec(a.href);
@@ -3131,6 +3131,7 @@ test('D-029 · una foto que ya sale en otra página, la misma dos veces en una p
   assert.match(otroNombre.salida, /la foto «camino-casa» = «portada-casa» sale 2 veces/);
 });
 /* P-43 (revisión de accesibilidad antes de publicar). */
+/* P-49 (revisión de accesibilidad antes de publicar). */
 {
   // todas las páginas construidas, en los tres idiomas (las .html fuera de las carpetas de fuentes y datos)
   const FUERA = new Set(['.git', 'node_modules', 'pruebas', 'specs', 'scripts', 'parciales', 'paginas', 'img', 'marca', 'js', 'css', 'datos', 'traducciones']);
@@ -3145,7 +3146,7 @@ test('D-029 · una foto que ya sale en otra página, la misma dos veces en una p
   };
   andar('');
 
-  test('P-43 · cada enlace que abre otra pestaña lo dice dentro del propio enlace (lo oye quien recorre los enlaces), en los tres idiomas', () => {
+  test('P-49 · cada enlace que abre otra pestaña lo dice dentro del propio enlace (lo oye quien recorre los enlaces), en los tres idiomas', () => {
     assert.ok(construidas.length > 80, `solo ${construidas.length} páginas construidas`);
     const malos = [];
     for (const rel of construidas) {
@@ -3156,7 +3157,7 @@ test('D-029 · una foto que ya sale en otra página, la misma dos veces en una p
     assert.deepEqual(malos, []);
   });
 
-  test('P-43 · la tabla de /tu-habitacion/ se desplaza con el teclado en el móvil: región con foco y con nombre (el caption)', () => {
+  test('P-49 · la tabla de /tu-habitacion/ se desplaza con el teclado en el móvil: región con foco y con nombre (el caption)', () => {
     const conTabla = construidas.filter((r) => /<div class="tabla-envoltura"/.test(leer(r)));
     assert.ok(conTabla.length >= 3, 'la tabla, en castellano, inglés y francés');
     for (const rel of conTabla) {

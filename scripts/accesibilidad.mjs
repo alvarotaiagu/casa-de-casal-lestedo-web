@@ -1,4 +1,4 @@
-/* Pasada automática de accesibilidad con axe-core (P-43; repetible en la 005).
+/* Pasada automática de accesibilidad con axe-core (P-49; repetible en la 005).
    Uso: node scripts/accesibilidad.mjs [--solo es|en|fr] [--paginas /,/tu-habitacion/] [--contraste]
    Recorre las páginas construidas (las «pagina» y «nueva» de datos/mapa-url.json,
    en castellano y en sus rutas de inglés y francés, más el 404) en escritorio

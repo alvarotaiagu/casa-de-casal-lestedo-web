@@ -33,6 +33,17 @@ const RE_COMBINADO = new RegExp(String.raw`^\S+ \S+ \S+ \[[^\]]+\] ${CAMPO} (\d{
 // la petición: «GET /ruta HTTP/1.1»; otra cosa (basura de un escáner, «-») no es una visita
 const RE_PETICION = /^[A-Z]+ (\/\S*)(?: HTTP\/\d(?:\.\d)?)?$/;
 
+/* El campo de la petición tal cual lo escribe Apache: \" y \\ escapados, y
+   los bytes que no son ASCII imprimible como \xhh. */
+// (se trabaja en bytes: el texto pasa a latin1, se quitan los escapes y se vuelve a leer como UTF-8)
+const sinEscapes = (campo) => Buffer.from(Buffer.from(campo, 'utf8').toString('latin1')
+  .replace(/\\x([0-9a-f]{2})|\\(.)/gi, (m, h, c) => (h ? String.fromCharCode(parseInt(h, 16)) : c)), 'latin1').toString('utf8');
+/* La ruta para contar: /ni%C3%B1os/ y /niños/ son la misma. Si al quitar
+   los % sale algo raro (un %ZZ, un salto de línea), se queda como venía. */
+function normal(ruta) {
+  try { const d = decodeURIComponent(ruta); return /[\u0000-\u001f\u007f]/.test(d) ? ruta : d; } catch (e) { return ruta; }
+}
+
 /* El ruido de ataques de §5, sobre la ruta sin «?…»: wp-login.php, xmlrpc.php
    y cualquier .php suelto; un .env; lo que va dentro de wp-admin/. */
 function esRuido(ruta) {
@@ -57,9 +68,9 @@ for await (const linea of lector) {
   }
   if (m[2] !== '404') continue;
   cuatrocientos++;
-  const p = RE_PETICION.exec(m[1].replace(/\\(.)/g, '$1'));
+  const p = RE_PETICION.exec(sinEscapes(m[1]));
   if (!p) { ruido++; continue; }
-  const ruta = p[1].replace(/[?#].*$/, '');
+  const ruta = normal(p[1].replace(/[?#].*$/, ''));
   if (esRuido(ruta)) { ruido++; continue; }
   visitas.set(ruta, (visitas.get(ruta) || 0) + 1);
 }

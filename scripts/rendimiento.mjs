@@ -42,7 +42,7 @@ let ORIGEN = null;
 if (ARGS.includes('--origen')) {
   const [, v] = ARGS.splice(ARGS.indexOf('--origen'), 2);
   ORIGEN = (v || '').replace(/\/+$/, '');
-  if (!/^https?:\/\/[^/\s?#]+(\/[^\s?#]*)?$/.test(ORIGEN)) { console.error('--origen necesita la dirección de la web, sin nada detrás: --origen https://www.casadecasal.com'); process.exit(2); }
+  if (!/^https?:\/\/[^/\s?#]+(\/[^\s?#]*)?$/.test(ORIGEN)) { console.error('--origen necesita la dirección de la web (http:// o https://, sin «?» ni «#»): --origen https://www.casadecasal.com'); process.exit(2); }
 }
 const BASE = ORIGEN || 'http://localhost:8783';
 // las portadas: la castellana y la de cada idioma activo (004 CA-29), con su ruta del mapa (ninguna escrita a mano);

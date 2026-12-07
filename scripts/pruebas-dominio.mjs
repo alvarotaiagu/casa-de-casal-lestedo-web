@@ -1507,6 +1507,11 @@ test('005 §5 · registro-404.mjs: sin ruido, sin IP, falla con otro formato; sa
   assert.equal(conQuery.estado, 0, conQuery.salida);
   assert.match(conQuery.salida, /\b2\D*\/vieja-pagina\//, 'las dos, en la misma ruta (también con CRLF)');
   assert.doesNotMatch(conQuery.salida, /correo|inventado/);
+  // T12 (revisión): la misma ruta con %C3%B1 y con el \xc3\xb1 con que Apache escribe los bytes no ASCII cuenta junta
+  fs.writeFileSync(registro, [lineaRegistro('192.0.2.30', '/viajar-con-ni%C3%B1os/', 404), lineaRegistro('192.0.2.31', '/viajar-con-ni\\xc3\\xb1os/', 404), lineaRegistro('192.0.2.32', '/viajar-con-ni%c3%b1os/', 404)].join('\n') + '\n');
+  const conEnie = ejecutar(RAIZ, 'scripts/registro-404.mjs', [registro]);
+  assert.equal(conEnie.estado, 0, conEnie.salida);
+  assert.match(conEnie.salida, /\b3\D*\/viajar-con-niños\//, `las tres, juntas:\n${conEnie.salida}`);
   assert.doesNotMatch(leer('scripts/registro-404.mjs'), /writeFile|createWriteStream|appendFile/, 'no escribe en disco');
 });
 

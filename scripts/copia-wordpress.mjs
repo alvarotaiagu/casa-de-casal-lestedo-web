@@ -62,7 +62,7 @@ if (sinCifrar.length) {
     + sinCifrar.map((f) => `  - ${f}`).join('\n') + '\nBórralos (o mételos en la copia cifrada) y vuelve a pasarlo. No he abierto la copia.');
   process.exit(1);
 }
-const copias = todos.filter((f) => !f.includes('/'));
+const copias = todos;   // todos son .7z (lo de arriba); también los de subcarpetas se abren y se comprueban
 if (!copias.length) { console.error(`En ${carpeta} no hay ningún .7z.`); process.exit(1); }
 
 /* ---------- el volcado SQL: tablas y filas, sin guardar nada ---------- */
@@ -174,13 +174,24 @@ function contarTablas(copia, nombre, entrada) {
     z.stderr.setEncoding('utf8');
     z.stderr.on('data', (t) => { errores += t; if (errores.length > 64 * 1024) errores = errores.slice(-64 * 1024); });
     let flujo = z.stdout;
-    if (/\.gz$/i.test(entrada.ruta)) { flujo = z.stdout.pipe(zlib.createGunzip()); flujo.on('error', (e) => { z.kill(); rechazar(new Error(`${entrada.ruta}: no se descomprime (${e.message})`)); }); }
+    let salio = null, leido = false, errorGz = null, entrados = 0;
+    z.stdout.on('data', (t) => { entrados += t.length; });
+    if (/\.gz$/i.test(entrada.ruta)) {
+      flujo = z.stdout.pipe(zlib.createGunzip());
+      flujo.on('error', (e) => {
+        errorGz = e;
+        // sin nada de 7z, el fallo es de 7z (contraseña mala): se espera a que salga y se dice eso
+        if (entrados === 0) { leido = true; acabar(); return; }
+        z.kill();
+        rechazar(new Error(`${entrada.ruta}: no se descomprime (${e.message})`));
+      });
+    }
     flujo.setEncoding('utf8');
     flujo.on('data', (t) => contador.trozo(t));
-    let salio = null, leido = false;
     const acabar = () => {
       if (salio === null || !leido) return;
       if (salio !== 0) rechazar(new Error(`${nombre}: 7-Zip no saca ${entrada.ruta} (${ultimaLinea(errores) || `sale con ${salio}`}). ¿La contraseña es la buena?`));
+      else if (errorGz) rechazar(new Error(`${entrada.ruta}: no se descomprime (${errorGz.message})`));
       else resolver(contador.fin());
     };
     flujo.on('end', () => { leido = true; acabar(); });

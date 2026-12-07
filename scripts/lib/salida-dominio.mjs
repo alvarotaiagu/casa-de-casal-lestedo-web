@@ -728,8 +728,39 @@ import { escribirHtaccessDominio } from './htaccess-dominio.mjs';
 function escribirHtaccess(ctx) { escribirHtaccessDominio(ctx); }
 
 // T08 · fragmento de la analítica
+/* §3.5 y PD-8. Con analitica.token y fuera del ensayo, el fragmento de
+   Cloudflare Web Analytics va justo antes de </body> en cada página de la
+   salida (ctx.paginas: la 404 sí; lo de conservar/ no, va tal cual), menos
+   las de reserva: la entrada /reserva-aqui/ de mapa-url.json y las de fichero
+   (confirmacion.html), en cada idioma de la salida. Sin token o en el ensayo,
+   nada. ctx.analitica dice si lo lleva (<modo>-version.txt). */
+import { RUTAS_JS } from './idiomas.mjs';
 
-function ponerAnalitica(ctx) {}
+export const fragmentoAnalitica = (token) => `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>`;
+
+/* Las páginas de reserva de la salida, que nunca llevan analítica. */
+export function paginasSinAnalitica(mapa, idiomas) {
+  const reserva = mapa.find((e) => e && e.ruta === RUTAS_JS.reservas);
+  const deFichero = mapa.filter((e) => e && (e.accion === 'pagina' || e.accion === 'nueva') && !e.ruta.endsWith('/'));
+  return new Set([reserva, ...deFichero].filter(Boolean).flatMap((e) => idiomas.map((i) => rutaEn(e, i)).filter(Boolean).map(ficheroDeRuta)));
+}
+
+function ponerAnalitica(ctx) {
+  const token = ctx.dominio.analitica.token;
+  if (ctx.ensayo || token === null) return;
+  const sin = paginasSinAnalitica(ctx.mapa, ctx.idiomas);
+  const fragmento = fragmentoAnalitica(token);
+  for (const rel of [...ctx.paginas].sort()) {
+    const f = en(ctx.carpeta, rel);
+    if (sin.has(rel) || !fs.existsSync(f)) continue;   // si no existe, ya está en ctx.errores (copiarListaBlanca)
+    const html = leerTexto(f);
+    if (html.includes('cloudflareinsights')) { ctx.errores.push(`${rel}: ya nombra cloudflareinsights: el fragmento de la analítica lo pone la salida del dominio (§3.5)`); continue; }
+    const n = html.split('</body>').length - 1;
+    if (n !== 1) { ctx.errores.push(`${rel}: </body> sale ${n} veces y tiene que salir una para poner la analítica delante (§3.5)`); continue; }
+    fs.writeFileSync(f, html.replace('</body>', `${fragmento}\n</body>`));
+  }
+  if (!ctx.errores.length) ctx.analitica = true;
+}
 
 // T12 · --cambios
 

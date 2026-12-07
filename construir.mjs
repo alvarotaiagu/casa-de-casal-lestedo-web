@@ -83,6 +83,10 @@
         la portada de su idioma (en la portada, {{raiz}}#x o {{raiz-idioma}}#x →
         #x), y validaciones: ruta absoluta a la propia web,
         {{ sin resolver (también un {{v:…}} que no es un número), <base>;
+        y, el último cambio de la página, los bloques data-si (spec 005 §3.5,
+        PD-8; scripts/lib/condiciones.mjs): fuera los que no cumplen su
+        condición (data-si="analitica": analitica.token de datos/dominio.json
+        distinto de null) y el atributo de los que sí; otro valor falla;
      8. escribir (solo si ninguna página de ningún idioma ha fallado); en/ y fr/
         se rehacen enteras, y la de un idioma inactivo (y su js/<idioma>.js)
         se borra: ahí solo hay salida generada (004 §3.1). Cada idioma activo
@@ -120,6 +124,7 @@ import { nombresP28, pendientesDe, lineasPendientes } from './scripts/lib/pendie
 import { fotosDePagina, fotosRepetidas } from './scripts/lib/fotos-unicas.mjs';
 import { cargarDominio } from './scripts/lib/dominio.mjs';
 import { comprobarEscaparate, hacerSalida } from './scripts/lib/salida-dominio.mjs';
+import { condicionesDe, ponerCondiciones } from './scripts/lib/condiciones.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const FOTOS = new Map(JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/fotos.json'), 'utf8')).map((f) => [f.nombre, f]));
@@ -369,7 +374,8 @@ function construir() {
   try { mrplan = cargarMrplan(RAIZ); } catch (e) { errores.push(e.message); }                     // 003 §4
   let idiomas = null;
   try { idiomas = cargarIdiomas(RAIZ, mrplan); } catch (e) { errores.push(e.message); }            // 004 §3.1
-  try { cargarDominio(RAIZ, idiomas); } catch (e) { errores.push(e.message); }                    // 005 §4: también en la normal (CA-1)
+  let condiciones = null;
+  try { condiciones = condicionesDe(cargarDominio(RAIZ, idiomas)); } catch (e) { errores.push(e.message); }   // 005 §4: también en la normal (CA-1); data-si (PD-8)
   let habs = null;
   try { habs = cargarHabitaciones(RAIZ, FOTOS); } catch (e) { errores.push(e.message); }           // §3.4.4
   const lista = fuentes(mapa);
@@ -456,6 +462,7 @@ function construir() {
         if (idioma !== 'es' && !PSEUDO) { const d = largoDescripcion(html, idioma, `${q.salida.split(path.sep).join('/')} (${p.src})`); if (d.length) { errores.push(...d); continue; } }   // 5 · description de 70 a 160 (004 §3.4)
         html = html.replace(/<img\b([^>]*\bdata-foto="[^"]+"[^>]*)>/g, (m, a) => picture(a.replace(/\s*\/$/, '')));   // 6
         html = ponerRaiz(html, q);                                                                    // 7
+        if (condiciones) html = ponerCondiciones(html, condiciones, nombre);                          // 7 · data-si, el último cambio (005 §3.5, PD-8)
         const malos = validar(html, q);                                                               // 7
         if (malos.length) errores.push(...malos);
         else salidas.push({ p: q, html });

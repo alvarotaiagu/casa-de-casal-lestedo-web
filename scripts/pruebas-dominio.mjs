@@ -1040,7 +1040,7 @@ function conBloqueSi(dir, condicion = 'analitica', frase = FRASE_SI) {
   return dir;
 }
 
-todo('005 CA-13 · (data-si y fragmento) con token null, ni cloudflareinsights en ningún fichero ni ningún bloque data-si construido, y el diccionario de la 004 tiene las frases de esos bloques sin darlas por sobrantes; con un token de prueba, el bloque se ve sin el atributo y el fragmento está justo antes de </body> en todas las páginas de la salida del dominio, la 404 incluida, salvo /reserva-aqui/, confirmacion.html y sus versiones de cada idioma; nunca en la construcción normal ni en el ensayo', () => {
+test('005 CA-13 · (data-si y fragmento) con token null, ni cloudflareinsights en ningún fichero ni ningún bloque data-si construido, y el diccionario de la 004 tiene las frases de esos bloques sin darlas por sobrantes; con un token de prueba, el bloque se ve sin el atributo y el fragmento está justo antes de </body> en todas las páginas de la salida del dominio, la 404 incluida, salvo /reserva-aqui/, confirmacion.html y sus versiones de cada idioma; nunca en la construcción normal ni en el ensayo', () => {
   // el repo, con token null
   assert.equal(leerJSON('datos/dominio.json').analitica.token, null);
   const web = ficherosDeLaWeb();
@@ -1076,7 +1076,7 @@ todo('005 CA-13 · (data-si y fragmento) con token null, ni cloudflareinsights e
   assert.deepEqual(ficherosDe(e.carpeta).filter((f) => /\.(html|js|css)$/.test(f) && /cloudflareinsights/.test(fs.readFileSync(path.join(e.carpeta, ...f.split('/')), 'utf8'))), [], 'nunca en el ensayo');
 });
 
-todo('005 PD-8 · un data-si desconocido hace fallar la construcción, y dice cuál', () => {
+test('005 PD-8 · un data-si desconocido hace fallar la construcción, y dice cuál', () => {
   const dir = conBloqueSi(copiaTemporal(), 'otra', 'Frase de prueba con una condición que no existe.');
   const r = construir(dir);
   assert.ok(!r.ok, 'con data-si="otra" la construcción debería fallar');

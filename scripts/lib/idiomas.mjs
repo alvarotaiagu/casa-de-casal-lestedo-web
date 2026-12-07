@@ -216,8 +216,9 @@ const escaparHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 
 /* Quita de `html` los elementos que `decidir(el)` marca con 'quitar' (entero, y
    su línea si va solo en ella, como data-solo-traducida) y el atributo `atr` de
-   los que marca con 'atributo'. Lee la página con el lector de unidades.mjs. */
-function limpiar(html, atr, decidir, nombre) {
+   los que marca con 'atributo'. Lee la página con el lector de unidades.mjs.
+   También la usa scripts/lib/condiciones.mjs (data-si, spec 005 PD-8). */
+export function limpiar(html, atr, decidir, nombre) {
   if (!html.includes(atr)) return html;
   let doc;
   try { doc = leer(html); } catch (e) { e.message = `${nombre}: ${e.message}`; throw e; }

@@ -314,6 +314,9 @@ const SALTAR_EN_PUBLICAR = new Map([
   // C-55.1 (a), 2026-12-05: el arreglo de las marcas de conflicto de C-48/C-49
   // (PR #68) empieza por «fix:» pero solo toca DECISIONES.md.
   ['2c502d390a1c084b2daaea6eb974e105e6dff19f', 'C-55.1 (a): solo DECISIONES.md: nunca al escaparate'],
+  // C-66.1 (a), 2026-12-07: «Arreglos de la revisión» (T13) toca README.md y
+  // tasks.md, y no empieza por «docs:».
+  ['f01189545bf1b0263fc3d41cf7f1b1feeeb4ecb2', 'C-66.1 (a): solo README.md y tasks.md: nunca al escaparate'],
 ]);
 /* Spec 005 §3.7: los ficheros de credenciales de los clientes de SFTP y FTP
    (los del .gitignore), en cualquier carpeta. Nunca van en git. */

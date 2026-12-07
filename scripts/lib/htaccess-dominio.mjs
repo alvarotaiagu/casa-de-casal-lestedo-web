@@ -81,7 +81,8 @@ function reescritura({ mapa, idiomas, origen, httpsCondicion }) {
     '',
     '# la versión única: https y este host, con la misma ruta y la misma consulta',
     `RewriteCond ${httpsCondicion} [OR]`,
-    `RewriteCond %{HTTP_HOST} !^${escRegex(host)}$ [NC]`,
+    // con puerto o sin él: un Host «…:443» no es otra web (sin esto, bucle de 301)
+    `RewriteCond %{HTTP_HOST} !^${escRegex(host)}(:[0-9]+)?$ [NC]`,
     `RewriteRule ^ https://${host}%{REQUEST_URI} [R=301,L]`,
     '',
     '# la barra final de las carpetas',
@@ -99,6 +100,7 @@ function seguridad({ ensayo }) {
     'Header always set Referrer-Policy "strict-origin-when-cross-origin"',
     'Header always set X-Frame-Options "SAMEORIGIN"',
   ];
+  // aquí y no aparte: seguridad solo se omite si Header da 500 (§3.9, punto 4), y entonces tampoco iría
   if (ensayo) l.push('# el ensayo no se indexa (§3.2)', 'Header always set X-Robots-Tag "noindex, nofollow"');
   return l;
 }
@@ -155,4 +157,7 @@ export function escribirHtaccessDominio(ctx) {
     ensayo: ctx.ensayo,
   });
   fs.writeFileSync(path.join(ctx.carpeta, '.htaccess'), texto);
+  if (ctx.ensayo && ctx.dominio.htaccess.omitir.includes('seguridad')) {
+    ctx.avisos.push('.htaccess: con «seguridad» en htaccess.omitir, el ensayo sale sin X-Robots-Tag (queda el noindex de cada página, §3.2)');
+  }
 }

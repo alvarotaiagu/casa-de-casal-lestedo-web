@@ -615,7 +615,7 @@ test('005 §3.7 · el .gitignore lleva las salidas y los ficheros de credenciale
 
 // T05 · construir.mjs --dominio: dónde, copia y lista blanca
 
-todo('005 CA-2 · construir.mjs --dominio falla en una carpeta con DECISIONES.md, SDD.md o specs/ («se hace en el escaparate»), con cambios sin commitear, en otra rama que master y con HEAD distinto de origin/master; con --prueba <dir>, construye en esa carpeta', () => {
+test('005 CA-2 · construir.mjs --dominio falla en una carpeta con DECISIONES.md, SDD.md o specs/ («se hace en el escaparate»), con cambios sin commitear, en otra rama que master y con HEAD distinto de origin/master; con --prueba <dir>, construye en esa carpeta', () => {
   // la copia del taller lleva DECISIONES.md: falla y dice dónde se hace
   let r = construir(copiaTemporal(), ['--dominio']);
   assert.ok(!r.ok, 'en una carpeta con DECISIONES.md debería fallar');
@@ -662,7 +662,7 @@ todo('005 CA-2 · construir.mjs --dominio falla en una carpeta con DECISIONES.md
   assert.ok(!existe('dominio', copiaCompartida()), 'y no en la raíz de la copia');
 });
 
-todo('005 CA-3 · la salida del dominio tiene solo lo de la lista blanca: todas sus páginas, ningún *.src.html, datos/, scripts/, parciales/, paginas/, traducciones/, README.md, _redirects, construir.mjs, img/fotos/fotos.json, fichero oculto (salvo .htaccess) ni de DOCUMENTOS; cada foto es referenciada y ninguna es p28 (con una p28 que entra, falla y la nombra); toda referencia relativa de sus HTML, CSS y JS resuelve dentro', () => {
+test('005 CA-3 · la salida del dominio tiene solo lo de la lista blanca: todas sus páginas, ningún *.src.html, datos/, scripts/, parciales/, paginas/, traducciones/, README.md, _redirects, construir.mjs, img/fotos/fotos.json, fichero oculto (salvo .htaccess) ni de DOCUMENTOS; cada foto es referenciada y ninguna es p28 (con una p28 que entra, falla y la nombra); toda referencia relativa de sus HTML, CSS y JS resuelve dentro', () => {
   const s = conSalida();
   const dir = copiaCompartida();
   const lista = ficherosDe(s.carpeta);
@@ -688,7 +688,18 @@ todo('005 CA-3 · la salida del dominio tiene solo lo de la lista blanca: todas 
   const fotos = lista.filter((f) => f.startsWith('img/fotos/'));
   assert.ok(fotos.length > 0, 'la salida lleva fotos');
   const tallo = (f) => path.posix.basename(f).replace(/\.(avif|webp|jpg)$/, '');
-  assert.deepEqual(fotos.filter((f) => !textos.includes(`${tallo(f)}.`)), [], 'fotos que ningún fichero nombra');
+  // T05 (C-58): js/main.js pide las fotos del plano con el nombre y los anchos del JSON incrustado
+  // (`img/fotos/${x.foto}-${w}.jpg`): esas las nombra el HTML por sus datos
+  const deDatos = new Set();
+  const mirarDatos = (o) => {
+    if (Array.isArray(o)) o.forEach(mirarDatos);
+    else if (o && typeof o === 'object') {
+      if (typeof o.foto === 'string' && Array.isArray(o.anchos)) for (const w of o.anchos) deDatos.add(`${o.foto}-${w}.jpg`);
+      Object.values(o).forEach(mirarDatos);
+    }
+  };
+  for (const m of textos.matchAll(/<script\b[^>]*\btype="application\/json"[^>]*>([\s\S]*?)<\/script>/g)) mirarDatos(JSON.parse(m[1]));
+  assert.deepEqual(fotos.filter((f) => !textos.includes(`${tallo(f)}.`) && !deDatos.has(path.posix.basename(f))), [], 'fotos que ningún fichero nombra');
   // «ninguna es p28»: la copia compartida no tiene marcas p28 (C-56.2), así que aquí no se puede mirar
   // en la salida buena; lo prueba el caso de abajo, que marca a propósito una foto que entra.
   // toda referencia relativa resuelve a un fichero de la salida
@@ -699,17 +710,22 @@ todo('005 CA-3 · la salida del dominio tiene solo lo de la lista blanca: todas 
     }
   }
   assert.deepEqual(rotas, [], 'referencias que no resuelven dentro de la salida');
-  // una foto p28 que entra: falla y la nombra. C-56.2: lo que pase con --ensayo (falla o aviso) lo decide
-  // Álvaro; T05 añade aquí ese caso con lo que se decida.
+  // una foto p28 que entra: falla y la nombra. C-56.2 (decidido, (a)): con --ensayo entra y es un aviso.
   const usada = fotos[0];
   const nombre = tallo(usada).replace(/-\d+$/, '');
-  const r = conCambio(path.join(dir, 'img', 'fotos', 'fotos.json'), (t) => JSON.stringify(JSON.parse(t).map((x) => (x.nombre === nombre ? { ...x, p28: true } : x)), null, 1),
-    () => salidaDominio(dir, { prueba: path.join(dir, 'salida-p28') }));
+  const marcarP28 = (t) => JSON.stringify(JSON.parse(t).map((x) => (x.nombre === nombre ? { ...x, p28: true } : x)), null, 1);
+  const fotosJson = path.join(dir, 'img', 'fotos', 'fotos.json');
+  let r = conCambio(fotosJson, marcarP28, () => salidaDominio(dir, { prueba: path.join(dir, 'salida-p28') }));
   assert.ok(!r.ok, `con ${nombre} p28 la salida debería fallar`);
   assert.match(r.salida, new RegExp(`${escRe(nombre)}[\\s\\S]*p28|p28[\\s\\S]*${escRe(nombre)}`), 'dice qué foto');
+  assert.ok(!existe('salida-p28/dominio', dir) && !existe('salida-p28/dominio.nuevo', dir), 'y no deja salida');
+  r = conCambio(fotosJson, marcarP28, () => salidaDominio(dir, { args: ['--ensayo'], prueba: path.join(dir, 'salida-p28-ensayo') }));
+  assert.ok(r.ok, `con --ensayo, una p28 es un aviso (C-56.2):\n${r.salida}`);
+  assert.match(r.salida, new RegExp(`aviso[\\s\\S]*${escRe(nombre)}[\\s\\S]*p28`), 'y lo dice');
+  assert.ok(existe(`salida-p28-ensayo/ensayo/${usada}`, dir), 'la foto entra en el ensayo');
 });
 
-todo('005 CA-6 · (sin fr/) con "idiomas": ["es", "en"] en una copia: no hay fr/ ni js/fr.js en la salida, ningún hreflang="fr" ni enlace del selector a /fr/; la construcción normal de la copia sí tiene fr/, y su datos/idiomas.json no cambia', () => {
+test('005 CA-6 · (sin fr/) con "idiomas": ["es", "en"] en una copia: no hay fr/ ni js/fr.js en la salida, ningún hreflang="fr" ni enlace del selector a /fr/; la construcción normal de la copia sí tiene fr/, y su datos/idiomas.json no cambia', () => {
   const dir = copiaCompartida();
   const idiomasAntes = leer('datos/idiomas.json', dir);
   const s = salidaDominio(dir, { dominio: { idiomas: ['es', 'en'] }, prueba: path.join(dir, 'salida-es-en') });
@@ -728,7 +744,7 @@ todo('005 CA-6 · (sin fr/) con "idiomas": ["es", "en"] en una copia: no hay fr/
   assert.equal(leer('datos/idiomas.json', dir), idiomasAntes, 'datos/idiomas.json de la copia no cambia');
 });
 
-todo('005 §3.2 · dominio/ no se queda a medias si falla (PD-3): con una salida buena hecha antes y una referencia rota en una fuente, la construcción falla y la salida anterior, su *-version.txt y su *-ficheros.json siguen igual', () => {
+test('005 §3.2 · dominio/ no se queda a medias si falla (PD-3): con una salida buena hecha antes y una referencia rota en una fuente, la construcción falla y la salida anterior, su *-version.txt y su *-ficheros.json siguen igual', () => {
   const dir = copiaCompartida();
   const prueba = path.join(dir, 'salida-medias');
   const buena = salidaDominio(dir, { prueba });
@@ -748,12 +764,15 @@ todo('005 §3.2 · dominio/ no se queda a medias si falla (PD-3): con una salida
   assert.ok(construir(dir).ok);
 });
 
-todo('005 §3.2 · un import() no literal falla (PD-6) y dice el fichero y la línea', () => {
+test('005 §3.2 · un import() no literal falla (PD-6) y dice el fichero y la línea', () => {
   const dir = copiaCompartida();
   const main = path.join(dir, 'js', 'main.js');
-  const linea = fs.readFileSync(main, 'utf8').split('\n').length + 1;
-  const r = conCambio(main, (t) => t.replace(/\n?$/, '\nconst cual = \'./pico3d.js\'; import(cual);\n'),
-    () => salidaDominio(dir, { prueba: path.join(dir, 'salida-import') }));
+  let linea;   // T05: la línea donde queda de verdad (main.js acaba en salto de línea)
+  const r = conCambio(main, (t) => {
+    const nuevo = t.replace(/\n?$/, '\nconst cual = \'./pico3d.js\'; import(cual);\n');
+    linea = nuevo.split('\n').findIndex((l) => l.includes('import(cual)')) + 1;
+    return nuevo;
+  }, () => salidaDominio(dir, { prueba: path.join(dir, 'salida-import') }));
   assert.ok(!r.ok, 'un import() con una variable debería hacer fallar la salida');
   assert.match(r.salida, /js[\\/]main\.js/, 'dice el fichero');
   assert.match(r.salida, new RegExp(`\\b${linea}\\b`), `dice la línea (${linea})`);

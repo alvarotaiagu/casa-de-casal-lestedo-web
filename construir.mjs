@@ -8,7 +8,7 @@
    (`rutas` de datos/mapa-url.json: en/index.html, en/rooms/index.html,
    en/confirmacion.html…; spec 004 §3.3, punto 1). Los pasos 1 a 3 son los
    mismos para todos los idiomas; del 4 al 7 se hacen en cada uno.
-   Uso: node construir.mjs [--pseudo | --claves]. Con --pseudo (spec 004 PD-6), lo que falte
+   Uso: node construir.mjs [--pseudo | --claves | --dominio [--ensayo] [--prueba <carpeta>]]. Con --pseudo (spec 004 PD-6), lo que falte
    en el diccionario se rellena con una pseudotraducción («[en] …»): solo en
    una copia, y falla si en la carpeta hay .git (el repo o un worktree).
    Con --claves (T07), hace los pasos 1 a 3, saca las unidades de cada fuente y
@@ -16,6 +16,12 @@
    dónde sale cada una; no escribe ningún fichero (scripts/lib/claves.mjs).
    datos/dominio.json (spec 005 §4, scripts/lib/dominio.mjs) se valida también
    en la construcción normal: uno malo la hace fallar (CA-1).
+   Con --dominio (spec 005 §3.2), después de la construcción normal hace la
+   salida de casadecasal.com en dominio/ (con --ensayo, la de
+   ensayo.casadecasal.com en ensayo/): scripts/lib/salida-dominio.mjs. Se hace
+   en el escaparate, en master y al día con origin/master; en el taller falla
+   a propósito. Con --prueba <carpeta> se salta esas comprobaciones y la
+   escribe en esa carpeta (las pruebas; nunca se sube).
    Pasos, en este orden (el de la spec 004 §3.3, punto 2: las directivas antes
    que {{casa.…}}, y entre las dos, la traducción):
      1. leer las fuentes y su comentario de datos <!--pagina {...}-->;
@@ -113,13 +119,34 @@ import { rellenarValores } from './scripts/lib/valores.mjs';
 import { nombresP28, pendientesDe, lineasPendientes } from './scripts/lib/pendientes.mjs';
 import { fotosDePagina, fotosRepetidas } from './scripts/lib/fotos-unicas.mjs';
 import { cargarDominio } from './scripts/lib/dominio.mjs';
+import { comprobarEscaparate, hacerSalida } from './scripts/lib/salida-dominio.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const FOTOS = new Map(JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/fotos.json'), 'utf8')).map((f) => [f.nombre, f]));
 const leerTexto = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
-const PSEUDO = process.argv.slice(2).includes('--pseudo');   // spec 004 PD-6
-const CLAVES = process.argv.slice(2).includes('--claves');   // spec 004 T07: solo las claves, sin escribir (scripts/lib/claves.mjs)
-const ARGS_RAROS = process.argv.slice(2).filter((a) => a !== '--pseudo' && a !== '--claves');   // un --psuedo mal escrito no debe construir en silencio sin pseudotraducción
+/* Los argumentos. Uno desconocido falla: un --psuedo mal escrito no debe
+   construir en silencio sin pseudotraducción. */
+function leerArgumentos(argv) {
+  const a = { pseudo: false, claves: false, dominio: false, ensayo: false, prueba: null, raros: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const x = argv[i];
+    if (x === '--pseudo') a.pseudo = true;                                        // spec 004 PD-6
+    else if (x === '--claves') a.claves = true;                                   // spec 004 T07: solo las claves, sin escribir (scripts/lib/claves.mjs)
+    else if (x === '--dominio') a.dominio = true;                                 // spec 005 §3.2
+    else if (x === '--ensayo') a.ensayo = true;                                   // spec 005 §3.2: la salida de ensayo.casadecasal.com
+    else if (x === '--prueba') {                                                  // spec 005 §3.2, PD-2: la salida en esa carpeta, sin las comprobaciones del escaparate
+      if (!argv[i + 1] || argv[i + 1].startsWith('--')) a.raros.push('--prueba sin carpeta');
+      else a.prueba = path.resolve(argv[++i]);
+    } else a.raros.push(x);
+  }
+  if ((a.ensayo || a.prueba) && !a.dominio) a.raros.push(`${a.ensayo ? '--ensayo' : '--prueba'} sin --dominio`);
+  if (a.dominio && (a.pseudo || a.claves)) a.raros.push(`--dominio con ${a.pseudo ? '--pseudo' : '--claves'}`);
+  return a;
+}
+const ARGS = leerArgumentos(process.argv.slice(2));
+const PSEUDO = ARGS.pseudo;
+const CLAVES = ARGS.claves;
+const ARGS_RAROS = ARGS.raros;
 
 /* ---------- 1. fuentes ---------- */
 function fuentes(mapa) {
@@ -321,7 +348,7 @@ function validarCSS() {
 function construir() {
   if (ARGS_RAROS.length) {
     console.error(`La construcción ha fallado:
-  - argumento desconocido: ${ARGS_RAROS.join(' ')} (solo valen --pseudo y --claves)`);
+  - argumento desconocido: ${ARGS_RAROS.join(' ')} (valen --pseudo, --claves y --dominio [--ensayo] [--prueba <carpeta>])`);
     process.exit(1);
   }
   // PD-6: la pseudotraducción no puede acabar en la web de verdad. Antes de leer nada
@@ -478,4 +505,24 @@ function construir() {
   }
 }
 
+/* La salida del dominio (spec 005 §3.2, scripts/lib/salida-dominio.mjs):
+   antes de construir, dónde se está (salvo con --prueba); después, la
+   construcción normal de siempre; y después, la salida. */
+function salirConError(e) {
+  console.error('La salida del dominio ha fallado:\n  - ' + e.message);
+  process.exit(1);
+}
+if (ARGS.dominio && !ARGS.raros.length) {
+  if (ARGS.prueba && ARGS.prueba === RAIZ) salirConError(new Error('--prueba no puede ser la raíz del repo: ahí va la salida de verdad'));
+  if (!ARGS.prueba) try { comprobarEscaparate(RAIZ); } catch (e) { salirConError(e); }
+}
 construir();
+if (ARGS.dominio) {
+  try {
+    const r = hacerSalida({ raiz: RAIZ, ensayo: ARGS.ensayo, prueba: ARGS.prueba });
+    const relativa = path.relative(process.cwd(), r.carpeta);
+    const donde = relativa && !relativa.startsWith('..') && !path.isAbsolute(relativa) ? relativa : r.carpeta;
+    if (r.avisos.length) console.log(`aviso: ${r.avisos.length} en la salida del ${r.modo}:\n` + r.avisos.map((x) => '  - ' + x).join('\n'));
+    console.log(`salida del ${r.modo} → ${donde} (${r.ficheros} ficheros, ${r.fotos} fotos; idiomas: ${r.idiomas.join(', ')})${ARGS.prueba ? ' · de prueba: no se sube' : ''}`);
+  } catch (e) { salirConError(e); }
+}

@@ -2775,5 +2775,15 @@ if (!SOLO) {
   comprobar(ajenos.length === 0, `004 CA-35 · las ${nOk - nOk004} comprobaciones de la 001, la 002 y la 003 de la pasada entera siguen en verde con la 004`, ajenos.length);
 }
 
+/* spec 005 (Publicación en casadecasal.com): las partes «navegador» de
+   CA-10, CA-11 y CA-12 de la tabla de specs/005-publicacion/tasks.md. T03 las
+   convierte en comprobaciones y quita su línea; lo de construcción va en
+   scripts/pruebas-dominio.mjs y CA-16 lo mide scripts/rendimiento.mjs (T03).
+   Van después de 004 CA-35: con --final, un PENDIENTE de la 005 no debe
+   contar como comprobación de la 001-003 que deja de pasar. */
+pendiente('005 CA-10', 'al cargar la portada, una interior y /reserva-aqui/ sin pulsar nada, ninguna petición a fonts.googleapis.com, fonts.gstatic.com, cdnjs.cloudflare.com ni cdn.jsdelivr.net');
+pendiente('005 CA-11', 'con GSAP y Lenis servidos desde vendor/, las pruebas de movimiento y de Lenis siguen en verde; el contenedor del Pico existe y ninguna petición a /vendor/three-0.160.0/ llega a servirse (el 3D no se pinta)');
+pendiente('005 CA-12', 'en la portada, tras document.fonts.ready, dan true document.fonts.check(\'400 1em "Instrument Serif"\'), document.fonts.check(\'italic 400 1em "Instrument Serif"\') y document.fonts.check(\'500 1em "Hanken Grotesk"\')');
+
 console.log(`\n${nOk} bien, ${fallos.length} mal, ${pendientes.length} pendientes${FINAL ? ' (con --final cuentan como fallo)' : ''}${SOLO ? ` · solo las secciones ${[...SOLO].join(', ')}: la pasada buena es la entera` : ''}`);
 if (fallos.length) { console.log(fallos.map((f) => ' - ' + f).join('\n')); process.exit(1); }

@@ -17,6 +17,7 @@ import './pruebas-unidades.mjs'; // T02-T03 (spec 004): scripts/lib/unidades.mjs
 import './pruebas-diff-origen.mjs'; // T02 (spec 002): scripts/diff-origen.mjs
 import './pruebas-fechas.mjs'; // T04 (spec 003): js/fechas.js
 import './pruebas-idiomas.mjs'; // T01 (spec 004): los criterios «build» de la 004
+import './pruebas-dominio.mjs'; // T01 (spec 005): los criterios «build», «estático» y «Node» de la 005
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -399,7 +399,9 @@ if (process.argv.includes('--en-vivo')) {
   });
   const DOS_SALTOS = process.argv.includes('--dos-saltos-http');
   console.log(`--en-vivo: ${origen}${ensayo ? ' (el ensayo)' : ''}, con la subida ${path.basename(carpetaSubidas)}/${path.basename(fichero)} (${Object.keys(subida).length} ficheros, ${idiomasDeLaSubida(subida).join(' ')})${DOS_SALTOS ? ', con --dos-saltos-http' : ''}`);
-  const filas = await comprobarEnVivo({ origen, subida, mapa: leerMapa(RAIZ), pedir, certificado, dosSaltosHttp: DOS_SALTOS, espera: 200, ensayo, omitir: dominio.htaccess.omitir });
+  let mapa;
+  try { mapa = leerMapa(RAIZ); } catch (e) { console.error('--en-vivo: ' + e.message); process.exit(2); }
+  const filas = await comprobarEnVivo({ origen, subida, mapa, pedir, certificado, dosSaltosHttp: DOS_SALTOS, espera: 200, ensayo, omitir: dominio.htaccess.omitir });
   console.log('\n  comprobación · resultado');
   for (const f of filas) {
     const marca = !f.ok ? 'FALLO ' : f.aviso ? 'AVISO ' : 'ok    ';

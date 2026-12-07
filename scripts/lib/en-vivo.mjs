@@ -236,7 +236,9 @@ export async function comprobarEnVivo({ origen, subida, mapa, pedir, certificado
     }
     if (!omitir.includes('cache')) {
       const vendor = Object.keys(subida).sort().find((f) => f.startsWith('vendor/') && f.endsWith('.js'));
-      const casos = [['un HTML (/)', '/', 'no-cache'], ['js/pico3d.js sin ?v=', '/js/pico3d.js', 'no-cache']];
+      const casos = [['un HTML (/)', '/', 'no-cache']];
+      if (subida['js/pico3d.js']) casos.push(['js/pico3d.js sin ?v=', '/js/pico3d.js', 'no-cache']);
+      else fallos.push('js/pico3d.js no está en la subida');
       if (subida['css/estilos.css']) casos.push(['css/estilos.css?v=…', `/css/estilos.css?v=${subida['css/estilos.css'].slice(0, 8)}`, 'immutable']);
       else fallos.push('css/estilos.css no está en la subida');
       if (vendor) casos.push([vendor, '/' + encodeURI(vendor), 'immutable']);
@@ -278,6 +280,7 @@ export async function comprobarEnVivo({ origen, subida, mapa, pedir, certificado
     const robots = await get(origen + '/robots.txt');
     if (robots.status !== 200) fallos.push(`/robots.txt: ${estado(robots)}`);
     let locs = [];
+    if (!ensayo && !subida['sitemap.xml']) fallos.push('sitemap.xml: el dominio lleva sitemap y la subida no lo tiene');
     if (subida['sitemap.xml']) {
       const sm = await get(origen + '/sitemap.xml');
       if (sm.status !== 200) fallos.push(`/sitemap.xml: ${estado(sm)}`);

@@ -722,7 +722,8 @@ function cambiarHtml(ctx) {
 
 // T07 · .htaccess del dominio
 
-function escribirHtaccess(ctx) {}
+import { escribirHtaccessDominio } from './htaccess-dominio.mjs';
+function escribirHtaccess(ctx) { escribirHtaccessDominio(ctx); }
 
 // T08 · fragmento de la analítica
 

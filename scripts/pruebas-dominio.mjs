@@ -986,7 +986,7 @@ function comprobarHtaccess(texto, { origen, https, redirecciones, omitir = [], e
   }
 }
 
-todo('005 CA-9 · el .htaccess de la salida tiene el aviso y los seis bloques de §3.3 en su orden con su «# bloque:», cada regla de reescritura (acme-challenge, .php, sitemaps viejos, una por cada 301 del mapa y por cada 302 con el inglés fuera, la versión única con la https_condicion y la barra final), las cabeceras de seguridad sin includeSubDomains ni Permissions-Policy y las cuatro de caché; con omitir ["compresion"] ese bloque no sale; el del ensayo, con su host y X-Robots-Tag; el .htaccess y el _redirects de la raíz siguen con RedirectMatch y sin RewriteRule ni Header', () => {
+test('005 CA-9 · el .htaccess de la salida tiene el aviso y los seis bloques de §3.3 en su orden con su «# bloque:», cada regla de reescritura (acme-challenge, .php, sitemaps viejos, una por cada 301 del mapa y por cada 302 con el inglés fuera, la versión única con la https_condicion y la barra final), las cabeceras de seguridad sin includeSubDomains ni Permissions-Policy y las cuatro de caché; con omitir ["compresion"] ese bloque no sale; el del ensayo, con su host y X-Robots-Tag; el .htaccess y el _redirects de la raíz siguen con RedirectMatch y sin RewriteRule ni Header', () => {
   const mapa = leerMapa(RAIZ);
   const s = conSalida();
   comprobarHtaccess(fs.readFileSync(path.join(s.carpeta, '.htaccess'), 'utf8'), { origen: ORIGEN, https: DOMINIO_SPEC.https_condicion, redirecciones: redireccionesDominio(mapa, DOMINIO_SPEC.idiomas) });

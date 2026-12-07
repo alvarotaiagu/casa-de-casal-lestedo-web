@@ -125,8 +125,10 @@ const AVISO = 'Generado por construir.mjs desde datos/mapa-url.json: no se edita
 /* Las redirecciones del mapa, ya resueltas: [{ ruta, destino, codigo }].
    Un 301 con idioma (004 §3.2) va con 301 a la ruta de su destino en ese
    idioma si está activo en `idiomas` (el de datos/idiomas.json), y con 302 a
-   su destino castellano si no lo está o no se pasan los idiomas. */
-function redirecciones(mapa, idiomas) {
+   su destino castellano si no lo está o no se pasan los idiomas. Las usan
+   textoRedirects y textoHtaccess (los de la raíz) y el .htaccess del dominio
+   (htaccess-dominio.mjs, spec 005 §3.3). */
+export function redirecciones(mapa, idiomas) {
   return mapa.filter((e) => e.accion === '301').map((e) => {
     if (!e.idioma) return { ruta: e.ruta, destino: e.destino, codigo: '301' };
     if (!estaActivo(idiomas, e.idioma)) return { ruta: e.ruta, destino: e.destino, codigo: '302' };

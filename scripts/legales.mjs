@@ -20,7 +20,10 @@
        construcción le pone lang="es" y hreflang="es");
      - el aviso legal, al final, el apartado «Idiomas» (IDIOMAS), con
        data-con-idiomas: con solo el castellano activo no sale (PD-5).
-       {{idiomas.lista}} lo rellena la construcción con los idiomas activos. */
+       {{idiomas.lista}} lo rellena la construcción con los idiomas activos.
+   Las líneas de la analítica (spec 005 §3.6) llevan data-si="analitica": salen
+   solo con analitica.token en datos/dominio.json (scripts/lib/condiciones.mjs),
+   pero sus frases se traducen siempre. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,9 +84,9 @@ ${TITULAR}
 <p>Solo los que nos mandas al hacer una consulta o una reserva (por WhatsApp, teléfono o correo): nombre, móvil, correo, fechas, número de personas y lo que quieras contarnos. Los usamos para contestarte y, si reservas, para gestionar tu estancia.</p>
 <p>Si reservas en la web, tus datos (nombre, correo, móvil, fechas y el pago) los escribes en el buscador de Mr Plan, de RuralGest, que los recibe y los guarda por cuenta de Casa de Casal para gestionar la reserva y el cobro. Esta web no los lee ni los guarda. El pago con tarjeta lo confirma tu banco.</p>
 <h2>Base legal y plazos</h2>
-<p>La base es tu consentimiento al escribirnos y, si reservas, la ejecución del contrato de alojamiento. Conservamos los datos el tiempo necesario para atender la consulta y, en las reservas, los plazos que exige la ley (incluido el registro de viajeros).</p>
+<p>La base es tu consentimiento al escribirnos y, si reservas, la ejecución del contrato de alojamiento. Conservamos los datos el tiempo necesario para atender la consulta y, en las reservas, los plazos que exige la ley (incluido el registro de viajeros). <span data-si="analitica">Para contar las visitas, sin cookies, nuestro interés legítimo en saber cuánta gente visita la web y qué páginas lee.</span></p>
 <h2>Con quién se comparten</h2>
-<p>Con RuralGest (Mr Plan), que guarda los datos de las reservas por nuestra cuenta, y con tu banco o la entidad que procese el pago. Si abres el buscador de reservas, YouTube (Google) recibe tu dirección IP y pone sus cookies (más en Cookies). Con nadie más, salvo obligación legal. Si nos escribes por WhatsApp, ese servicio trata el mensaje según sus propias políticas.</p>
+<p>Con Dinahosting, que aloja esta web y el correo de Casa de Casal. Como cualquier servidor, registra la dirección IP de cada visita, por seguridad (nuestro interés legítimo), y la guarda <span data-pendiente="P-17">[plazo de Dinahosting]</span>. <span data-si="analitica">Con Cloudflare, que cuenta las visitas de la web sin cookies (más en Cookies).</span> Con RuralGest (Mr Plan), que guarda los datos de las reservas por nuestra cuenta, y con tu banco o la entidad que procese el pago. Si abres el buscador de reservas, YouTube (Google) recibe tu dirección IP y pone sus cookies (más en Cookies). Con nadie más, salvo obligación legal. Si nos escribes por WhatsApp, ese servicio trata el mensaje según sus propias políticas.</p>
 <h2>Tus derechos</h2>
 <p>Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación o la portabilidad de tus datos en <a href="mailto:info@casadecasal.com">info@casadecasal.com</a>. Si crees que no se han respetado, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es<span class="vh"> (se abre en otra pestaña)</span></a>).</p>
 <h2>Lo que guarda esta web en tu navegador</h2>
@@ -98,7 +101,7 @@ ${TITULAR}
   cookies: {
     titulo: 'Cookies',
     h1: 'Política de cookies',
-    descripcion: 'Qué guarda esta web en tu navegador (ninguna cookie propia de análisis ni de publicidad) y qué servicios de terceros usa, como Google Fonts y Google Maps.',
+    descripcion: 'Qué guarda esta web en tu navegador (ninguna cookie propia de análisis ni de publicidad) y qué servicios de terceros usa, como Google Maps o Mr Plan.',
     cuerpo: `
 <p>Esta web no usa cookies propias de análisis ni de publicidad.</p>
 <h2>Lo que se guarda en tu navegador</h2>
@@ -109,20 +112,20 @@ ${TITULAR}
 </ul>
 <h2>Servicios de terceros</h2>
 <ul>
-  <li><b>Google Fonts</b>: las letras de la web se cargan desde los servidores de Google, que reciben tu dirección IP.</li>
+  <li data-si="analitica"><b>Cloudflare Web Analytics</b>: cuenta las visitas sin cookies y sin guardar nada en tu navegador. Cloudflare recibe tu dirección IP para contarlas y puede tratar esos datos fuera de la Unión Europea, con las garantías del Marco de Privacidad de Datos UE-EE. UU.</li>
   <li><b>Google Maps</b>: el mapa de «Cómo llegar» solo se carga si pulsas «Ver el mapa». A partir de ese momento, Google puede instalar sus cookies.</li>
   <li><b>Open-Meteo</b>: al llegar a la sección del Pico Sacro, la web pide a Open-Meteo el tiempo de ahora en la cumbre. Recibe tu dirección IP y no instala cookies.</li>
-  <li><b>Librerías</b> (GSAP, Lenis y Three.js para el Pico en 3D): se descargan de cdnjs y jsDelivr, que reciben tu dirección IP. No instalan cookies. El relieve y la foto aérea del IGN van en esta misma web.</li>
   <li><b>Mr Plan</b> (el buscador de reservas, de RuralGest): solo se carga si pulsas «Ver disponibilidad y precio», «Buscar estas fechas», «Abrir el buscador» o «Ver tu reserva», y en la misma visita ya no vuelve a preguntar. Carga sus programas desde mrplan.es y ruralgest.net, las letras de Google Fonts y la API de YouTube (Google), que instala cookies para medir visitas y personalizar publicidad: VISITOR_INFO1_LIVE, VISITOR_PRIVACY_METADATA, __Secure-YNID y __Secure-ROLLOUT_TOKEN, de seis meses, e YSC, que se borra al cerrar el navegador. Google puede tratar esos datos fuera de la Unión Europea. Mr Plan guarda en tu navegador TBudget_versionMotor, iDB_MrPlan_activo y lsf_HerenciaFechas (las fechas que buscaste y tu cesta). Si no las quieres, reserva por teléfono o WhatsApp. Para retirar tu permiso, pulsa «Preferencias de cookies» en el pie; para borrar las cookies de YouTube que ya estén puestas, bórralas desde la configuración de tu navegador (cookies del sitio youtube.com).</li>
 </ul>
+<p>Las letras y los programas de la web (GSAP, Lenis y Three.js), el relieve y la foto aérea del IGN están en esta misma web: no se piden a otros servidores.</p>
 <p>Puedes volver a ver el aviso desde «Preferencias de cookies», en el pie de cada página.</p>`,
   },
   accesibilidad: {
     titulo: 'Accesibilidad',
     h1: 'Declaración de accesibilidad',
-    descripcion: 'Compromiso de accesibilidad de casadecasal.com según el Real Decreto 1112/2018, situación de cumplimiento y cómo avisarnos de una barrera de acceso.',
+    descripcion: 'Compromiso de accesibilidad de casadecasal.com (pautas WCAG 2.2, nivel AA), situación de cumplimiento y cómo avisarnos de una barrera de acceso.',
     cuerpo: `
-<p>El titular se compromete a que esta web sea accesible conforme al Real Decreto 1112/2018, de 7 de septiembre, y a la norma UNE-EN 301 549 (nivel AA de las WCAG 2.1).</p>
+<p>Casa de Casal quiere que todo el mundo pueda usar esta web. No está obligada por ley, porque es una empresa muy pequeña, pero se ha hecho siguiendo las Pautas de Accesibilidad para el Contenido Web (WCAG) 2.2, nivel AA.</p>
 <h2>Situación de cumplimiento</h2>
 <p class="aviso" data-pendiente="P-49">PENDIENTE: completar tras la revisión de accesibilidad previa a la publicación.</p>
 <p>La web se ha construido para poder usarse entera con el teclado y con lector de pantalla: contrastes de al menos 4,5:1, foco visible, textos alternativos en las fotos, formularios con etiquetas y animaciones que se desactivan si tu sistema pide reducir el movimiento. Las fotos de la portada se cambian también con las flechas del teclado, y el dibujo de la casa se recorre con el tabulador.</p>

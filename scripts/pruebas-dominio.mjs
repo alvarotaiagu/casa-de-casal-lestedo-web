@@ -1094,7 +1094,7 @@ const LINEAS_ANALITICA = [
 /* El texto de una clave o de su traducción, como sale en la página (sin etiquetas ni marcas). */
 const textoDe = (s) => espacios(desentidades(s.replace(/<[^>]+>/g, ' ')));
 
-todo('005 CA-13 · (líneas en tres idiomas) con un token de prueba en una copia, las líneas de §3.6 salen en cookies y privacidad en castellano, inglés y francés (con su traducción del diccionario); sin token, ninguna sale y ningún legal construido lleva data-si', () => {
+test('005 CA-13 · (líneas en tres idiomas) con un token de prueba en una copia, las líneas de §3.6 salen en cookies y privacidad en castellano, inglés y francés (con su traducción del diccionario); sin token, ninguna sale y ningún legal construido lleva data-si', () => {
   const en = leerJSON('traducciones/en.json');
   const fr = leerJSON('traducciones/fr.json');
   const dic = { en, fr };
@@ -1122,11 +1122,10 @@ todo('005 CA-13 · (líneas en tres idiomas) con un token de prueba en una copia
   assert.match(plano(leer(paginaDe('/cookies/', 'es', dir), dir)), /Cloudflare Web Analytics : cuenta las visitas sin cookies/, 'la línea de Cloudflare, con su nombre en negrita delante');
 });
 
-/* La description de /cookies/ de §3.6, literal. C-56.1: si Álvaro elige
-   la (a), T09 pone aquí la de «propia» (149 caracteres) y cambia el nombre de
-   la prueba y su fila de la tabla. */
-const DESCRIPCION_COOKIES = 'Qué guarda esta web en tu navegador (ninguna cookie de análisis ni de publicidad) y qué servicios de terceros usa, como Google Maps o Mr Plan.';
-const LARGO_DESCRIPCION_COOKIES = 142;
+/* La description de /cookies/ de §3.6, literal, con «propia» (C-56.1,
+   decidido el 2026-12-07: (a), 149 caracteres). */
+const DESCRIPCION_COOKIES = 'Qué guarda esta web en tu navegador (ninguna cookie propia de análisis ni de publicidad) y qué servicios de terceros usa, como Google Maps o Mr Plan.';
+const LARGO_DESCRIPCION_COOKIES = 149;
 /* El primer párrafo de una página después de su <h1> (o de un <h2> con ese texto). */
 function primerParrafoTras(html, ancla) {
   const i = html.search(ancla);
@@ -1135,7 +1134,7 @@ function primerParrafoTras(html, ancla) {
   return m ? textoDe(m[1]) : '';
 }
 
-todo('005 CA-14 · cookies ya no tiene las líneas «Google Fonts» ni «Librerías» (en la de Mr Plan, «Google Fonts» sigue), no nombra cdnjs ni jsDelivr, tiene el párrafo «Las letras y los programas de la web…» y su description es la de §3.6; en privacidad, «Con quién se comparten» empieza por «Con Dinahosting, que aloja esta web…»; accesibilidad no nombra el «Real Decreto 1112/2018» (tampoco en su description) y empieza por «Casa de Casal quiere que todo el mundo pueda usar esta web»', () => {
+test('005 CA-14 · cookies ya no tiene las líneas «Google Fonts» ni «Librerías» (en la de Mr Plan, «Google Fonts» sigue), no nombra cdnjs ni jsDelivr, tiene el párrafo «Las letras y los programas de la web…» y su description es la de §3.6; en privacidad, «Con quién se comparten» empieza por «Con Dinahosting, que aloja esta web…»; accesibilidad no nombra el «Real Decreto 1112/2018» (tampoco en su description) y empieza por «Casa de Casal quiere que todo el mundo pueda usar esta web»', () => {
   const cookies = leer(paginaDe('/cookies/', 'es'));
   assert.doesNotMatch(cookies, /<li>\s*<b>Google Fonts<\/b>/, 'fuera la línea de Google Fonts');
   assert.doesNotMatch(cookies, /<b>Librerías<\/b>/, 'fuera la línea de Librerías');
@@ -1146,14 +1145,14 @@ todo('005 CA-14 · cookies ya no tiene las líneas «Google Fonts» ni «Librer�
   const privacidad = leer(paginaDe('/privacidad/', 'es'));
   assert.match(primerParrafoTras(privacidad, /<h2>Con quién se comparten<\/h2>/), /^Con Dinahosting, que aloja esta web y el correo de Casa de Casal\./);
   const accesibilidad = leer(paginaDe('/accesibilidad/', 'es'));
-  // C-56.3: la description también nombra el Real Decreto hoy; con la (a), T09 la cambia
+  // C-56.3 (decidido, (a)): la description tampoco lo nombra
   assert.doesNotMatch(accesibilidad, /Real Decreto 1112\/2018/, 'ni en el texto ni en la description');
   assert.match(primerParrafoTras(accesibilidad, /<\/h1>/), /^Casa de Casal quiere que todo el mundo pueda usar esta web\. No está obligada por ley/);
   // y la línea «PENDIENTE» de accesibilidad se queda hasta P-49 (PD-15)
   assert.match(accesibilidad, /data-pendiente="P-49"/);
 });
 
-todo('005 §3.6 · la description de cookies, 142 caracteres: la de §3.6 en scripts/legales.mjs y en /cookies/ construida (C-56.1)', () => {
+test('005 §3.6 · la description de cookies, 149 caracteres: la de §3.6 en scripts/legales.mjs y en /cookies/ construida (C-56.1)', () => {
   assert.equal([...DESCRIPCION_COOKIES].length, LARGO_DESCRIPCION_COOKIES);
   assert.ok(leer('scripts/legales.mjs').includes(`descripcion: '${DESCRIPCION_COOKIES}'`), 'scripts/legales.mjs');
   assert.equal(descripcionDe(leer(paginaDe('/cookies/', 'es'))), DESCRIPCION_COOKIES, '/cookies/ construida');

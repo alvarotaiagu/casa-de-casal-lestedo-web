@@ -31,7 +31,6 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { leerMapa, estaConstruida } from './lib/mapa-url.mjs';
-import { nombresP28 } from './lib/pendientes.mjs';
 import { DOCUMENTOS } from './lib/documentos.mjs';
 import { clavesDe } from './lib/claves.mjs';
 
@@ -621,9 +620,9 @@ todo('005 CA-2 · construir.mjs --dominio falla en una carpeta con DECISIONES.md
   let r = construir(copiaTemporal(), ['--dominio']);
   assert.ok(!r.ok, 'en una carpeta con DECISIONES.md debería fallar');
   assert.match(r.salida, /la salida del dominio se hace en el escaparate/);
-  // un escaparate de prueba: sin documentos, construido, con git y un origin/master al día
+  // un escaparate de prueba: sin documentos (el de verdad tampoco tiene CLAUDE.md), construido, con git y un origin/master al día
   const esc = copiaTemporal();
-  for (const d of ['DECISIONES.md', 'SDD.md', 'specs']) fs.rmSync(path.join(esc, d), { recursive: true, force: true });
+  for (const d of ['DECISIONES.md', 'SDD.md', 'CLAUDE.md', 'specs']) fs.rmSync(path.join(esc, d), { recursive: true, force: true });
   assert.ok(construir(esc).ok, 'la construcción normal del escaparate de prueba');
   git(esc, 'init', '-q', '-b', 'master');
   git(esc, 'add', '-A');
@@ -690,8 +689,8 @@ todo('005 CA-3 · la salida del dominio tiene solo lo de la lista blanca: todas 
   assert.ok(fotos.length > 0, 'la salida lleva fotos');
   const tallo = (f) => path.posix.basename(f).replace(/\.(avif|webp|jpg)$/, '');
   assert.deepEqual(fotos.filter((f) => !textos.includes(`${tallo(f)}.`)), [], 'fotos que ningún fichero nombra');
-  const p28 = nombresP28(leerJSON('img/fotos/fotos.json', dir));
-  assert.deepEqual(fotos.filter((f) => p28.has(tallo(f).replace(/-\d+$/, ''))), [], 'fotos p28');
+  // «ninguna es p28»: la copia compartida no tiene marcas p28 (C-56.2), así que aquí no se puede mirar
+  // en la salida buena; lo prueba el caso de abajo, que marca a propósito una foto que entra.
   // toda referencia relativa resuelve a un fichero de la salida
   const rotas = [];
   for (const f of lista.filter((x) => /\.(html|css|js)$/.test(x))) {
@@ -700,7 +699,8 @@ todo('005 CA-3 · la salida del dominio tiene solo lo de la lista blanca: todas 
     }
   }
   assert.deepEqual(rotas, [], 'referencias que no resuelven dentro de la salida');
-  // una foto p28 que entra: falla y la nombra (C-56.2: también con --ensayo, si Álvaro no elige otra cosa)
+  // una foto p28 que entra: falla y la nombra. C-56.2: lo que pase con --ensayo (falla o aviso) lo decide
+  // Álvaro; T05 añade aquí ese caso con lo que se decida.
   const usada = fotos[0];
   const nombre = tallo(usada).replace(/-\d+$/, '');
   const r = conCambio(path.join(dir, 'img', 'fotos', 'fotos.json'), (t) => JSON.stringify(JSON.parse(t).map((x) => (x.nombre === nombre ? { ...x, p28: true } : x)), null, 1),
@@ -909,7 +909,8 @@ function comprobarHtaccess(texto, { origen, https, redirecciones, omitir = [], e
   const unica = reglas.find((r) => r.destino === `https://${host}%{REQUEST_URI}`);
   assert.ok(unica && unica.banderas.includes('R=301'), 'la regla de la versión única');
   assert.ok(lineas(re).includes(`RewriteCond ${https} [OR]`), `la condición de HTTPS («${https}») de dominio.json`);
-  assert.ok(lineas(re).some((l) => l.startsWith('RewriteCond %{HTTP_HOST} ') && l.includes(escRe(host)) || l.includes(`!^${host}$`)), `el host ${host}`);
+  // T07: el host, escapado como expresión de Apache (www\.casadecasal\.com)
+  assert.ok(lineas(re).some((l) => l.startsWith('RewriteCond %{HTTP_HOST} ') && l.includes(escRe(host))), `RewriteCond %{HTTP_HOST} con el host ${host}`);
   assert.ok(unica.i > Math.max(...delMapa), 'la versión única, después de las del mapa (un salto desde cualquier variante)');
   // la barra final de las carpetas, con REQUEST_FILENAME -d y 301 a https://<host>/…/
   assert.ok(lineas(re).includes('RewriteCond %{REQUEST_FILENAME} -d'), 'la barra final mira si es una carpeta');
@@ -1189,8 +1190,9 @@ todo('005 CA-15 · verificar.mjs --dominio --carpeta <salida> falla y dice qué 
     v = publicar();
     assert.notEqual(v.estado, 0, `con ${f} en git, --publicar debería fallar`);
     assert.match(v.salida, new RegExp(escRe(f)), `dice cuál (${f})`);
-    git(rep, 'rm', '-q', '--cached', f);
-    git(rep, 'commit', '-q', '-m', `chore: fuera ${f}`);
+    // cada caso, desde el mismo historial limpio
+    git(rep, 'reset', '-q', '--hard', 'base');
+    fs.rmSync(path.join(rep, f), { force: true });
   }
 });
 

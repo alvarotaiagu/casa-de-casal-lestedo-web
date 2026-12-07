@@ -698,11 +698,12 @@ test('§3.3 · las notas del HTML salen de casa.json; las fichas y el panel, sin
 const scriptsDe = (html) => [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1].replace(/\?v=[0-9a-f]+$/, '').replace(/^(?:\.\/|(?:\.\.\/)+)/, ''));
 
 /* C-21 (a), 2026-11-18: las páginas interiores llevan Lenis (la misma de la
-   portada) antes que comun.js, que lo arranca, y nada más. */
-const LENIS = 'https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js';
+   portada) antes que comun.js, que lo arranca, y nada más. Con la 005 (§3.4),
+   desde vendor/ de la propia web (scriptsDe le quita la raíz relativa). */
+const LENIS = 'vendor/lenis-1.0.42/lenis.min.js';
 const JS_INTERIOR = [LENIS, 'js/comun.js'];
 
-test('§3.1.4 bis · comun.js y Lenis (C-21) en todas las páginas salvo las que llevan `sinLenis` (con la 003); sol.js, main.js, reserva.js, GSAP y ScrollTrigger solo en la portada, después de comun.js, y fechas.js antes de reserva.js (con la 003)', () => {
+test('§3.1.4 bis · comun.js y Lenis (C-21) en todas las páginas salvo las que llevan `sinLenis` (con la 003); sol.js, main.js, reserva.js, GSAP y ScrollTrigger solo en la portada, después de comun.js, y fechas.js antes de reserva.js (con la 003; con la 005, Lenis de vendor/)', () => {
   const portada = scriptsDe(leer('index.html'));
   const propios = portada.filter((s) => s.startsWith('js/'));
   assert.deepEqual(propios, ['js/comun.js', 'js/sol.js', 'js/main.js', 'js/fechas.js', 'js/reserva.js'], 'la portada: comun.js antes que los suyos, y fechas.js antes que reserva.js (003 PD-3)');

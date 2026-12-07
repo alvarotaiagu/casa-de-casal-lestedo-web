@@ -1,22 +1,25 @@
 /* LCP y peso en un móvil de gama media (Pixel 7 emulado, 4G lento, CPU ×4).
-   Uso: node scripts/rendimiento.mjs [ruta …]   (3 pasadas por página; GSAP y Lenis desde copia local)
+   Uso: node scripts/rendimiento.mjs [ruta …]   (3 pasadas por página)
    Sin rutas mide las de RUTAS: la portada (spec 001 CA-22 bis), la de cada
    idioma activo (spec 004 CA-29: /en/ y /fr/, de las rutas de
    datos/mapa-url.json), las dos interiores de la spec 002 (CA-23) y
    /reserva-aqui/ antes de pulsar (spec 003 CA-25). Sale con 1 si una pasada no cumple:
    LCP > 2,5 s; una petición a Mr Plan, RuralGest o YouTube (003 CA-25: sin
    pulsar no se carga nada de Mr Plan; aquí nunca sale a la red, se corta);
-   una petición a Google Fonts (005 §3.4: las letras son de fuentes/; se corta);
+   una petición a Google Fonts o a los CDN de GSAP, Lenis y Three.js (005
+   §3.4: las letras son de fuentes/ y las librerías de vendor/, que este
+   servidor sirve como cualquier fichero; se corta);
    en la portada, una foto del carrusel de estancias que no es la
    primera antes del load; en una interior, una foto que no sea la de su
    portadilla y no vaya loading="lazy" antes del load (una lazy que Chrome
    adelanta dentro de su margen no cuenta, C-24), o la portadilla sin
-   fetchpriority="high". Nunca a la vez que verificar.mjs (../CLAUDE.md). */
+   fetchpriority="high". Three.js (vendor/three-0.160.0/) se corta: el 3D del
+   Pico no se pinta con Playwright. Nunca a la vez que verificar.mjs
+   (../CLAUDE.md). */
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { RE_MRPLAN } from './lib/mrplan.mjs';
 import { leerMapa } from './lib/mapa-url.mjs';
@@ -44,7 +47,6 @@ const srv = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-const CACHE = path.join(os.tmpdir(), 'neixon-cdn');
 /* Qué fotos puede pedir cada página antes del load: en la portada, del
    carrusel de estancias solo la primera (CA-22 bis de la 001); en una
    interior, solo la de su portadilla (CA-23 de la 002). */
@@ -72,10 +74,11 @@ for (const ruta of rutas) {
   console.log(`\n${ruta}`);
   for (let n = 1; n <= 3; n++) {
     const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
-    await ctx.route(/(gsap\.min|ScrollTrigger\.min|lenis\.min)\.js$/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(CACHE, r.request().url().split('/').pop())) }));
-    // las letras son de fuentes/ (spec 005 §3.4): una petición a Google Fonts se corta y es un fallo
+    // el 3D del Pico no se pinta con Playwright (../CLAUDE.md)
+    await ctx.route(/\/vendor\/three-0\.160\.0\//, (r) => r.abort());
+    // las letras son de fuentes/ y GSAP, Lenis y Three.js de vendor/ (spec 005 §3.4): una petición a Google Fonts o a los CDN se corta y es un fallo
     const aGoogle = [];
-    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => { aGoogle.push(r.request().url()); return r.abort(); });
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net/, (r) => { aGoogle.push(r.request().url()); return r.abort(); });
     const aMrPlan = [];
     await ctx.route((u) => RE_MRPLAN.test(u.hostname), (r) => { aMrPlan.push(r.request().url()); return r.abort(); });
     const page = await ctx.newPage();
@@ -115,7 +118,7 @@ for (const ruta of rutas) {
     const lcp = r.lcp ? Math.round(r.lcp.t) : null;
     const bien = lcp !== null && lcp <= LCP_MAX && deMas.length === 0 && sinPrio.length === 0 && aMrPlan.length === 0 && aGoogle.length === 0;
     const verFoto = (x) => x.archivo + (vale.includes(nombre(x)) ? '' : ` (${x.diferida ? 'lazy' : 'NO lazy'}, ${x.bajo === null ? '?' : x.bajo > 0 ? x.bajo + ' px bajo la pantalla' : 'a la vista'})`);
-    if (!bien) malas.push(`${ruta} pasada ${n}: LCP ${lcp} ms${deMas.length ? ', fotos de más antes del load: ' + deMas.map(verFoto).join(', ') : ''}${sinPrio.length ? ', portadilla sin fetchpriority alto' : ''}${aMrPlan.length ? ', peticiones a Mr Plan sin pulsar: ' + aMrPlan.join(', ') : ''}${aGoogle.length ? ', peticiones a Google Fonts: ' + aGoogle.join(', ') : ''}`);
+    if (!bien) malas.push(`${ruta} pasada ${n}: LCP ${lcp} ms${deMas.length ? ', fotos de más antes del load: ' + deMas.map(verFoto).join(', ') : ''}${sinPrio.length ? ', portadilla sin fetchpriority alto' : ''}${aMrPlan.length ? ', peticiones a Mr Plan sin pulsar: ' + aMrPlan.join(', ') : ''}${aGoogle.length ? ', peticiones a Google Fonts o a los CDN: ' + aGoogle.join(', ') : ''}`);
     const fotosTxt = portada ? `estancias antes de load: ${r.fotos.filter((x) => vigila.includes(nombre(x))).map((x) => x.archivo).join(', ') || 'ninguna'}` : `fotos antes de load: ${r.fotos.map(verFoto).join(', ') || 'ninguna'}`;
     console.log(`pasada ${n}: LCP ${lcp} ms (${r.lcp ? String(r.lcp.url).split('/').pop() : '—'})${portada ? ` · portal fuera ${fuera} ms` : ''} · ${reqs} peticiones, ${(bytes / 1024).toFixed(0)} KB · tareas largas ${JSON.stringify(r.long)} · ${fotosTxt} · Mr Plan: ${aMrPlan.length}${bien ? '' : '  ← NO CUMPLE'}`);
     await ctx.close();
@@ -124,5 +127,5 @@ for (const ruta of rutas) {
 } finally {
   await b.close(); srv.close();
 }
-if (malas.length) { console.log(`\nNo cumple (LCP ≤ ${LCP_MAX} ms, solo las fotos que tocan antes del load y nada de Mr Plan ni de Google Fonts):\n` + malas.map((m) => ' - ' + m).join('\n')); process.exit(1); }
-console.log(`\nBien: LCP ≤ ${LCP_MAX} ms en las ${rutas.length * 3} pasadas, solo las fotos que tocan antes del load y ninguna petición a Mr Plan ni a Google Fonts.`);
+if (malas.length) { console.log(`\nNo cumple (LCP ≤ ${LCP_MAX} ms, solo las fotos que tocan antes del load y nada de Mr Plan, Google Fonts ni los CDN):\n` + malas.map((m) => ' - ' + m).join('\n')); process.exit(1); }
+console.log(`\nBien: LCP ≤ ${LCP_MAX} ms en las ${rutas.length * 3} pasadas, solo las fotos que tocan antes del load y ninguna petición a Mr Plan, Google Fonts ni los CDN.`);

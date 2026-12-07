@@ -34,5 +34,47 @@
     "origen": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/OFL.txt",
     "nota": "Con la línea de copyright de https://raw.githubusercontent.com/google/fonts/main/ofl/hankengrotesk/OFL.txt delante: la misma licencia para las dos familias.",
     "sha384": "sha384-muZDRGNeMn11XoGGKGVkV5wxlT5zxCz3wGkrANZfZly0jDY9JSVVxQqP9INOgf7g"
+  },
+  {
+    "fichero": "vendor/gsap-3.12.5/gsap.min.js",
+    "origen": "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js",
+    "sha384": "sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt"
+  },
+  {
+    "fichero": "vendor/gsap-3.12.5/ScrollTrigger.min.js",
+    "origen": "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js",
+    "sha384": "sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d"
+  },
+  {
+    "fichero": "vendor/gsap-3.12.5/LICENSE.txt",
+    "origen": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/README.md",
+    "nota": "El paquete 3.12.5 no publica un fichero de licencia: este recoge, tal cual, la cabecera de gsap.min.js, el campo license de https://cdn.jsdelivr.net/npm/gsap@3.12.5/package.json y la sección «License» de su README.md. Escrito aquí, no copiado byte a byte.",
+    "sha384": "sha384-50dIRpZq6RGbBCWbiiUKVbJHHP+BPvJpdEjhHErEnDq2604f5I4XIhUPf3mMplN8"
+  },
+  {
+    "fichero": "vendor/lenis-1.0.42/lenis.min.js",
+    "origen": "https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js",
+    "sha384": "sha384-li4UtcFCH6QeUqR4JyV58/VgTprMuz9aauj+oWtew7V4Y7ZVjnvz5px9Y3UCG0Ea"
+  },
+  {
+    "fichero": "vendor/lenis-1.0.42/LICENSE",
+    "origen": "https://raw.githubusercontent.com/darkroomengineering/lenis/8c1b302ab0ab86ce0c50a25ccbfaca69908bd907/LICENSE",
+    "nota": "El paquete 1.0.42 no publica un fichero de licencia (su package.json dice \"license\": \"MIT\"): este es el primer LICENSE del repositorio, del 2024-04-22.",
+    "sha384": "sha384-+lRoZ/MB12HNqEyvZZ4q6MICsqqbcbUdpM2mHXuhHPH2uIvG+Are1qGC30wXWU+t"
+  },
+  {
+    "fichero": "vendor/three-0.160.0/three.module.min.js",
+    "origen": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "sha384": "sha384-8/hf5tabFfIo0BPku31TKUvGIKpWGYaMwNtlSNqNyZzXgZCMd4lnOGWbJElML9dv"
+  },
+  {
+    "fichero": "vendor/three-0.160.0/addons/controls/OrbitControls.js",
+    "origen": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js",
+    "sha384": "sha384-qlO/ZugKPxAQUAvTlQoo0QECzxJIJySZmCF/DHdb2Xn/hHndFwX/vfUAC9Hbk6LP"
+  },
+  {
+    "fichero": "vendor/three-0.160.0/LICENSE",
+    "origen": "https://cdn.jsdelivr.net/npm/three@0.160.0/LICENSE",
+    "sha384": "sha384-mUeSINM7srxm4QxsF/D79MqN53C5HNrAHfMITQbcYB4ik6l1vyy16IQ8CvUVdIDK"
   }
 ]

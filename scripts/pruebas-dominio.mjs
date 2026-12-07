@@ -521,7 +521,7 @@ test('005 §3.2 · la portada precarga los dos woff2 latin de Instrument Serif (
 
 // T03 · las librerías desde la propia web
 
-todo('005 CA-10 · (librerías) en la construcción normal, ningún HTML, CSS ni JS (vendor/ incluido) ni ninguna fuente nombra cdnjs.cloudflare.com ni cdn.jsdelivr.net; GSAP, Lenis y Three.js se piden a vendor/', () => {
+test('005 CA-10 · (librerías) en la construcción normal, ningún HTML, CSS ni JS (vendor/ incluido) ni ninguna fuente nombra cdnjs.cloudflare.com ni cdn.jsdelivr.net; GSAP, Lenis y Three.js se piden a vendor/', () => {
   const malos = [...ficherosDeLaWeb(), ...fuentesDeLaWeb()].filter((f) => RE_CDN.test(leer(f)));
   assert.deepEqual(malos, []);
   // a dónde apuntan ahora (§3.4)
@@ -530,11 +530,12 @@ todo('005 CA-10 · (librerías) en la construcción normal, ningún HTML, CSS ni
   assert.match(leer('parciales/scripts.html'), /<!--lenis--><script src="\{\{raiz\}\}vendor\/lenis-1\.0\.42\/lenis\.min\.js" defer><\/script><!--\/lenis-->/);
   const mapaImport = JSON.parse(/<script type="importmap">([\s\S]*?)<\/script>/.exec(leer('index.src.html'))[1]).imports;
   assert.deepEqual(mapaImport, { three: '{{raiz}}vendor/three-0.160.0/three.module.min.js', 'three/addons/': '{{raiz}}vendor/three-0.160.0/addons/' });
+  // T03: {{raiz}} es «./» en la portada castellana (construir.mjs); el importmap no admitiría «vendor/…» sin ./ delante
   const construido = JSON.parse(/<script type="importmap">([\s\S]*?)<\/script>/.exec(leer('index.html'))[1]).imports;
-  assert.deepEqual(construido, { three: 'vendor/three-0.160.0/three.module.min.js', 'three/addons/': 'vendor/three-0.160.0/addons/' });
+  assert.deepEqual(construido, { three: './vendor/three-0.160.0/three.module.min.js', 'three/addons/': './vendor/three-0.160.0/addons/' });
 });
 
-todo('005 CA-11 · (vendor/) los cinco ficheros de §3.4 están en vendor/ con el sha384 y la URL de origen de scripts/vendor.json, cada librería con su licencia al lado, y vendor.json no nombra ningún fichero que no exista', () => {
+test('005 CA-11 · (vendor/) los cinco ficheros de §3.4 están en vendor/ con el sha384 y la URL de origen de scripts/vendor.json, cada librería con su licencia al lado, y vendor.json no nombra ningún fichero que no exista', () => {
   const vendor = leerJSON('scripts/vendor.json');
   const js = ficherosDe(path.join(RAIZ, 'vendor')).filter((f) => f.endsWith('.js')).map((f) => `vendor/${f}`);
   assert.deepEqual(js, Object.keys(VENDOR).sort(), 'los cinco de §3.4 y ningún otro');
@@ -545,7 +546,14 @@ todo('005 CA-11 · (vendor/) los cinco ficheros de §3.4 están en vendor/ con e
     assert.ok(esSha384(fs.readFileSync(path.join(RAIZ, ...fichero.split('/'))), v.sha384), `${fichero}: el sha384 no coincide con scripts/vendor.json`);
   }
   for (const v of vendor) assert.ok(existe(v.fichero), `scripts/vendor.json: ${v.fichero} no existe`);
-  // la licencia de cada librería, en su carpeta (T03: LICENSE, LICENSE.txt, LICENSE.md…)
+  // la licencia de cada librería, en su carpeta (T03: LICENSE en Lenis y Three.js, LICENSE.txt en GSAP), y cada fichero de vendor/ en vendor.json con su sha384
+  const deVendor = ficherosDe(path.join(RAIZ, 'vendor')).map((f) => `vendor/${f}`);
+  assert.deepEqual(vendor.filter((v) => v.fichero.startsWith('vendor/')).map((v) => v.fichero).sort(), deVendor, 'una entrada de scripts/vendor.json por fichero de vendor/');
+  for (const f of deVendor) {
+    const v = vendor.find((x) => x.fichero === f);
+    assert.match(v.origen, /^https:\/\//, `${f}: origen https://…`);
+    assert.ok(esSha384(fs.readFileSync(path.join(RAIZ, ...f.split('/'))), v.sha384), `${f}: el sha384 no coincide con scripts/vendor.json`);
+  }
   for (const carpeta of ['vendor/gsap-3.12.5', 'vendor/lenis-1.0.42', 'vendor/three-0.160.0']) {
     assert.ok(fs.readdirSync(path.join(RAIZ, ...carpeta.split('/'))).some((f) => /licen[cs]e/i.test(f)), `${carpeta}: su licencia al lado`);
   }

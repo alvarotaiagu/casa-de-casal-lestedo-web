@@ -1,0 +1,24 @@
+GSAP 3.12.5 (gsap.min.js y ScrollTrigger.min.js)
+
+El paquete 3.12.5 (npm, «gsap») no publica un fichero de licencia. Esto
+es, tal cual, lo que dice de su licencia: la cabecera de gsap.min.js, el
+campo "license" de su package.json y la sección «License» de su README.md.
+
+--- cabecera de gsap.min.js ---
+
+ * GSAP 3.12.5
+ * https://gsap.com
+ *
+ * @license Copyright 2024, GreenSock. All rights reserved.
+ * Subject to the terms at https://gsap.com/standard-license or for Club GSAP members, the agreement issued with that membership.
+ * @author: Jack Doyle, jack@greensock.com
+
+--- package.json, "license" ---
+
+Standard 'no charge' license: https://gsap.com/standard-license. Club GSAP members get more: https://gsap.com/licensing/. Why GreenSock doesn't employ an MIT license: https://gsap.com/why-license/
+
+--- README.md, «License» ---
+
+GreenSock's standard "no charge" license can be viewed at https://gsap.com/standard-license. Club GSAP members are granted additional rights. See https://gsap.com/licensing/ for details. Why doesn't GSAP use an MIT (or similar) open source license, and why is that a **good** thing? This article explains it all: https://gsap.com/why-license/
+
+Copyright (c) 2008-2023, GreenSock. All rights reserved.

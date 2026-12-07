@@ -32,7 +32,6 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { vaEnDocs, enlacesADocumentos } from './scripts/lib/documentos.mjs';
 import { zonasVacias } from './scripts/lib/habitaciones.mjs';
@@ -151,6 +150,12 @@ if (CAPTURAS) fs.mkdirSync(DIR_CAP, { recursive: true });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif',
   '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+/* El 3D del Pico (Three.js y sus addons, en vendor/three-0.160.0/) se corta en
+   cada contexto (nueva()): con Playwright se pintaría con la CPU
+   (../CLAUDE.md). El servidor apunta las que le llegan, que tienen que ser
+   ninguna (spec 005 CA-11); THREE_CORTADAS, las que ha cortado la ruta. */
+const RE_THREE = /\/vendor\/three-0\.160\.0\//;
+const THREE_SERVIDAS = [], THREE_CORTADAS = [];
 /* El servidor imita a GitHub Pages (spec 001 §9): el prefijo del escaparate
    es opcional; /x redirige a /x/ si x es una carpeta; una carpeta sirve su
    index.html; /x sirve x.html si existe; lo que no existe sirve 404.html con
@@ -164,6 +169,7 @@ const servidor = http.createServer((req, res) => {
   // como Pages: el prefijo sin la barra final redirige a él con la barra (si no, los enlaces relativos se resolverían mal)
   if (pre && p === pre) { res.writeHead(301, { Location: PREFIJO + (consulta !== undefined ? '?' + consulta : '') }); res.end(); return; }
   const resto = p.slice(pre.length) || '/';
+  if (RE_THREE.test(resto)) THREE_SERVIDAS.push(resto);
   const f = path.join(RAIZ, resto);
   const dentro = f === RAIZ || f.startsWith(RAIZ + path.sep);
   const servir = (fichero, estado = 200) => { res.writeHead(estado, { 'Content-Type': TIPOS[path.extname(fichero)] || 'application/octet-stream' }); fs.createReadStream(fichero).pipe(res); };
@@ -184,9 +190,9 @@ if (!ESTATICAS) {
 }
 
 const fallos = [];
-let nOk = 0, nOk004 = 0;   // nOk004: las de la 004 (empiezan por «004»), para CA-35
+let nOk = 0, nOk004 = 0;   // nOk004: las de la 004 y la 005 (empiezan por «004» o «005»), para CA-35
 const mal = (m) => { fallos.push(m); console.log('  FALLO  ' + m); };
-const ok = (m) => { nOk++; if (/^004 /.test(m)) nOk004++; console.log('  ok     ' + m); };
+const ok = (m) => { nOk++; if (/^00[45] /.test(m)) nOk004++; console.log('  ok     ' + m); };
 const comprobar = (cond, m, detalle) => (cond ? ok(m) : mal(m + (detalle !== undefined ? ' → ' + JSON.stringify(detalle) : '')));
 /* criterio de la spec 001 que aún no se comprueba: no suma a los fallos salvo con --final */
 const pendientes = [];
@@ -202,24 +208,10 @@ const sinCookies = () => { try { localStorage.setItem('casal-cookies', 'si'); } 
 const MOVIL = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 };
 const TIEMPO = { current: { time: '2026-10-16T12:00', cloud_cover_low: 72, precipitation: 0 } };
 
-/* GSAP y Lenis desde una copia local: así la cortina no depende del CDN ese día */
-const CDN = {
-  'gsap.min.js': 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js',
-  'ScrollTrigger.min.js': 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js',
-  'lenis.min.js': 'https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js',
-};
-const CACHE = path.join(os.tmpdir(), 'neixon-cdn');   // la misma copia que usan las otras webs
-fs.mkdirSync(CACHE, { recursive: true });
-for (const [n, u] of ESTATICAS ? [] : Object.entries(CDN)) {
-  const f = path.join(CACHE, n);
-  if (!fs.existsSync(f)) {
-    const r = await fetch(u);
-    if (!r.ok) throw new Error(`No se pudo bajar ${u}: ${r.status}`);
-    fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
-  }
-}
-const RE_CDN = /(gsap\.min|ScrollTrigger\.min|lenis\.min)\.js$/;
-const local = (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(CACHE, r.request().url().split('/').pop())) });
+/* GSAP y Lenis se sirven de vendor/ como cualquier fichero (spec 005 §3.4):
+   la pasada ya no depende de ningún CDN. Los modos cdn: 'caido' y 'lento' de
+   nueva() siguen, sobre estas peticiones: prueban la cortina sin librerías. */
+const RE_LIBRERIAS = /\/vendor\/(gsap|lenis)-[^/]+\/[^/?#]+\.js(\?|#|$)/;
 
 /* PD-8 (spec 003, CA-28): Mr Plan simulado. Nada sale a la red hacia Mr Plan,
    RuralGest ni YouTube: en cada contexto, una ruta siempre puesta para esos
@@ -279,17 +271,16 @@ const rutaMrPlan = (modo) => (r) => {
 /* Un contexto nuevo (navegador limpio). Movimiento reducido salvo con
    { movimiento: true }, que solo piden las pruebas del movimiento. Mr Plan,
    siempre simulado (PD-8): ctx._mrplan lleva las direcciones pedidas. */
-async function nueva(op = {}, { cdn = 'local', script, tiempo = 'ok', movimiento = false, mrplan = 'cortar' } = {}) {
+async function nueva(op = {}, { cdn = 'vendor', script, tiempo = 'ok', movimiento = false, mrplan = 'cortar' } = {}) {
   if (!MODOS_MRPLAN.includes(mrplan)) throw new Error(`nueva(): mrplan «${mrplan}» no es ${MODOS_MRPLAN.join(', ')}`);
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: movimiento ? 'no-preference' : 'reduce', ...op });
   ctx._mrplan = [];
   ctx.on('request', (q) => { if (esMrPlan(q.url())) { MRPLAN_RED.vistas++; ctx._mrplan.push(q.url()); } });
   ctx.on('requestfinished', (q) => { if (esMrPlan(q.url()) && !ATENDIDAS.has(q)) MRPLAN_RED.aLaRed.push(q.url()); });
   // el 3D del Pico no se pinta con Playwright (../CLAUDE.md): sin Three.js se queda el dibujo
-  await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@/, (r) => r.abort());
-  if (cdn === 'local') await ctx.route(RE_CDN, local);
-  if (cdn === 'caido') await ctx.route(RE_CDN, (r) => r.abort());
-  if (cdn === 'lento') await ctx.route(RE_CDN, async (r) => { await new Promise((x) => setTimeout(x, 3000)); await local(r); });
+  await ctx.route(RE_THREE, (r) => { THREE_CORTADAS.push(r.request().url()); return r.abort(); });
+  if (cdn === 'caido') await ctx.route(RE_LIBRERIAS, (r) => r.abort());
+  if (cdn === 'lento') await ctx.route(RE_LIBRERIAS, async (r) => { await new Promise((x) => setTimeout(x, 3000)); await r.continue(); });
   // las letras son de fuentes/ y se sirven siempre (spec 005 §3.4): una petición a Google Fonts se corta y es un fallo (LETRAS_GOOGLE)
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => { LETRAS_GOOGLE.push(r.request().url()); return r.abort(); });
   await ctx.route(/wa\.me|google\.com\/maps/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>fuera</p>' }));
@@ -453,9 +444,11 @@ comprobar(!/\b100dvh\b/.test(css.replace(/\.menu-movil \{[^}]*\}/, '')), 'dvh so
   const js = fs.readFileSync(path.join(RAIZ, 'js/main.js'), 'utf8');
   comprobar(/<!-- MANDO DE MAQUETA/.test(src) && /fin del MANDO DE MAQUETA/.test(src) && /\d+\. MANDO DE MAQUETA/.test(js) && /fin del MANDO DE MAQUETA/.test(js), 'receta de borrado del mando: marcas en index.src.html y main.js');
   comprobar(/OPCIONAL «Los papeles de la casa»/.test(src) && /fin OPCIONAL «Los papeles de la casa»/.test(src), 'la sección opcional lleva sus marcas para quitarla');
-  // los <script> del CDN viven ahora en los parciales (plan PD-5)
+  // los <script> de GSAP y Lenis viven en los parciales (plan PD-5) y, con la 005, apuntan a vendor/ (§3.4)
   const scripts = ['scripts.html', 'scripts-portada.html'].map((p) => fs.readFileSync(path.join(RAIZ, 'parciales', p), 'utf8')).join('\n');
-  comprobar(/cdn\.jsdelivr\.net\/npm\/@studio-freight\/lenis@1\.0\.42/.test(scripts) && /gsap\/3\.12\.5/.test(scripts), 'GSAP y Lenis con versión fija');
+  const LIBRERIAS = ['vendor/gsap-3.12.5/gsap.min.js', 'vendor/gsap-3.12.5/ScrollTrigger.min.js', 'vendor/lenis-1.0.42/lenis.min.js'];
+  comprobar(LIBRERIAS.every((f) => scripts.includes(`src="{{raiz}}${f}"`) && fs.existsSync(path.join(RAIZ, ...f.split('/')))) && !/https?:\/\//.test(scripts),
+    'GSAP y Lenis con versión fija, desde vendor/gsap-3.12.5/ y vendor/lenis-1.0.42/ (con la 005)');
   const fotos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/fotos.json'), 'utf8'));
   comprobar(fotos.every((f) => f.ancho <= f.ancho_origen), 'fotos: ningún tamaño generado por encima del original');
 }
@@ -658,15 +651,15 @@ console.log('\n1. Cortina');
   const { ctx, page } = await nueva({}, { cdn: 'caido', script: sinCookies, movimiento: true });
   await page.goto(BASE);
   await page.waitForTimeout(1200);
-  comprobar(await page.evaluate(() => getComputedStyle(document.getElementById('cortina')).display === 'none'), 'sin CDN: la cortina se retira');
-  comprobar(await page.evaluate(() => document.getElementById('motor').children.length > 0), 'sin CDN: el motor funciona');
+  comprobar(await page.evaluate(() => getComputedStyle(document.getElementById('cortina')).display === 'none'), 'sin GSAP ni Lenis (vendor/ no responde, con la 005): la cortina se retira');
+  comprobar(await page.evaluate(() => document.getElementById('motor').children.length > 0), 'sin GSAP ni Lenis (vendor/ no responde, con la 005): el motor funciona');
   await ctx.close();
 }
 {
   const { ctx, page } = await nueva({}, { cdn: 'lento', script: sinCookies, movimiento: true });
   await page.goto(BASE);
   await page.waitForTimeout(4200);
-  comprobar(await page.evaluate(() => getComputedStyle(document.getElementById('cortina')).display === 'none'), 'CDN lento: la cortina no se queda puesta');
+  comprobar(await page.evaluate(() => getComputedStyle(document.getElementById('cortina')).display === 'none'), 'GSAP y Lenis lentos (vendor/ tarda 3 s, con la 005): la cortina no se queda puesta');
   await ctx.close();
 }
 {
@@ -1499,12 +1492,12 @@ console.log('\n12. Leyendas del Pico y mapa de alrededores');
 {
   /* CA-17: a 360, 390 y 1280 px ninguna caja de etiqueta se pisa con otra ni
      se sale del dibujo (con Hanken Grotesk de verdad, como etiquetas-mapa.mjs),
-     y al cargar el mapa no se pide nada a otro dominio: solo salen a fuera
-     GSAP y Lenis, el tiempo del Pico y Three.js (que aquí se corta). Con la
-     005, las letras son de fuentes/ (§3.4): fonts.googleapis.com y
-     fonts.gstatic.com ya no están en AFUERA, así que una petición a ellos
-     cuenta como salida a otro dominio y falla. */
-  const AFUERA = /^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|api\.open-meteo\.com)$/;
+     y al cargar el mapa no se pide nada a otro dominio: solo sale a fuera el
+     tiempo del Pico. Con la 005 (§3.4), las letras son de fuentes/ y GSAP,
+     Lenis y Three.js de vendor/: fonts.googleapis.com, fonts.gstatic.com,
+     cdnjs.cloudflare.com y cdn.jsdelivr.net ya no están en AFUERA, así que
+     una petición a ellos cuenta como salida a otro dominio y falla. */
+  const AFUERA = /^api\.open-meteo\.com$/;
   const VISTAS = [[360, 'estrecho'], [390, 'estrecho'], [1280, 'ancho']];
   for (const pagina of ['', 'entorno/']) {
     const { ctx, page } = await nueva({ viewport: { width: 1280, height: 800 } }, { script: sinCookies });
@@ -1544,7 +1537,7 @@ console.log('\n12. Leyendas del Pico y mapa de alrededores');
     const malos = informes.filter((i) => i.error || i.marcas !== 12 || i.choques.length || i.fuera.length);
     const nombre = pagina ? '/' + pagina : 'la portada';
     comprobar(letra && malos.length === 0, `CA-17 · ${nombre}: a 360, 390 y 1280 px las 12 etiquetas del mapa no se pisan ni se salen`, letra ? (malos.length ? malos : undefined) : 'Hanken Grotesk no ha cargado (¿están sus ficheros en fuentes/?): sin ella las medidas no valen');
-    comprobar(fuera.size === 0, `CA-17 · ${nombre}: al cargar el mapa no se pide nada a otro dominio, tampoco a Google Fonts (con la 005)`, [...fuera]);
+    comprobar(fuera.size === 0, `CA-17 · ${nombre}: al cargar el mapa no se pide nada a otro dominio, tampoco a Google Fonts ni a los CDN de GSAP, Lenis y Three.js (con la 005)`, [...fuera]);
     await ctx.close();
   }
 }
@@ -1988,7 +1981,7 @@ const NOTA_DE = (page, sel) => page.evaluate((s) => {
 }, sel);
 const notaBien = (n, boton, cookies = '/cookies/') => n.boton === boton && n.texto === NOTA && n.antes && n.enlace === cookies;
 // lo que /reserva-aqui/ y confirmacion.html no cargan nunca (CA-19)
-const NO_CARGAN = /gsap|ScrollTrigger|lenis|three@|three\.module|pico3d\.js|open-meteo|google\.[a-z.]+\/maps|maps\.googleapis|maps\.gstatic/i;
+const NO_CARGAN = /(gsap|ScrollTrigger|lenis)\.min\.js|three\.module\.min\.js|OrbitControls\.js|pico3d\.js|open-meteo|google\.[a-z.]+\/maps|maps\.googleapis|maps\.gstatic/i;
 const camposFuera = (page) => page.evaluate(() => ({
   fuera: [...document.querySelectorAll('form, input, select, textarea')].filter((x) => !x.closest('#cookies, #mrplan, #mrplan-cesta')).map((x) => x.outerHTML.slice(0, 80)),
   dentro: document.querySelectorAll('#mrplan input, #mrplan-cesta input').length,
@@ -2737,6 +2730,52 @@ const DE_LADO = () => {
 
 }
 
+/* ================= 23. librerías y letras desde la propia web (005) ================= */
+/* Spec 005 §3.4, CA-10, CA-11 y CA-12 (navegador). La portada, una interior y
+   /reserva-aqui/, cada una en un contexto limpio (sin la marca de cookies: sin
+   pulsar nada): ninguna petición a los cuatro hosts de CA-10; GSAP,
+   ScrollTrigger y Lenis llegan de vendor/ de esta web con 200; en la portada,
+   tras document.fonts.ready, las tres document.fonts.check de CA-12 y el
+   contenedor del Pico. Que ninguna petición a /vendor/three-0.160.0/ llegue
+   al servidor se mira al final de la pasada (THREE_SERVIDAS). */
+if (toca(23)) {
+console.log('\n23. Librerías y letras desde la propia web (005)');
+const HOSTS_CA10 = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/;
+const INTERIOR = 'casa-pequena-do-casal/';
+const QUE_PIDE = { '': ['gsap', 'ScrollTrigger', 'lenis'], [INTERIOR]: ['lenis'], 'reserva-aqui/': [] };
+const aHosts = {}, libreriasMal = {};
+let portada = null;
+for (const [ruta, librerias] of Object.entries(QUE_PIDE)) {
+  const { ctx, page } = await nueva({ viewport: { width: 1280, height: 800 } });
+  const hosts = [], servidas = {};
+  ctx.on('request', (q) => { try { if (HOSTS_CA10.test(new URL(q.url()).hostname)) hosts.push(q.url()); } catch (e) {} });
+  page.on('response', (r) => { const u = new URL(r.url()); const m = /\/vendor\/(?:gsap|lenis)-[^/]+\/([A-Za-z]+)\.min\.js$/.exec(u.pathname); if (m && u.origin === ORIGEN) servidas[m[1]] = r.status(); });
+  await page.goto(BASE + ruta);
+  await page.waitForLoadState('load');
+  await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
+  if (ruta === '') {
+    await esperarCortina(page, 200);
+    portada = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return {
+        letras: ['400 1em "Instrument Serif"', 'italic 400 1em "Instrument Serif"', '500 1em "Hanken Grotesk"'].map((f) => [f, document.fonts.check(f)]),
+        globales: { gsap: typeof gsap, ScrollTrigger: typeof ScrollTrigger, Lenis: typeof Lenis },
+        pico: !!document.getElementById('pico-vista'),
+      };
+    });
+  }
+  if (hosts.length) aHosts['/' + ruta] = hosts;
+  const otras = Object.keys(servidas).filter((n) => !librerias.includes(n));
+  if (librerias.some((n) => servidas[n] !== 200) || otras.length) libreriasMal['/' + ruta] = { esperadas: librerias, servidas };
+  await ctx.close();
+}
+comprobar(Object.keys(aHosts).length === 0, `005 CA-10 · la portada, /${INTERIOR} y /reserva-aqui/ sin pulsar nada: ninguna petición a fonts.googleapis.com, fonts.gstatic.com, cdnjs.cloudflare.com ni cdn.jsdelivr.net`, aHosts);
+comprobar(Object.keys(libreriasMal).length === 0 && portada && portada.globales.gsap === 'object' && portada.globales.ScrollTrigger === 'function' && portada.globales.Lenis === 'function',
+  `005 CA-11 · GSAP y ScrollTrigger (portada) y Lenis (portada y /${INTERIOR}) llegan de vendor/ de esta web con 200, y /reserva-aqui/ no pide ninguno`, { libreriasMal, globales: portada && portada.globales });
+comprobar(portada && portada.pico, '005 CA-11 · el contenedor del Pico (#pico-vista) existe en la portada');
+comprobar(portada && portada.letras.every(([, si]) => si), `005 CA-12 · en la portada, tras document.fonts.ready, document.fonts.check da true con ${portada ? portada.letras.map(([f]) => f).join(', ') : 'las tres de §10'}`, portada && portada.letras);
+}
+
 /* ================= Mr Plan simulado en toda la pasada (spec 003 PD-8, CA-28) ================= */
 console.log('\nMr Plan simulado');
 /* Ninguna petición a Mr Plan, RuralGest o YouTube ha tenido una respuesta que
@@ -2779,23 +2818,25 @@ comprobar(MRPLAN_RED.aLaRed.length === 0 && MRPLAN_RED.enRuta <= MRPLAN_RED.vist
    no empiezan por «004», con los deltas de su §11 ya aplicados en ellas)
    siguen en verde. Solo en la pasada entera: con --solo faltarían. */
 if (!SOLO) {
-  const ajenos = fallos.filter((f) => !/^004 /.test(f));
-  comprobar(ajenos.length === 0, `004 CA-35 · las ${nOk - nOk004} comprobaciones de la 001, la 002 y la 003 de la pasada entera siguen en verde con la 004`, ajenos.length);
+  // con la 005: sus comprobaciones (sección 23) tampoco son de la 001-003
+  const ajenos = fallos.filter((f) => !/^00[45] /.test(f));
+  comprobar(ajenos.length === 0, `004 CA-35 · las ${nOk - nOk004} comprobaciones de la 001, la 002 y la 003 de la pasada entera siguen en verde con la 004 (sin contar las de la 005, con la 005)`, ajenos.length);
 }
 
 /* spec 005 (Publicación en casadecasal.com): las partes «navegador» de
    CA-10, CA-11 y CA-12 de la tabla de specs/005-publicacion/tasks.md. T03 las
-   convierte en comprobaciones y quita su línea; lo de construcción va en
-   scripts/pruebas-dominio.mjs y CA-16 lo mide scripts/rendimiento.mjs (T03).
-   Van después de 004 CA-35: con --final, un PENDIENTE de la 005 no debe
-   contar como comprobación de la 001-003 que deja de pasar. */
+   ha convertido en comprobaciones (sección 23 y aquí abajo); lo de
+   construcción va en scripts/pruebas-dominio.mjs y CA-16 lo mide
+   scripts/rendimiento.mjs. Ya no queda ningún pendiente de la 005. */
 /* T02: las letras son de fuentes/ y nueva() corta Google Fonts; una sola
    petición en toda la pasada es un fallo (§3.4). */
-console.log('\nLetras propias (005)');
+console.log('\nLetras y librerías propias (005)');
 comprobar(LETRAS_GOOGLE.length === 0, `005 §3.4 · ninguna petición de la pasada a fonts.googleapis.com ni fonts.gstatic.com: las letras se sirven de fuentes/`, LETRAS_GOOGLE.slice(0, 10));
-pendiente('005 CA-10', 'al cargar la portada, una interior y /reserva-aqui/ sin pulsar nada, ninguna petición a fonts.googleapis.com, fonts.gstatic.com, cdnjs.cloudflare.com ni cdn.jsdelivr.net');
-pendiente('005 CA-11', 'con GSAP y Lenis servidos desde vendor/, las pruebas de movimiento y de Lenis siguen en verde; el contenedor del Pico existe y ninguna petición a /vendor/three-0.160.0/ llega a servirse (el 3D no se pinta)');
-pendiente('005 CA-12', 'en la portada, tras document.fonts.ready, dan true document.fonts.check(\'400 1em "Instrument Serif"\'), document.fonts.check(\'italic 400 1em "Instrument Serif"\') y document.fonts.check(\'500 1em "Hanken Grotesk"\')');
+/* T03: el 3D del Pico no se pinta en la pasada (../CLAUDE.md): nueva() corta
+   cada petición a /vendor/three-0.160.0/ y el servidor no tiene que ver
+   ninguna (CA-11). Las pruebas de movimiento y de Lenis de la pasada (las
+   secciones 1, 6, 7 y 19) ya llevan GSAP y Lenis de vendor/. */
+comprobar(THREE_SERVIDAS.length === 0, `005 CA-11 · ninguna petición a /vendor/three-0.160.0/ llega a servirse (${THREE_CORTADAS.length} cortadas en la pasada): el 3D no se pinta`, THREE_SERVIDAS.slice(0, 10));
 
 console.log(`\n${nOk} bien, ${fallos.length} mal, ${pendientes.length} pendientes${FINAL ? ' (con --final cuentan como fallo)' : ''}${SOLO ? ` · solo las secciones ${[...SOLO].join(', ')}: la pasada buena es la entera` : ''}`);
 if (fallos.length) { console.log(fallos.map((f) => ' - ' + f).join('\n')); process.exit(1); }

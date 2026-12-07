@@ -242,6 +242,9 @@ const local = (r) => r.fulfill({ status: 200, contentType: 'text/javascript', bo
 const MP = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'mrplan.json'), 'utf8'));
 const esMrPlan = (url) => { try { return RE_MRPLAN.test(new URL(url).hostname); } catch (e) { return false; } };
 const MRPLAN_RED = { vistas: 0, enRuta: 0, aLaRed: [] };
+/* spec 005 §3.4: las peticiones de la pasada a Google Fonts (nueva() las corta);
+   al final de la pasada, una sola ya es un fallo. */
+const LETRAS_GOOGLE = [];
 const ATENDIDAS = new WeakSet();   // las peticiones que ha atendido la ruta
 const PINTA_BUSCADOR = `(function () {
   var w = document.querySelector('#mrplan .TEwsWidgetInc');
@@ -276,7 +279,7 @@ const rutaMrPlan = (modo) => (r) => {
 /* Un contexto nuevo (navegador limpio). Movimiento reducido salvo con
    { movimiento: true }, que solo piden las pruebas del movimiento. Mr Plan,
    siempre simulado (PD-8): ctx._mrplan lleva las direcciones pedidas. */
-async function nueva(op = {}, { cdn = 'local', script, tiempo = 'ok', movimiento = false, letras = 'vacias', mrplan = 'cortar' } = {}) {
+async function nueva(op = {}, { cdn = 'local', script, tiempo = 'ok', movimiento = false, mrplan = 'cortar' } = {}) {
   if (!MODOS_MRPLAN.includes(mrplan)) throw new Error(`nueva(): mrplan «${mrplan}» no es ${MODOS_MRPLAN.join(', ')}`);
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: movimiento ? 'no-preference' : 'reduce', ...op });
   ctx._mrplan = [];
@@ -287,8 +290,8 @@ async function nueva(op = {}, { cdn = 'local', script, tiempo = 'ok', movimiento
   if (cdn === 'local') await ctx.route(RE_CDN, local);
   if (cdn === 'caido') await ctx.route(RE_CDN, (r) => r.abort());
   if (cdn === 'lento') await ctx.route(RE_CDN, async (r) => { await new Promise((x) => setTimeout(x, 3000)); await local(r); });
-  // las letras de Google, vacías salvo donde se mide texto (las etiquetas del mapa, CA-17)
-  if (letras !== 'reales') await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  // las letras son de fuentes/ y se sirven siempre (spec 005 §3.4): una petición a Google Fonts se corta y es un fallo (LETRAS_GOOGLE)
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => { LETRAS_GOOGLE.push(r.request().url()); return r.abort(); });
   await ctx.route(/wa\.me|google\.com\/maps/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>fuera</p>' }));
   await ctx.route(/api\.open-meteo\.com/, (r) => (tiempo === 'ok' ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(TIEMPO), headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   // la última: las rutas de Playwright que se ponen después mandan, así que ninguna otra se adelanta a esta
@@ -1496,12 +1499,15 @@ console.log('\n12. Leyendas del Pico y mapa de alrededores');
 {
   /* CA-17: a 360, 390 y 1280 px ninguna caja de etiqueta se pisa con otra ni
      se sale del dibujo (con Hanken Grotesk de verdad, como etiquetas-mapa.mjs),
-     y al cargar el mapa no se pide nada a otro dominio: solo salen a fuera las
-     letras, GSAP y Lenis, el tiempo del Pico y Three.js (que aquí se corta). */
-  const AFUERA = /^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|api\.open-meteo\.com)$/;
+     y al cargar el mapa no se pide nada a otro dominio: solo salen a fuera
+     GSAP y Lenis, el tiempo del Pico y Three.js (que aquí se corta). Con la
+     005, las letras son de fuentes/ (§3.4): fonts.googleapis.com y
+     fonts.gstatic.com ya no están en AFUERA, así que una petición a ellos
+     cuenta como salida a otro dominio y falla. */
+  const AFUERA = /^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|api\.open-meteo\.com)$/;
   const VISTAS = [[360, 'estrecho'], [390, 'estrecho'], [1280, 'ancho']];
   for (const pagina of ['', 'entorno/']) {
-    const { ctx, page } = await nueva({ viewport: { width: 1280, height: 800 } }, { script: sinCookies, letras: 'reales' });
+    const { ctx, page } = await nueva({ viewport: { width: 1280, height: 800 } }, { script: sinCookies });
     const fuera = new Set();
     page.on('request', (q) => { const u = new URL(q.url()); if (u.origin !== ORIGEN && !/^(data|blob):/.test(q.url()) && !AFUERA.test(u.host)) fuera.add(u.host + u.pathname); });
     await page.goto(BASE + pagina);
@@ -1537,8 +1543,8 @@ console.log('\n12. Leyendas del Pico y mapa de alrededores');
     }
     const malos = informes.filter((i) => i.error || i.marcas !== 12 || i.choques.length || i.fuera.length);
     const nombre = pagina ? '/' + pagina : 'la portada';
-    comprobar(letra && malos.length === 0, `CA-17 · ${nombre}: a 360, 390 y 1280 px las 12 etiquetas del mapa no se pisan ni se salen`, letra ? (malos.length ? malos : undefined) : 'Hanken Grotesk no ha cargado (¿hay red?): sin ella las medidas no valen');
-    comprobar(fuera.size === 0, `CA-17 · ${nombre}: al cargar el mapa no se pide nada a otro dominio`, [...fuera]);
+    comprobar(letra && malos.length === 0, `CA-17 · ${nombre}: a 360, 390 y 1280 px las 12 etiquetas del mapa no se pisan ni se salen`, letra ? (malos.length ? malos : undefined) : 'Hanken Grotesk no ha cargado (¿están sus ficheros en fuentes/?): sin ella las medidas no valen');
+    comprobar(fuera.size === 0, `CA-17 · ${nombre}: al cargar el mapa no se pide nada a otro dominio, tampoco a Google Fonts (con la 005)`, [...fuera]);
     await ctx.close();
   }
 }
@@ -1686,9 +1692,11 @@ console.log('\n16. El mapa de Google, solo al pulsar');
      cookies aceptadas, el HTML no trae ningún iframe y no se pide nada a Google
      (tampoco al llegar a «Cómo llegar») hasta pulsar «Ver el mapa»; sin
      aceptarlas, sale el aviso, como en la portada. Al pulsar, el iframe sale y
-     se pide (nueva() lo sirve en local), y no hay errores de consola. Las
-     letras de Google Fonts no cuentan: son las de la página, no el mapa. */
-  const GOOGLE = (host) => /(^|\.)(google\.[a-z.]+|googleapis\.com|gstatic\.com|googleusercontent\.com|ggpht\.com)$/.test(host) && !/^fonts\.(googleapis|gstatic)\.com$/.test(host);
+     se pide (nueva() lo sirve en local), y no hay errores de consola. Con la
+     005, las letras son de fuentes/ (§3.4): fonts.googleapis.com y
+     fonts.gstatic.com ya no se apartan, así que una petición a ellos también
+     cuenta como petición a Google y falla. */
+  const GOOGLE = (host) => /(^|\.)(google\.[a-z.]+|googleapis\.com|gstatic\.com|googleusercontent\.com|ggpht\.com)$/.test(host);
   for (const pagina of ['contactar/', '']) {
     const nombre = pagina ? '/' + pagina : 'la portada';
     const html = await (await fetch(BASE + pagina)).text();
@@ -1705,7 +1713,7 @@ console.log('\n16. El mapa de Google, solo al pulsar');
       await bajarA(page, '#mapa', 120);
       await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
       const antes = { iframes: await page.evaluate(() => document.querySelectorAll('iframe').length), google: [...aGoogle], aviso };
-      comprobar(antes.iframes === 0 && antes.google.length === 0 && aviso === !aceptadas, `CA-14 · ${nombre}, ${como}: ni iframe ni petición a Google al llegar al mapa${aceptadas ? '' : ', y sale el aviso de cookies'}`, antes);
+      comprobar(antes.iframes === 0 && antes.google.length === 0 && aviso === !aceptadas, `CA-14 · ${nombre}, ${como}: ni iframe ni petición a Google (tampoco a Google Fonts, con la 005) al llegar al mapa${aceptadas ? '' : ', y sale el aviso de cookies'}`, antes);
       const pedido = page.waitForRequest((q) => /(^|\.)google\.[a-z.]+$/.test(new URL(q.url()).hostname) && /\/maps/.test(new URL(q.url()).pathname), { timeout: 8000 }).catch(() => null);
       // si algo tapa el botón (el aviso de cookies), que sea un fallo de aquí y no corte la pasada
       const clic = await page.click('#mapa-btn', { timeout: 8000 }).then(() => null, (e) => e.message.split('\n')[0]);
@@ -2626,12 +2634,12 @@ const DE_LADO = () => {
      - en la portada, las etiquetas del plano de la finca (.plano__rot) no se
        pisan: sus cajas de getBBox, llevadas al sistema del SVG con su
        transform (CAMINO va girada), no se cruzan.
-     Con las letras de verdad (miden el texto). */
+     Con las letras de verdad (miden el texto): desde la 005, las de fuentes/, que se sirven siempre. */
   const ANCHOS = [['390 × 844', MOVIL], ['1280 × 800', { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }]];
   const lado = {}, cabecera = {}, etiquetas = {}, menu = {}, errores = {};
   let vistas = 0;
   for (const [nombre, op] of ANCHOS) {
-    const { ctx, page } = await nueva(op, { script: sinCookies, letras: 'reales' });
+    const { ctx, page } = await nueva(op, { script: sinCookies });
     for (const i of OTROS_ACTIVOS) for (const ruta of CON_JS) {
       const url = RT(ruta, i), donde = `${nombre} /${url}`;
       page._errores.length = 0;
@@ -2781,6 +2789,10 @@ if (!SOLO) {
    scripts/pruebas-dominio.mjs y CA-16 lo mide scripts/rendimiento.mjs (T03).
    Van después de 004 CA-35: con --final, un PENDIENTE de la 005 no debe
    contar como comprobación de la 001-003 que deja de pasar. */
+/* T02: las letras son de fuentes/ y nueva() corta Google Fonts; una sola
+   petición en toda la pasada es un fallo (§3.4). */
+console.log('\nLetras propias (005)');
+comprobar(LETRAS_GOOGLE.length === 0, `005 §3.4 · ninguna petición de la pasada a fonts.googleapis.com ni fonts.gstatic.com: las letras se sirven de fuentes/`, LETRAS_GOOGLE.slice(0, 10));
 pendiente('005 CA-10', 'al cargar la portada, una interior y /reserva-aqui/ sin pulsar nada, ninguna petición a fonts.googleapis.com, fonts.gstatic.com, cdnjs.cloudflare.com ni cdn.jsdelivr.net');
 pendiente('005 CA-11', 'con GSAP y Lenis servidos desde vendor/, las pruebas de movimiento y de Lenis siguen en verde; el contenedor del Pico existe y ninguna petición a /vendor/three-0.160.0/ llega a servirse (el 3D no se pinta)');
 pendiente('005 CA-12', 'en la portada, tras document.fonts.ready, dan true document.fonts.check(\'400 1em "Instrument Serif"\'), document.fonts.check(\'italic 400 1em "Instrument Serif"\') y document.fonts.check(\'500 1em "Hanken Grotesk"\')');

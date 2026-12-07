@@ -1,0 +1,38 @@
+[
+  {
+    "fichero": "fuentes/hanken-grotesk-normal-latin-ext.woff2",
+    "origen": "https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYtpT59CjCQ.woff2",
+    "sha384": "sha384-P7a3EI/Rmm2Ophep/glXb/xfIOainWzGkK1P2tSQWvcTpeXJ0WjIbj2qqjKZW3k0"
+  },
+  {
+    "fichero": "fuentes/hanken-grotesk-normal-latin.woff2",
+    "origen": "https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYtpd59A.woff2",
+    "sha384": "sha384-tngDj7Lr+r8DK9l7kfx97wxuPIN73KLe8tkthwr7yrLYgQhOoNWvqYcRdIxb+goH"
+  },
+  {
+    "fichero": "fuentes/instrument-serif-italic-latin-ext.woff2",
+    "origen": "https://fonts.gstatic.com/s/instrumentserif/v5/jizHRFtNs2ka5fXjeivQ4LroWlx-6zAjgn7MsNo.woff2",
+    "sha384": "sha384-uVrNM/xdUPOOW9Vz6AAgl4+UyqDbmTK9XXODIJKLC7RjH/6Re3ABg+INwf8Yen9u"
+  },
+  {
+    "fichero": "fuentes/instrument-serif-italic-latin.woff2",
+    "origen": "https://fonts.gstatic.com/s/instrumentserif/v5/jizHRFtNs2ka5fXjeivQ4LroWlx-6zAjjH7M.woff2",
+    "sha384": "sha384-2yrqGVdpxnE1tWpuizmJ6jFUMhgoQqIwBDODTHH184bosRfMdi2ceCifKlS1/YJT"
+  },
+  {
+    "fichero": "fuentes/instrument-serif-normal-latin-ext.woff2",
+    "origen": "https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zsTjmbI.woff2",
+    "sha384": "sha384-MyIwjDIvpGU48221VtGdV1bhOeZ9647lK/VuzKEVV/1s1y2gM8GKEUAcKYmE/o61"
+  },
+  {
+    "fichero": "fuentes/instrument-serif-normal-latin.woff2",
+    "origen": "https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "sha384": "sha384-295HJHjoAtykbZgL/wmPVNRBmUhGV8Ana+cyB4rQA00ocjYGBWgUdMvy85R80Br9"
+  },
+  {
+    "fichero": "fuentes/OFL.txt",
+    "origen": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/OFL.txt",
+    "nota": "Con la línea de copyright de https://raw.githubusercontent.com/google/fonts/main/ofl/hankengrotesk/OFL.txt delante: la misma licencia para las dos familias.",
+    "sha384": "sha384-muZDRGNeMn11XoGGKGVkV5wxlT5zxCz3wGkrANZfZly0jDY9JSVVxQqP9INOgf7g"
+  }
+]

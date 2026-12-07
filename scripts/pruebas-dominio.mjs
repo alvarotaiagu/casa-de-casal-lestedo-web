@@ -460,14 +460,14 @@ function reglaDeRuta(reglas, ruta) {
 
 // T02 · las letras desde la propia web
 
-todo('005 CA-10 · (letras) en la construcción normal, ningún HTML, CSS ni JS (la 404 incluida, y tampoco las fuentes: parciales, *.src.html y paginas/) nombra fonts.googleapis.com ni fonts.gstatic.com', () => {
+test('005 CA-10 · (letras) en la construcción normal, ningún HTML, CSS ni JS (la 404 incluida, y tampoco las fuentes: parciales, *.src.html y paginas/) nombra fonts.googleapis.com ni fonts.gstatic.com', () => {
   // la salida del dominio sale de los mismos ficheros; la mira además verificar.mjs --dominio, punto 7 (CA-15, T10)
   const malos = [...ficherosDeLaWeb(), ...fuentesDeLaWeb()].filter((f) => RE_LETRAS_GOOGLE.test(leer(f)));
   assert.deepEqual(malos, []);
   assert.doesNotMatch(leer('parciales/head.html'), /rel="preconnect"/, 'fuera los dos preconnect de head.html');
 });
 
-todo('005 CA-11 · (fuentes/) cada fichero de fuentes/ tiene el sha384 de scripts/vendor.json, con su origen en scripts/fuentes-google.css, y fuentes/OFL.txt está al lado', () => {
+test('005 CA-11 · (fuentes/) cada fichero de fuentes/ tiene el sha384 de scripts/vendor.json, con su origen en scripts/fuentes-google.css, y fuentes/OFL.txt está al lado', () => {
   const vendor = leerJSON('scripts/vendor.json');
   assert.ok(Array.isArray(vendor), 'scripts/vendor.json es una lista (§4)');
   const google = leer('scripts/fuentes-google.css');
@@ -488,7 +488,7 @@ todo('005 CA-11 · (fuentes/) cada fichero de fuentes/ tiene el sha384 de script
   assert.equal(new Set(hanken.map((r) => r.url)).size, 2, 'Hanken Grotesk: un fichero por subconjunto (latin y latin-ext)');
 });
 
-todo('005 CA-12 · los @font-face de css/estilos.css son, regla a regla (familia, estilo, peso y unicode-range), los latin y latin-ext de scripts/fuentes-google.css, al principio de la hoja, con url(../fuentes/…) y font-display: swap; la 404 los lleva en su <style> con url(/fuentes/…)', () => {
+test('005 CA-12 · los @font-face de css/estilos.css son, regla a regla (familia, estilo, peso y unicode-range), los latin y latin-ext de scripts/fuentes-google.css, al principio de la hoja, con url(../fuentes/…) y font-display: swap; la 404 los lleva en su <style> con url(/fuentes/…)', () => {
   const css = leer('css/estilos.css');
   comprobarComoGoogle(fontFaces(css), '../', 'css/estilos.css');
   // al principio: antes de cualquier otra regla
@@ -503,7 +503,7 @@ todo('005 CA-12 · los @font-face de css/estilos.css son, regla a regla (familia
   }
 });
 
-todo('005 §3.2 · la portada precarga los dos woff2 latin de Instrument Serif (normal e italic), con as="font", type="font/woff2" y crossorigin, en cada idioma', () => {
+test('005 §3.2 · la portada precarga los dos woff2 latin de Instrument Serif (normal e italic), con as="font", type="font/woff2" y crossorigin, en cada idioma', () => {
   const latin = fontFaces(leer('css/estilos.css')).filter((r) => r.familia === 'Instrument Serif' && /-latin\.woff2$/.test(r.url));
   const esperados = latin.map((r) => r.url.replace(/^\.\.\//, '')).sort();
   assert.deepEqual(esperados, ['fuentes/instrument-serif-italic-latin.woff2', 'fuentes/instrument-serif-normal-latin.woff2']);   // T02: los nombres de §3.4

@@ -1,0 +1,3 @@
+# fuentes/ son copias byte a byte con su sha384 en scripts/vendor.json (spec 005 §3.4):
+# git no les cambia los finales de línea (core.autocrlf), o el sha384 de OFL.txt no cuadraría.
+fuentes/** -text

@@ -31,14 +31,15 @@ const POR_DEFECTO = { lado: 'e', dx: 0, dy: 0 };
 
 const leerTexto = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const { datosMapa, sitios } = leerDatos(RAIZ);
-const CSS = leerTexto(path.join(RAIZ, 'css', 'estilos.css'));
-// las mismas letras que la web (parciales/head.html)
-const LETRAS = (/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)">/.exec(leerTexto(path.join(RAIZ, 'parciales', 'head.html'))) || [])[1];
-if (!LETRAS) throw new Error('No encuentro el enlace de las letras en parciales/head.html');
+/* La hoja de la web con las mismas letras: sus @font-face (spec 005 §3.4)
+   apuntan a url(../fuentes/…), que en una página sin dirección (setContent)
+   no resuelve; aquí van con el mismo fichero de fuentes/ en línea (data:). */
+const CSS = leerTexto(path.join(RAIZ, 'css', 'estilos.css')).replace(/url\(\.\.\/fuentes\/([a-z0-9-]+\.woff2)\)/g, (_, f) =>
+  `url(data:font/woff2;base64,${fs.readFileSync(path.join(RAIZ, 'fuentes', f)).toString('base64')})`);
+if (!/url\(data:font\/woff2;base64,[^)]+\)/.test(CSS)) throw new Error('No encuentro las letras (url(../fuentes/…)) en css/estilos.css');
 
 const pagina = (cuerpo) => `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="${LETRAS.replace(/&/g, '&amp;')}">
 <style>${CSS}</style></head>
 <body><main><section class="alrededores clara"><div class="env">${rellenarValores(cuerpo, 'es')}</div></section></main></body></html>`;   // los {{v:…}} con el número, como en la página
 
@@ -206,7 +207,7 @@ async function medirYComprobar(etiquetadas) {
       await document.fonts.ready;
       return ['500', '600'].every((w) => document.fonts.check(`${w} 16px "Hanken Grotesk"`));
     });
-    if (!letra) throw new Error('Hanken Grotesk no se ha cargado: sin ella las medidas no valen (¿hay red?)');
+    if (!letra) throw new Error('Hanken Grotesk no se ha cargado: sin ella las medidas no valen (¿están sus ficheros en fuentes/?)');
     const cajas = await pg.evaluate(() => {
       const res = {};
       for (const svg of document.querySelectorAll('svg[data-medir]')) {

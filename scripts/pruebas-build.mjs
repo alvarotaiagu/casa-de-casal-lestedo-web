@@ -379,8 +379,9 @@ test('§8 · privacidad y cookies describen las tres marcas (casal-cookies, cdc-
   for (const [slug, html] of [['privacidad', privacidad], ['cookies', cookies]]) assert.doesNotMatch(html, /[Uu]na sola cosa/, `${slug}: ya no es «una sola cosa»`);
 });
 
-test('§9 · 404.html no depende de ningún fichero relativo', () => {
+test('§9 · 404.html no depende de ningún fichero relativo (con la 005)', () => {
   const html = leer('404.html');
+  // con la 005 (§3.4): sus @font-face apuntan a /fuentes/…, una url() absoluta como sus enlaces
   // cada href/src/srcset es de otro dominio, data:, un ancla, tel:/mailto: o empieza por «/»
   const malas = [];
   for (const m of html.matchAll(/\b(href|src|srcset|imagesrcset|poster)\s*=\s*(["'])([\s\S]*?)\2/gi)) {
@@ -388,7 +389,7 @@ test('§9 · 404.html no depende de ningún fichero relativo', () => {
     for (const u of urls) if (!/^(https:\/\/|data:|#|tel:|mailto:|\/(?!\/))/.test(u)) malas.push(`${m[1]}="${u}"`);
   }
   assert.deepEqual(malas, [], 'rutas relativas en 404.html');
-  assert.doesNotMatch(html, /url\(\s*['"]?(?!data:|https:)/, 'url() relativo en el CSS en línea');
+  assert.doesNotMatch(html, /url\(\s*['"]?(?!data:|https:|\/(?!\/))/, 'url() relativo en el CSS en línea');
   assert.doesNotMatch(html, /<link[^>]+rel="stylesheet"[^>]+href="(?!https:)/, 'ninguna hoja de estilos propia: el CSS va en línea');
   assert.match(html, /<style>[\s\S]*--noche:[\s\S]*<\/style>/, 'el CSS va en línea');
   assert.match(html, /<img class="no__tejado" src="data:image\/png;base64,/, 'el logo va en línea');
@@ -2157,13 +2158,13 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       assert.ok(r.ok, `${rel}: la regla del href a mano no mira la portada ni los parciales:\n${r.salida}`);
     }
   });
-  test('CA-4 · (construcción) ningún href interno de los HTML generados lleva a una dirección 301, pendiente o sin construir (con la 004: los enlaces a /en/ y /fr/ valen por las `rutas` de su entrada)', () => {
+  test('CA-4 · (construcción) ningún href interno de los HTML generados lleva a una dirección 301, pendiente o sin construir (con la 004: los enlaces a /en/ y /fr/ valen por las `rutas` de su entrada; con la 005: las letras de fuentes/ no son páginas)', () => {
     const mapa = mapaUrl();
     const malas = [];
     for (const rel of paginasGeneradas().filter((r) => r !== '404.html')) {
       for (const m of leer(rel).matchAll(/\bhref="([^"]*)"/g)) {
         const r = rutaDe(desentidades(m[1]), rel);
-        if (!r || /\.(css|js|png|jpe?g|webp|avif|svg|ico|json|webmanifest|pdf|xml|txt)$/i.test(r)) continue;
+        if (!r || /\.(css|js|png|jpe?g|webp|avif|svg|ico|json|webmanifest|pdf|xml|txt|woff2)$/i.test(r)) continue;
         // con la 004 (§3.2): el selector y los hreflang llevan a la ruta traducida de la misma entrada
         const e = mapa.find((x) => x.ruta === r || x.ruta === r + '/' || Object.values(x.rutas || {}).some((t) => t === r || t === r + '/'));
         if (!e) { malas.push(`${rel}: ${m[1]} (${r}) no está en el mapa`); continue; }

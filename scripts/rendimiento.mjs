@@ -6,6 +6,7 @@
    /reserva-aqui/ antes de pulsar (spec 003 CA-25). Sale con 1 si una pasada no cumple:
    LCP > 2,5 s; una petición a Mr Plan, RuralGest o YouTube (003 CA-25: sin
    pulsar no se carga nada de Mr Plan; aquí nunca sale a la red, se corta);
+   una petición a Google Fonts (005 §3.4: las letras son de fuentes/; se corta);
    en la portada, una foto del carrusel de estancias que no es la
    primera antes del load; en una interior, una foto que no sea la de su
    portadilla y no vaya loading="lazy" antes del load (una lazy que Chrome
@@ -33,7 +34,7 @@ const LCP_MAX = 2500;
 // «index.html», «/index.html» o «entorno/» valen igual que «/» y «/entorno/»
 const normal = (r) => { const x = '/' + r.replace(/\\/g, '/').replace(/^\/+/, ''); return x.replace(/(^|\/)index\.html$/, '$1'); };
 const rutas = (process.argv.slice(2).length ? process.argv.slice(2) : RUTAS).map(normal);
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
 // una carpeta sirve su index.html, como Pages
 const fichero = (ruta) => path.join(RAIZ, ...(ruta.endsWith('/') ? ruta + 'index.html' : ruta).split('/').filter(Boolean));
 const srv = http.createServer((req, res) => {
@@ -72,7 +73,9 @@ for (const ruta of rutas) {
   for (let n = 1; n <= 3; n++) {
     const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
     await ctx.route(/(gsap\.min|ScrollTrigger\.min|lenis\.min)\.js$/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(CACHE, r.request().url().split('/').pop())) }));
-    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    // las letras son de fuentes/ (spec 005 §3.4): una petición a Google Fonts se corta y es un fallo
+    const aGoogle = [];
+    await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => { aGoogle.push(r.request().url()); return r.abort(); });
     const aMrPlan = [];
     await ctx.route((u) => RE_MRPLAN.test(u.hostname), (r) => { aMrPlan.push(r.request().url()); return r.abort(); });
     const page = await ctx.newPage();
@@ -110,9 +113,9 @@ for (const ruta of rutas) {
     const deMas = r.fotos.filter((x) => (vigila ? vigila.includes(nombre(x)) : true) && !vale.includes(nombre(x)) && (portada || !x.diferida));
     const sinPrio = portada ? [] : r.fotos.filter((x) => vale.includes(nombre(x)) && x.prio !== 'high');
     const lcp = r.lcp ? Math.round(r.lcp.t) : null;
-    const bien = lcp !== null && lcp <= LCP_MAX && deMas.length === 0 && sinPrio.length === 0 && aMrPlan.length === 0;
+    const bien = lcp !== null && lcp <= LCP_MAX && deMas.length === 0 && sinPrio.length === 0 && aMrPlan.length === 0 && aGoogle.length === 0;
     const verFoto = (x) => x.archivo + (vale.includes(nombre(x)) ? '' : ` (${x.diferida ? 'lazy' : 'NO lazy'}, ${x.bajo === null ? '?' : x.bajo > 0 ? x.bajo + ' px bajo la pantalla' : 'a la vista'})`);
-    if (!bien) malas.push(`${ruta} pasada ${n}: LCP ${lcp} ms${deMas.length ? ', fotos de más antes del load: ' + deMas.map(verFoto).join(', ') : ''}${sinPrio.length ? ', portadilla sin fetchpriority alto' : ''}${aMrPlan.length ? ', peticiones a Mr Plan sin pulsar: ' + aMrPlan.join(', ') : ''}`);
+    if (!bien) malas.push(`${ruta} pasada ${n}: LCP ${lcp} ms${deMas.length ? ', fotos de más antes del load: ' + deMas.map(verFoto).join(', ') : ''}${sinPrio.length ? ', portadilla sin fetchpriority alto' : ''}${aMrPlan.length ? ', peticiones a Mr Plan sin pulsar: ' + aMrPlan.join(', ') : ''}${aGoogle.length ? ', peticiones a Google Fonts: ' + aGoogle.join(', ') : ''}`);
     const fotosTxt = portada ? `estancias antes de load: ${r.fotos.filter((x) => vigila.includes(nombre(x))).map((x) => x.archivo).join(', ') || 'ninguna'}` : `fotos antes de load: ${r.fotos.map(verFoto).join(', ') || 'ninguna'}`;
     console.log(`pasada ${n}: LCP ${lcp} ms (${r.lcp ? String(r.lcp.url).split('/').pop() : '—'})${portada ? ` · portal fuera ${fuera} ms` : ''} · ${reqs} peticiones, ${(bytes / 1024).toFixed(0)} KB · tareas largas ${JSON.stringify(r.long)} · ${fotosTxt} · Mr Plan: ${aMrPlan.length}${bien ? '' : '  ← NO CUMPLE'}`);
     await ctx.close();
@@ -121,5 +124,5 @@ for (const ruta of rutas) {
 } finally {
   await b.close(); srv.close();
 }
-if (malas.length) { console.log(`\nNo cumple (LCP ≤ ${LCP_MAX} ms, solo las fotos que tocan antes del load y nada de Mr Plan):\n` + malas.map((m) => ' - ' + m).join('\n')); process.exit(1); }
-console.log(`\nBien: LCP ≤ ${LCP_MAX} ms en las ${rutas.length * 3} pasadas, solo las fotos que tocan antes del load y ninguna petición a Mr Plan.`);
+if (malas.length) { console.log(`\nNo cumple (LCP ≤ ${LCP_MAX} ms, solo las fotos que tocan antes del load y nada de Mr Plan ni de Google Fonts):\n` + malas.map((m) => ' - ' + m).join('\n')); process.exit(1); }
+console.log(`\nBien: LCP ≤ ${LCP_MAX} ms en las ${rutas.length * 3} pasadas, solo las fotos que tocan antes del load y ninguna petición a Mr Plan ni a Google Fonts.`);

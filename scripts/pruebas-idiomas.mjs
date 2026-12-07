@@ -119,6 +119,8 @@ function ponerIdiomas(dir, cambios = {}) {
   const idiomas = existe('datos/idiomas.json', dir) ? leerJSON('datos/idiomas.json', dir) : structuredClone(IDIOMAS_SPEC);
   for (const [k, v] of Object.entries(cambios)) idiomas[k] = typeof v === 'boolean' ? { ...idiomas[k], activo: v } : { ...idiomas[k], ...v };
   escribirJSON('datos/idiomas.json', idiomas, dir);
+  // con la 005: datos/dominio.json solo lleva idiomas activos (005 §4), o la construcción falla
+  if (existe('datos/dominio.json', dir)) cambiarJSON('datos/dominio.json', (d) => { d.idiomas = ['es', ...OTROS.filter((i) => idiomas[i] && idiomas[i].activo === true)]; }, dir);
   return idiomas;
 }
 

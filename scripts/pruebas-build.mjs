@@ -75,6 +75,13 @@ function copiaTemporal({ conIdiomas = false } = {}) {
     const idiomas = JSON.parse(fs.readFileSync(fIdiomas, 'utf8'));
     for (const i of ['en', 'fr']) if (idiomas[i]) idiomas[i].activo = false;
     fs.writeFileSync(fIdiomas, JSON.stringify(idiomas, null, 2) + '\n');
+    // con la 005: datos/dominio.json solo lleva idiomas activos (005 §4), o la construcción falla
+    const fDominio = path.join(dir, 'datos', 'dominio.json');
+    if (fs.existsSync(fDominio)) {
+      const dominio = JSON.parse(fs.readFileSync(fDominio, 'utf8'));
+      dominio.idiomas = ['es'];
+      fs.writeFileSync(fDominio, JSON.stringify(dominio, null, 2) + '\n');
+    }
   }
   return dir;
 }

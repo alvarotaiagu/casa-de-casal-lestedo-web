@@ -526,8 +526,199 @@ export function hacerSalida(opciones) {
    la salida no se escribe. Sus import, aquí debajo de cada uno. */
 
 // T06 · cambios de HTML, sitemap.xml y robots.txt
+/* §3.2, puntos 5 a 7 y 9; plan PD-5 y PD-7. Sin analizador (PD-5): cada
+   cambio busca un patrón exacto de nuestro <head> y, si no lo encuentra las
+   veces que toca, falla con la página en vez de adivinar. Las rutas salen de
+   ctx.paginas y ctx.mapa (datos/mapa-url.json), nunca escritas aquí.
+   - Indexable (PD-7): todo index.html de la salida; las demás páginas (las de
+     fichero, como confirmacion.html, y 404.html) son las excepciones.
+   - Dominio: las indexables pierden el noindex y ganan canonical y og:url;
+     las excepciones lo conservan. Ensayo: el noindex se queda en todas, con
+     el origen del ensayo, y no hay sitemap.xml. */
+import { CODIGOS } from './idiomas.mjs';
 
-function cambiarHtml(ctx) {}
+const NOINDEX = '<meta name="robots" content="noindex,nofollow">';
+const RE_OG_IMAGE = /<meta property="og:image" content="([^"]*)">/g;
+const RE_HREFLANG = /<link rel="alternate" hreflang="([^"]+)" href="([^"]*)">/g;
+const RE_LINK_HREFLANG = /<link\b[^>]*\bhreflang\s*=/gi;
+const RE_CANONICAL = /<link\b[^>]*\brel\s*=\s*["']?canonical\b/gi;
+const RE_OG_URL = /<meta\b[^>]*\bproperty\s*=\s*["']?og:url\b/gi;
+const RE_LD = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+const RE_LD_CUALQUIERA = /<script\b[^>]*\btype\s*=\s*["']?application\/ld\+json/gi;
+const RE_IMG = /<img\b[^>]*>/gi;
+const RE_JPG_FOTO = /(^|\/)img\/fotos\/[^/?#]+\.jpe?g$/i;
+
+export const esIndexable = (rel) => rel === 'index.html' || rel.endsWith('/index.html');
+/* La dirección de una página de la salida: «index.html» → «<origen>/»,
+   «en/rooms/index.html» → «<origen>/en/rooms/», «en/confirmacion.html» →
+   «<origen>/en/confirmacion.html». */
+export const direccionDe = (origen, rel) => origen + '/' + rel.replace(/(^|\/)index\.html$/, '$1');
+const cuantas = (texto, re) => [...texto.matchAll(re)].length;
+const escXml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+const absoluta = (ref, base) => { const u = new URL(ref, base); u.search = ''; u.hash = ''; return u.href; };
+
+/* La primera foto JPG de img/fotos/ del cuerpo de la página (el src de su
+   primer <img> que lo sea), absoluta contra `direccion`; null si no hay. */
+function primeraFotoJpg(cuerpo, direccion) {
+  for (const m of sinScriptsNiComentarios(cuerpo).matchAll(RE_IMG)) {
+    const src = desentidades(ATRS(m[0]).src || '').trim();
+    if (src && !NO_ES_FICHERO.test(src) && RE_JPG_FOTO.test(src.replace(/[?#].*$/, ''))) return absoluta(src, direccion);
+  }
+  return null;
+}
+
+/* Los nodos de un JSON-LD: el objeto, cada uno de una lista y los de @graph. */
+function nodosLD(x, lista = []) {
+  if (Array.isArray(x)) x.forEach((y) => nodosLD(y, lista));
+  else if (x && typeof x === 'object') { lista.push(x); if (x['@graph']) nodosLD(x['@graph'], lista); }
+  return lista;
+}
+const esDeTipo = (nodo, tipo) => [].concat(nodo['@type']).includes(tipo);
+
+/* El JSON-LD de la página (§3.2, punto 5): el LodgingBusiness gana url (el
+   origen + «/») e image (la de og:image); cada TouristAttraction, url (su
+   canonical) e image (la primera foto JPG de la página). Se lee con
+   JSON.parse y se vuelve a escribir con JSON.stringify (PD-5), con sangría si
+   venía en varias líneas. Devuelve el HTML o lanza el fallo. */
+function cambiarJsonLD(html, { ctx, canonical, ogImage, cuerpo, direccion }) {
+  if (cuantas(html, RE_LD) !== cuantas(html, RE_LD_CUALQUIERA)) throw new Error('un <script> de JSON-LD con otra forma que <script type="application/ld+json"> (PD-5)');
+  return html.replace(RE_LD, (bloque, dentro) => {
+    let datos;
+    try { datos = JSON.parse(dentro); } catch (e) { throw new Error(`un JSON-LD que no es JSON (${e.message})`); }
+    let cambia = false;
+    for (const nodo of nodosLD(datos)) {
+      let url, image;
+      if (esDeTipo(nodo, 'LodgingBusiness')) {
+        if (!ogImage) throw new Error('el LodgingBusiness necesita el og:image de la página para su image');
+        url = ctx.origen + '/';
+        image = ogImage;
+      } else if (esDeTipo(nodo, 'TouristAttraction')) {
+        if (!canonical) throw new Error('un TouristAttraction en una página que no es indexable (no tiene canonical para su url)');
+        url = canonical;
+        image = primeraFotoJpg(cuerpo, direccion);
+        if (!image) throw new Error('el TouristAttraction necesita una foto JPG de img/fotos/ en la página (un <img src="…jpg">) para su image');
+      } else continue;
+      for (const k of ['url', 'image']) if (k in nodo) throw new Error(`el ${nodo['@type']} ya trae «${k}» en la fuente: la pone la salida del dominio (§3.2, punto 5)`);
+      nodo.url = url;
+      nodo.image = image;
+      cambia = true;
+    }
+    if (!cambia) return bloque;
+    const varias = dentro.trim().includes('\n');
+    const json = JSON.stringify(datos, null, varias ? 2 : undefined).replace(/</g, '\\u003c');
+    const delante = dentro.match(/^\s*/)[0];
+    const detras = dentro.match(/\s*$/)[0];
+    return `<script type="application/ld+json">${delante}${json}${detras}</script>`;
+  });
+}
+
+/* Cambia una página (§3.2, punto 5). Devuelve el HTML nuevo o lanza el
+   fallo (sin la página: la pone quien llama). */
+export function cambiarPagina(html, rel, ctx) {
+  const indexable = esIndexable(rel);
+  const direccion = direccionDe(ctx.origen, rel);
+  const partes = html.split('</head>');
+  if (partes.length !== 2) throw new Error(`</head> sale ${partes.length - 1} veces y tiene que salir una (PD-5)`);
+  let [cabeza, cuerpo] = partes;
+
+  // noindex: el patrón exacto, una vez, en todas (también en el ensayo)
+  const noindex = cabeza.split(NOINDEX).length - 1;
+  if (noindex !== 1) throw new Error(`«${NOINDEX}» sale ${noindex} veces en el <head> y tiene que salir una (PD-5)`);
+  if (cuantas(html, RE_CANONICAL)) throw new Error('ya trae una canonical: la pone la salida del dominio (§3.2, punto 5)');
+  if (cuantas(html, RE_OG_URL)) throw new Error('ya trae un og:url: lo pone la salida del dominio (§3.2, punto 5)');
+
+  // og:image a absoluta; las indexables la llevan siempre
+  const og = [...cabeza.matchAll(RE_OG_IMAGE)];
+  if (og.length > 1 || (indexable && og.length !== 1)) throw new Error(`<meta property="og:image" content="…"> sale ${og.length} veces en el <head> y tiene que salir una (PD-5)`);
+  const ogImage = og.length ? absoluta(desentidades(og[0][1]), direccion) : null;
+
+  // canonical y og:url (solo las indexables); en el dominio, sin noindex
+  const canonical = indexable ? direccion : null;
+  if (indexable) {
+    const conCanonical = `<link rel="canonical" href="${escXml(canonical)}">`;
+    cabeza = cabeza.replace(NOINDEX, () => (ctx.ensayo ? `${NOINDEX}\n${conCanonical}` : conCanonical));
+  }
+  if (ogImage) {
+    cabeza = cabeza.replace(RE_OG_IMAGE, () => (indexable ? `<meta property="og:url" content="${escXml(canonical)}">\n` : '')
+      + `<meta property="og:image" content="${escXml(ogImage)}">`);
+  }
+
+  // hreflang: cada href, absoluto contra la dirección de la página
+  if (cuantas(html, RE_LINK_HREFLANG) !== cuantas(cabeza, RE_HREFLANG)) throw new Error('un <link hreflang> con otra forma que <link rel="alternate" hreflang="…" href="…"> o fuera del <head> (PD-5)');
+  cabeza = cabeza.replace(RE_HREFLANG, (_m, lang, href) => `<link rel="alternate" hreflang="${lang}" href="${escXml(absoluta(desentidades(href), direccion))}">`);
+
+  return cambiarJsonLD(cabeza + '</head>' + cuerpo, { ctx, canonical, ogImage, cuerpo, direccion });
+}
+
+/* sitemap.xml (§3.2, punto 6; PD-7): las indexables de cada idioma de la
+   salida, por idiomas (ES, EN, FR) y en el orden de mapa-url.json, sin
+   lastmod. */
+export function textoSitemap({ origen, idiomas, mapa, paginas }) {
+  const locs = [];
+  for (const i of CODIGOS.filter((c) => idiomas.includes(c))) {
+    for (const e of mapa.filter((x) => x && (x.accion === 'pagina' || x.accion === 'nueva'))) {
+      const ruta = rutaEn(e, i);
+      if (!ruta) continue;
+      const rel = ficheroDeRuta(ruta);
+      if (esIndexable(rel) && paginas.has(rel)) locs.push(direccionDe(origen, rel));
+    }
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + locs.map((l) => `  <url><loc>${escXml(l)}</loc></url>\n`).join('')
+    + '</urlset>\n';
+}
+
+/* robots.txt (§3.2, punto 7, y el del ensayo): sin Disallow, para que Google
+   vea el noindex de las que lo llevan. */
+export const textoRobots = ({ origen, ensayo }) => (ensayo ? 'User-agent: *\nAllow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${origen}/sitemap.xml\n`);
+
+/* Lo que pide §3.2, punto 9, a lo ya escrito: cada indexable con una sola
+   canonical (la suya) y, en el dominio, sin noindex; cada excepción (y en el
+   ensayo, todas) con noindex; cada hreflang, absoluto y a una página de la
+   salida; el sitemap, exactamente las indexables. Una línea por fallo. */
+function comprobarHtml(ctx) {
+  const fallos = [];
+  const hay = new Set(ficherosDe(ctx.carpeta));
+  // solo las páginas: lo de conservar/ (p. ej. el HTML de verificación de Search Console) va tal cual
+  const paginas = [...ctx.paginas].filter((f) => hay.has(f)).sort();
+  const indexables = paginas.filter(esIndexable);
+  for (const f of paginas) {
+    const html = leerTexto(en(ctx.carpeta, f));
+    const cabeza = html.split('</head>')[0];
+    const conNoindex = cabeza.includes(NOINDEX);
+    const canon = [...html.matchAll(/<link rel="canonical" href="([^"]*)">/g)].map((m) => desentidades(m[1]));
+    if (esIndexable(f)) {
+      if (canon.length !== 1 || canon[0] !== direccionDe(ctx.origen, f)) fallos.push(`${f}: es indexable y se queda sin su canonical (${canon.length} canonical)`);
+      if (conNoindex && !ctx.ensayo) fallos.push(`${f}: es indexable y se queda con noindex`);
+    } else if (canon.length) fallos.push(`${f}: no es indexable y lleva canonical`);
+    if ((!esIndexable(f) || ctx.ensayo) && !conNoindex) fallos.push(`${f}: se queda sin noindex (${ctx.ensayo ? 'en el ensayo lo llevan todas' : 'es una de las excepciones'})`);
+    for (const m of cabeza.matchAll(RE_HREFLANG)) {
+      const href = desentidades(m[2]);
+      if (!href.startsWith(ctx.origen + '/')) { fallos.push(`${f}: hreflang="${m[1]}" ${href} no es absoluto en ${ctx.origen}`); continue; }
+      if (!hay.has(ficheroDeRuta(new URL(href).pathname))) fallos.push(`${f}: hreflang="${m[1]}" ${href} no es una página de la salida`);
+    }
+  }
+  if (!ctx.ensayo) {
+    const locs = [...leerTexto(en(ctx.carpeta, 'sitemap.xml')).matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => ficheroDeRuta(new URL(desentidades(m[1])).pathname));
+    const faltan = indexables.filter((f) => !locs.includes(f));
+    const sobran = locs.filter((f) => !indexables.includes(f));
+    if (faltan.length) fallos.push(`sitemap.xml: le faltan indexables de la salida (${faltan.slice(0, 5).join(', ')}${faltan.length > 5 ? '…' : ''}): ¿una página que no es del mapa?`);
+    if (sobran.length) fallos.push(`sitemap.xml: nombra páginas que no son indexables de la salida (${sobran.slice(0, 5).join(', ')})`);
+  }
+  return fallos;
+}
+
+function cambiarHtml(ctx) {
+  for (const rel of [...ctx.paginas].sort()) {
+    const f = en(ctx.carpeta, rel);
+    if (!fs.existsSync(f)) continue;   // ya está en ctx.errores (copiarListaBlanca)
+    try { fs.writeFileSync(f, cambiarPagina(leerTexto(f), rel, ctx)); } catch (e) { ctx.errores.push(`${rel}: ${e.message}`); }
+  }
+  if (ctx.errores.length) return;
+  if (!ctx.ensayo) fs.writeFileSync(en(ctx.carpeta, 'sitemap.xml'), textoSitemap(ctx));
+  fs.writeFileSync(en(ctx.carpeta, 'robots.txt'), textoRobots(ctx));
+  ctx.errores.push(...comprobarHtml(ctx));
+}
 
 // T07 · .htaccess del dominio
 

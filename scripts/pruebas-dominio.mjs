@@ -781,7 +781,7 @@ test('005 §3.2 · un import() no literal falla (PD-6) y dice el fichero y la l�
 
 // T06 · los cambios de HTML, sitemap.xml y robots.txt
 
-todo('005 CA-4 · en la salida del dominio solo las confirmacion.html de los idiomas del dominio y 404.html llevan noindex; con --ensayo lo llevan todas', () => {
+test('005 CA-4 · en la salida del dominio solo las confirmacion.html de los idiomas del dominio y 404.html llevan noindex; con --ensayo lo llevan todas', () => {
   const s = conSalida();
   const html = htmlDe(s.carpeta);
   assert.deepEqual(html.filter((f) => esExcepcionNoindex(f)).sort(), ['404.html', 'confirmacion.html', 'en/confirmacion.html', 'fr/confirmacion.html']);
@@ -793,7 +793,7 @@ todo('005 CA-4 · en la salida del dominio solo las confirmacion.html de los idi
   for (const f of htmlDe(e.carpeta)) assert.ok(llevaNoindex(fs.readFileSync(path.join(e.carpeta, ...f.split('/')), 'utf8')), `ensayo: ${f} sin noindex`);
 });
 
-todo('005 CA-5 · cada página indexable de la salida del dominio tiene una sola canonical, igual a https://www.casadecasal.com + su ruta con barra final, un og:url igual y og:image absoluta', () => {
+test('005 CA-5 · cada página indexable de la salida del dominio tiene una sola canonical, igual a https://www.casadecasal.com + su ruta con barra final, un og:url igual y og:image absoluta', () => {
   const s = conSalida();
   const indexables = htmlDe(s.carpeta).filter(esIndexable);
   assert.ok(indexables.length > 50, 'las páginas de los tres idiomas');
@@ -809,7 +809,7 @@ todo('005 CA-5 · cada página indexable de la salida del dominio tiene una sola
   assert.deepEqual(canonicals(fs.readFileSync(path.join(s.carpeta, 'en', 'index.html'), 'utf8')), ['https://www.casadecasal.com/en/']);
 });
 
-todo('005 CA-6 · (absolutos y recíprocos) los hreflang de la salida del dominio son absolutos, recíprocos (si A apunta a B, B apunta a A), con x-default a la castellana, solo de los idiomas del dominio, y cada uno es una página que existe en la salida', () => {
+test('005 CA-6 · (absolutos y recíprocos) los hreflang de la salida del dominio son absolutos, recíprocos (si A apunta a B, B apunta a A), con x-default a la castellana, solo de los idiomas del dominio, y cada uno es una página que existe en la salida', () => {
   const s = conSalida();
   const lista = new Set(ficherosDe(s.carpeta));
   const de = (url) => salidaDe(new URL(url).pathname);
@@ -837,7 +837,7 @@ todo('005 CA-6 · (absolutos y recíprocos) los hreflang de la salida del domini
   assert.ok(vistas > 50, 'mira de verdad los hreflang');
 });
 
-todo('005 CA-7 · el LodgingBusiness de la portada lleva url (https://www.casadecasal.com/) e image absolutas; cada TouristAttraction lleva url igual a su canonical e image absoluta a un .jpg que existe en la salida', () => {
+test('005 CA-7 · el LodgingBusiness de la portada lleva url (https://www.casadecasal.com/) e image absolutas; cada TouristAttraction lleva url igual a su canonical e image absoluta a un .jpg que existe en la salida', () => {
   const s = conSalida();
   const portada = fs.readFileSync(path.join(s.carpeta, 'index.html'), 'utf8');
   const [lb] = ldsDeTipo(portada, 'LodgingBusiness');
@@ -872,7 +872,7 @@ function xmlBienFormado(xml) {
   assert.doesNotMatch(xml, /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/i, 'un & sin escapar');
 }
 
-todo('005 CA-8 · sitemap.xml es XML válido y sus loc son exactamente las páginas indexables de los idiomas del dominio, absolutas, por idiomas y en el orden de mapa-url.json (PD-7), sin confirmacion.html, sin la 404 y sin lastmod; robots.txt es el literal de §3.2; con --ensayo, robots.txt sin Disallow ni Sitemap y sin sitemap.xml', () => {
+test('005 CA-8 · sitemap.xml es XML válido y sus loc son exactamente las páginas indexables de los idiomas del dominio, absolutas, por idiomas y en el orden de mapa-url.json (PD-7), sin confirmacion.html, sin la 404 y sin lastmod; robots.txt es el literal de §3.2; con --ensayo, robots.txt sin Disallow ni Sitemap y sin sitemap.xml', () => {
   const s = conSalida();
   const dir = copiaCompartida();
   const xml = fs.readFileSync(path.join(s.carpeta, 'sitemap.xml'), 'utf8');
@@ -886,9 +886,37 @@ todo('005 CA-8 · sitemap.xml es XML válido y sus loc son exactamente las pági
   assert.equal(fs.readFileSync(path.join(s.carpeta, 'robots.txt'), 'utf8').replace(/\r\n/g, '\n'), ROBOTS, 'robots.txt de §3.2');
   const e = conEnsayo();
   const robots = fs.readFileSync(path.join(e.carpeta, 'robots.txt'), 'utf8').replace(/\r\n/g, '\n');
-  assert.equal(robots, ROBOTS_ENSAYO, 'robots.txt del ensayo');   // T06: si lleva una línea en blanco de más, se ajusta aquí
+  assert.equal(robots, ROBOTS_ENSAYO, 'robots.txt del ensayo');
   assert.doesNotMatch(robots, /Disallow|Sitemap/);
   assert.ok(!fs.existsSync(path.join(e.carpeta, 'sitemap.xml')), 'el ensayo no lleva sitemap.xml');
+});
+
+test('005 §3.2 · los cambios de HTML fallan con la página en vez de adivinar (PD-5): sin el noindex, con dos og:image, una indexable sin og:image, una canonical o un og:url que ya vienen, un hreflang con otra forma, un TouristAttraction sin foto JPG; y una excepción conserva su noindex', async () => {
+  const { cambiarPagina } = await import(lib('salida-dominio.mjs'));
+  const NOINDEX = '<meta name="robots" content="noindex,nofollow">';
+  const OG = '<meta property="og:image" content="../img/og.jpg">';
+  const pagina = ({ cabeza = `${NOINDEX}\n${OG}\n<link rel="alternate" hreflang="es" href="../entorno/">`, cuerpo = '<img src="../img/fotos/x-800.jpg" alt="">' } = {}) => `<!DOCTYPE html><html><head>\n${cabeza}\n</head><body>${cuerpo}</body></html>`;
+  const ctx = { origen: ORIGEN, ensayo: false };
+  const bien = cambiarPagina(pagina(), 'entorno/index.html', ctx);
+  assert.deepEqual(canonicals(bien), [`${ORIGEN}/entorno/`]);
+  assert.ok(!llevaNoindex(bien), 'la indexable pierde el noindex');
+  assert.deepEqual(hreflangs(bien).map((h) => h.href), [`${ORIGEN}/entorno/`]);
+  const ensayo = cambiarPagina(pagina(), 'entorno/index.html', { origen: ORIGEN_ENSAYO, ensayo: true });
+  assert.ok(llevaNoindex(ensayo) && canonicals(ensayo)[0] === `${ORIGEN_ENSAYO}/entorno/`, 'el ensayo conserva el noindex, con su origen');
+  const conf = cambiarPagina(pagina({ cabeza: `${NOINDEX}\n${OG}` }), 'en/confirmacion.html', ctx);
+  assert.ok(llevaNoindex(conf) && !canonicals(conf).length && !metaProp(conf, 'og:url').length, 'la excepción, con noindex y sin canonical ni og:url');
+  assert.deepEqual(metaProp(conf, 'og:image'), [`${ORIGEN}/img/og.jpg`]);
+  const falla = (html, rel, re) => assert.throws(() => cambiarPagina(html, rel, ctx), re);
+  falla(pagina({ cabeza: OG }), 'entorno/index.html', /noindex/);
+  falla(pagina({ cabeza: `${NOINDEX}\n${OG}\n${OG}` }), 'entorno/index.html', /og:image/);
+  falla(pagina({ cabeza: NOINDEX }), 'entorno/index.html', /og:image/);
+  falla(pagina({ cabeza: `${NOINDEX}\n${OG}\n<link rel="canonical" href="/x/">` }), 'entorno/index.html', /canonical/);
+  falla(pagina({ cabeza: `${NOINDEX}\n${OG}\n<meta property="og:url" content="/x/">` }), 'entorno/index.html', /og:url/);
+  falla(pagina({ cabeza: `${NOINDEX}\n${OG}\n<link hreflang="en" rel="alternate" href="../en/">` }), 'entorno/index.html', /hreflang/);
+  const ld = `${NOINDEX}\n${OG}\n<script type="application/ld+json">{"@type":"TouristAttraction","name":"X"}</script>`;
+  falla(pagina({ cabeza: ld, cuerpo: '<img src="../img/fotos/x-800.webp" alt="">' }), 'pico-sacro-v2/index.html', /JPG/);
+  const conLd = cambiarPagina(pagina({ cabeza: ld }), 'pico-sacro-v2/index.html', ctx);
+  assert.deepEqual(ldsDeTipo(conLd, 'TouristAttraction')[0], { '@type': 'TouristAttraction', name: 'X', url: `${ORIGEN}/pico-sacro-v2/`, image: `${ORIGEN}/img/fotos/x-800.jpg` });
 });
 
 // T07 · el .htaccess del dominio

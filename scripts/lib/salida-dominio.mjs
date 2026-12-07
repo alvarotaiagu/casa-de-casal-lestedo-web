@@ -80,13 +80,13 @@ export function comprobarEscaparate(raiz) {
    demás (sin seguimiento, borrado, cambiado de verdad) sí. */
 export function comprobarArbolLimpio(raiz) {
   let estado;
-  try { estado = execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { throw new Error(`git status ha fallado (${errorGit(e)})`); }
+  try { estado = execFileSync('git', ['-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'], { cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { throw new Error(`git status ha fallado (${errorGit(e)})`); }
   const sucios = [];
   for (const l of estado.split(/\r?\n/).filter(Boolean)) {
     const xy = l.slice(0, 2);
     const fichero = l.slice(3);
     if (xy === ' M') {
-      const r = spawnSync('git', ['diff', '--quiet', 'HEAD', '--', fichero.replace(/^"|"$/g, '')], { cwd: raiz });
+      const r = spawnSync('git', ['-c', 'core.quotepath=false', 'diff', '--quiet', 'HEAD', '--', fichero.replace(/^"|"$/g, '')], { cwd: raiz });
       if (r.status === 0) continue;   // mismo contenido: solo la fecha del fichero
     }
     sucios.push(l);
@@ -110,22 +110,24 @@ const esCarpetaDeSalida = (dir) => ['dominio', 'ensayo', 'dominio-version.txt', 
 function copiarFuente(raiz, base) {
   const copia = fs.mkdtempSync(path.join(os.tmpdir(), 'casal-salida-'));
   const baseAbs = path.resolve(base);
-  fs.cpSync(raiz, copia, {
-    recursive: true,
-    filter: (src) => {
-      const rel = path.relative(raiz, src);
-      if (!rel) return true;
-      if (path.resolve(src) === baseAbs) return false;
-      const partes = rel.split(path.sep);
-      if (partes.length === 1) {
-        const p = partes[0];
-        if (p.startsWith('.') || FUERA_DE_LA_COPIA.has(p) || RE_SALIDA.test(p)) return false;
-        if (fs.statSync(src).isDirectory() && esCarpetaDeSalida(src)) return false;
-      }
-      if (partes[0] === 'img' && partes[1] === 'fotos' && partes.length === 3) return partes[2] === 'fotos.json';
-      return true;
-    },
-  });
+  try {
+    fs.cpSync(raiz, copia, {
+      recursive: true,
+      filter: (src) => {
+        const rel = path.relative(raiz, src);
+        if (!rel) return true;
+        if (!path.relative(baseAbs, src)) return false;   // la misma carpeta (en Windows, sin mirar mayúsculas)
+        const partes = rel.split(path.sep);
+        if (partes.length === 1) {
+          const p = partes[0];
+          if (p.startsWith('.') || FUERA_DE_LA_COPIA.has(p) || RE_SALIDA.test(p)) return false;
+          if (fs.statSync(src).isDirectory() && esCarpetaDeSalida(src)) return false;
+        }
+        if (partes[0] === 'img' && partes[1] === 'fotos' && partes.length === 3) return partes[2] === 'fotos.json';
+        return true;
+      },
+    });
+  } catch (e) { fs.rmSync(copia, { recursive: true, force: true }); throw e; }   // no dejar la carpeta temporal a medias
   return copia;
 }
 
@@ -249,14 +251,17 @@ function fotosDeDatos(html) {
 /* Las fotos de img/fotos/ que nombra algún HTML, CSS o JS de `carpeta` (en
    cualquier formato, también dentro de un JSON o un content=), más las de
    los datos incrustados. Solo las que existen en `dirFotos`; nunca fotos.json. */
-export function fotosNombradas(carpeta, dirFotos) {
+export function fotosNombradas(carpeta, dirFotos, faltan = null) {
   const nombres = new Set();
   for (const f of ficherosDe(carpeta).filter((x) => /\.(html|css|js)$/.test(x))) {
     const t = leerTexto(en(carpeta, f));
     for (const m of t.matchAll(RE_RUTA_FOTO)) nombres.add(m[1]);
     if (f.endsWith('.html')) for (const n of fotosDeDatos(t)) nombres.add(n);
   }
-  return [...nombres].filter((n) => n !== 'fotos.json' && RE_FOTO.test(n) && fs.existsSync(path.join(dirFotos, n)) && fs.statSync(path.join(dirFotos, n)).isFile()).sort();
+  const hay = (n) => fs.existsSync(path.join(dirFotos, n)) && fs.statSync(path.join(dirFotos, n)).isFile();
+  const fotos = [...nombres].filter((n) => n !== 'fotos.json' && RE_FOTO.test(n));
+  if (faltan) faltan.push(...fotos.filter((n) => !hay(n)).sort());   // nombradas y que no están en img/fotos/ (§3.2, punto 9)
+  return fotos.filter(hay).sort();
 }
 
 const linea = (texto, i) => texto.slice(0, i).split('\n').length;
@@ -482,7 +487,9 @@ export function hacerSalida(opciones) {
     }
     // las fotos, de lo que nombra la salida ya cambiada; las p28 no van al dominio (§3.2, punto 4; en el ensayo, aviso: C-56.2)
     const dirFotos = path.join(raiz, 'img', 'fotos');
-    const fotos = fotosNombradas(ctx.carpeta, dirFotos);
+    const sinFoto = [];
+    const fotos = fotosNombradas(ctx.carpeta, dirFotos, sinFoto);
+    for (const n of sinFoto) ctx.errores.push(`img/fotos/${n}: la salida la nombra (en un meta, un JSON o los datos incrustados) y no está en img/fotos/`);
     const p28 = nombresP28(JSON.parse(leerTexto(path.join(copia, 'img', 'fotos', 'fotos.json'))));
     const conP28 = new Map();
     for (const f of fotos) {

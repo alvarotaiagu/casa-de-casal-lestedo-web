@@ -513,7 +513,7 @@ function salirConError(e) {
   process.exit(1);
 }
 if (ARGS.dominio && !ARGS.raros.length) {
-  if (ARGS.prueba && ARGS.prueba === RAIZ) salirConError(new Error('--prueba no puede ser la raíz del repo: ahí va la salida de verdad'));
+  if (ARGS.prueba && !path.relative(ARGS.prueba, RAIZ)) salirConError(new Error('--prueba no puede ser la raíz del repo: ahí va la salida de verdad'));
   if (!ARGS.prueba) try { comprobarEscaparate(RAIZ); } catch (e) { salirConError(e); }
 }
 construir();

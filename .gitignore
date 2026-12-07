@@ -10,7 +10,9 @@ traducciones/faltan-*.json
 dominio/
 ensayo/
 dominio.nuevo/
+dominio.viejo/
 ensayo.nuevo/
+ensayo.viejo/
 dominio-version.txt
 dominio-ficheros.json
 ensayo-version.txt

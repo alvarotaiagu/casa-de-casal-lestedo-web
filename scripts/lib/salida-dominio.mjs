@@ -740,8 +740,9 @@ export const fragmentoAnalitica = (token) => `<script defer src="https://static.
 
 /* Las páginas de reserva de la salida, que nunca llevan analítica. */
 export function paginasSinAnalitica(mapa, idiomas) {
-  const reserva = mapa.find((e) => e && e.ruta === RUTAS_JS.reservas);
-  const deFichero = mapa.filter((e) => e && (e.accion === 'pagina' || e.accion === 'nueva') && !e.ruta.endsWith('/'));
+  const paginas = mapa.filter((e) => e && (e.accion === 'pagina' || e.accion === 'nueva'));
+  const reserva = paginas.find((e) => e.ruta === RUTAS_JS.reservas);
+  const deFichero = paginas.filter((e) => !e.ruta.endsWith('/'));
   return new Set([reserva, ...deFichero].filter(Boolean).flatMap((e) => idiomas.map((i) => rutaEn(e, i)).filter(Boolean).map(ficheroDeRuta)));
 }
 

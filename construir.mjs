@@ -14,6 +14,8 @@
    Con --claves (T07), hace los pasos 1 a 3, saca las unidades de cada fuente y
    escribe por la salida un JSON { unidades, t } con todas las claves de la web y
    dónde sale cada una; no escribe ningún fichero (scripts/lib/claves.mjs).
+   datos/dominio.json (spec 005 §4, scripts/lib/dominio.mjs) se valida también
+   en la construcción normal: uno malo la hace fallar (CA-1).
    Pasos, en este orden (el de la spec 004 §3.3, punto 2: las directivas antes
    que {{casa.…}}, y entre las dos, la traducción):
      1. leer las fuentes y su comentario de datos <!--pagina {...}-->;
@@ -110,6 +112,7 @@ import { cargarSitios, ponerSitios, rellenarMinutos } from './scripts/lib/sitios
 import { rellenarValores } from './scripts/lib/valores.mjs';
 import { nombresP28, pendientesDe, lineasPendientes } from './scripts/lib/pendientes.mjs';
 import { fotosDePagina, fotosRepetidas } from './scripts/lib/fotos-unicas.mjs';
+import { cargarDominio } from './scripts/lib/dominio.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const FOTOS = new Map(JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/fotos.json'), 'utf8')).map((f) => [f.nombre, f]));
@@ -339,6 +342,7 @@ function construir() {
   try { mrplan = cargarMrplan(RAIZ); } catch (e) { errores.push(e.message); }                     // 003 §4
   let idiomas = null;
   try { idiomas = cargarIdiomas(RAIZ, mrplan); } catch (e) { errores.push(e.message); }            // 004 §3.1
+  try { cargarDominio(RAIZ, idiomas); } catch (e) { errores.push(e.message); }                    // 005 §4: también en la normal (CA-1)
   let habs = null;
   try { habs = cargarHabitaciones(RAIZ, FOTOS); } catch (e) { errores.push(e.message); }           // §3.4.4
   const lista = fuentes(mapa);

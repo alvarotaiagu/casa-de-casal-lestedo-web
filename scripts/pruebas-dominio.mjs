@@ -557,7 +557,7 @@ todo('005 CA-11 · (vendor/) los cinco ficheros de §3.4 están en vendor/ con e
 
 // T04 · datos/dominio.json y el .gitignore
 
-todo('005 CA-1 · datos/dominio.json es el de §4 y la construcción pasa con él (y con «%{HTTPS} !=on» y un conservar que existe); en copias, falla y dice cuál con: origen acabado en /, con http:// o con ruta; ensayo acabado en /; idiomas sin "es" delante, con uno repetido, con uno que no existe o con uno inactivo; https_condicion distinta de las dos; omitir ["reescritura"] o un bloque que no existe; conservar sin / delante o que no está en conservar/; un token de 31 caracteres o que no es hexadecimal', () => {
+test('005 CA-1 · datos/dominio.json es el de §4 y la construcción pasa con él (y con «%{HTTPS} !=on» y un conservar que existe); en copias, falla y dice cuál con: origen acabado en /, con http:// o con ruta; ensayo acabado en /; idiomas sin "es" delante, con uno repetido, con uno que no existe o con uno inactivo; https_condicion distinta de las dos; omitir ["reescritura"] o un bloque que no existe; conservar sin / delante o que no está en conservar/; un token de 31 caracteres o que no es hexadecimal', () => {
   assert.deepEqual(leerJSON('datos/dominio.json'), DOMINIO_SPEC, 'datos/dominio.json es el de §4');
   const conDominio = (dominio, antes) => {
     const dir = copiaTemporal();
@@ -600,7 +600,7 @@ todo('005 CA-1 · datos/dominio.json es el de §4 y la construcción pasa con é
   assert.match(r.salida, /idiomas[\s\S]*\bfr\b|\bfr\b[\s\S]*idiomas/, 'dice cuál');
 });
 
-todo('005 §3.7 · el .gitignore lleva las salidas y los ficheros de credenciales, y git los ignora de verdad', () => {
+test('005 §3.7 · el .gitignore lleva las salidas y los ficheros de credenciales, y git los ignora de verdad', () => {
   const lineas = leer('.gitignore').split(/\r?\n/).map((l) => l.trim());
   const LISTA = ['dominio/', 'ensayo/', 'dominio.nuevo/', 'ensayo.nuevo/', 'dominio-version.txt', 'dominio-ficheros.json', 'ensayo-version.txt', 'ensayo-ficheros.json',
     'subidas/', 'subidas-ensayo/', '.vscode/sftp.json', 'sftp-config.json', '.ftpconfig', '*.ppk', '*.pem', '.env'];

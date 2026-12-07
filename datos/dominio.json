@@ -1,0 +1,10 @@
+{
+  "_nota": "Publicación en casadecasal.com (spec 005). Tras cambiarlo: node construir.mjs --dominio.",
+  "origen": "https://www.casadecasal.com",
+  "ensayo": "https://ensayo.casadecasal.com",
+  "idiomas": ["es", "en", "fr"],
+  "https_condicion": "%{HTTP:X-Forwarded-Proto} !=https",
+  "htaccess": { "omitir": [] },
+  "conservar": [],
+  "analitica": { "token": null }
+}

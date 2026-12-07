@@ -5,3 +5,23 @@ PENDIENTES.md
 
 # spec 004: las listas de traducir.mjs --faltan (de trabajo, no son la web)
 traducciones/faltan-*.json
+
+# spec 005: las salidas del dominio y del ensayo, y las subidas (§3.2, §3.14)
+dominio/
+ensayo/
+dominio.nuevo/
+ensayo.nuevo/
+dominio-version.txt
+dominio-ficheros.json
+ensayo-version.txt
+ensayo-ficheros.json
+subidas/
+subidas-ensayo/
+
+# spec 005 §3.7: configuración y claves de clientes SFTP/FTP, nunca en git
+.vscode/sftp.json
+sftp-config.json
+.ftpconfig
+*.ppk
+*.pem
+.env

@@ -555,14 +555,16 @@ export const esIndexable = (rel) => rel === 'index.html' || rel.endsWith('/index
 export const direccionDe = (origen, rel) => origen + '/' + rel.replace(/(^|\/)index\.html$/, '$1');
 const cuantas = (texto, re) => [...texto.matchAll(re)].length;
 const escXml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-const absoluta = (ref, base) => { const u = new URL(ref, base); u.search = ''; u.hash = ''; return u.href; };
+const absoluta = (ref, base) => new URL(ref, base).href;
+// la foto del JSON-LD: absoluta y sin consulta ni ancla (un «?v=…» no es parte de la foto)
+const fotoAbsoluta = (ref, base) => { const u = new URL(ref, base); u.search = ''; u.hash = ''; return u.href; };
 
 /* La primera foto JPG de img/fotos/ del cuerpo de la página (el src de su
    primer <img> que lo sea), absoluta contra `direccion`; null si no hay. */
 function primeraFotoJpg(cuerpo, direccion) {
   for (const m of sinScriptsNiComentarios(cuerpo).matchAll(RE_IMG)) {
     const src = desentidades(ATRS(m[0]).src || '').trim();
-    if (src && !NO_ES_FICHERO.test(src) && RE_JPG_FOTO.test(src.replace(/[?#].*$/, ''))) return absoluta(src, direccion);
+    if (src && !NO_ES_FICHERO.test(src) && RE_JPG_FOTO.test(src.replace(/[?#].*$/, ''))) return fotoAbsoluta(src, direccion);
   }
   return null;
 }

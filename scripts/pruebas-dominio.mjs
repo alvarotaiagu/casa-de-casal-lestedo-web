@@ -917,6 +917,16 @@ test('005 §3.2 · los cambios de HTML fallan con la página en vez de adivinar 
   falla(pagina({ cabeza: ld, cuerpo: '<img src="../img/fotos/x-800.webp" alt="">' }), 'pico-sacro-v2/index.html', /JPG/);
   const conLd = cambiarPagina(pagina({ cabeza: ld }), 'pico-sacro-v2/index.html', ctx);
   assert.deepEqual(ldsDeTipo(conLd, 'TouristAttraction')[0], { '@type': 'TouristAttraction', name: 'X', url: `${ORIGEN}/pico-sacro-v2/`, image: `${ORIGEN}/img/fotos/x-800.jpg` });
+  const lb = (extra = '') => `${NOINDEX}
+${OG}
+<script type="application/ld+json">
+{"@type":"LodgingBusiness","name":"Casa de Casal"${extra}}
+</script>`;
+  assert.deepEqual(ldsDeTipo(cambiarPagina(pagina({ cabeza: lb() }), 'index.html', ctx), 'LodgingBusiness')[0], { '@type': 'LodgingBusiness', name: 'Casa de Casal', url: `${ORIGEN}/`, image: `${ORIGEN}/img/og.jpg` });
+  falla(pagina({ cabeza: lb(',"url":"https://otra.example/"') }), 'index.html', /url/);
+  falla(pagina({ cabeza: `${NOINDEX}
+${OG}
+<script type='application/ld+json'>{}</script>` }), 'index.html', /JSON-LD/);
 });
 
 // T07 · el .htaccess del dominio

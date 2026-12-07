@@ -1239,6 +1239,27 @@ test('005 CA-15 · verificar.mjs --dominio --carpeta <salida> falla y dice qué 
     for (const re of [/P-99/, /PENDIENTE/, new RegExp(escRe(nombre)), /\bfr\b/]) assert.match(v.salida, re, 'dice el aviso');
     assert.match(v.salida, /aviso/i);
   }))));
+  // el visto bueno sobre la salida (004 §3.10 con la 005; antes en 004 CA-30, PD-13): una clave de fr.json cambiada
+  // después del visto bueno pasa y la lista como aviso
+  const frJson = path.join(dir, 'traducciones', 'fr.json');
+  conCambio(frJson, (t) => { const d = JSON.parse(t); const k = Object.keys(d)[0]; d[k] += ' (cambiada)'; return JSON.stringify(d, null, 2) + '\n'; }, () => {
+    v = verificar(s.carpeta);
+    assert.equal(v.estado, 0, `con una clave cambiada debería pasar:\n${v.salida}`);
+    assert.match(v.salida, /AVISO.*fr: 1 clave nueva o cambiada desde el visto bueno del 2026-12-20/, 'la lista como aviso');
+  });
+  // un visto bueno de un commit que no está en el repo (es del taller): avisa, sin fallar
+  conCambio(idiomasJson, (t) => { const d = JSON.parse(t); d.fr.visto_bueno = { ...d.fr.visto_bueno, commit: '0'.repeat(40) }; return JSON.stringify(d, null, 2); }, () => {
+    v = verificar(s.carpeta);
+    assert.equal(v.estado, 0, `con un commit del visto bueno que no está en el repo debería pasar:\n${v.salida}`);
+    assert.match(v.salida, /AVISO.*fr:.*no se puede comparar aquí.*traducir\.mjs --desde-visto-bueno fr/);
+  });
+  // el francés fuera del dominio y sin visto bueno: pasa (se publica sin él, 004 §3.10 con la 005)
+  const sinFr = salidaDominio(dir, { dominio: { idiomas: ['es', 'en'] }, prueba: path.join(dir, 'salida-es-en') });
+  assert.ok(sinFr.ok, sinFr.salida);
+  conCambio(idiomasJson, sinVistoFr, () => {
+    v = verificar(sinFr.carpeta);
+    assert.equal(v.estado, 0, `con el francés fuera del dominio debería pasar:\n${v.salida}`);
+  });
   // --publicar: en un repo de prueba (git init en una carpeta temporal), con un fichero de credenciales en git
   const rep = copiaTemporal();
   git(rep, 'init', '-q', '-b', 'master');

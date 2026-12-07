@@ -32,7 +32,6 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { leerMapa } from './lib/mapa-url.mjs';
 import { piscinaCorta, piscinaLarga } from './lib/datos-casa.mjs';
-import { pendientesDeLaWeb } from './lib/pendientes.mjs';
 import { literales, comprobar as comprobarCadenas } from './cadenas.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -1122,62 +1121,45 @@ test('004 PD-5 · con solo el castellano activo (en una copia, sin --pseudo): ni
    ====================================================================== */
 
 // T10 · traducir.mjs, iguales.json y el visto bueno
-/* Quita de las fuentes de una copia el material pendiente (data-pendiente y
-   fotos p28), para que --dominio solo mire los idiomas. T10: si queda
-   material pendiente por otro lado, se quita aquí. */
-function sinMaterialPendiente(dir) {
-  const html = (d) => fs.readdirSync(path.join(dir, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`);
-  const fuentes = ['index.src.html', 'confirmacion.src.html', ...html('paginas'), ...html('parciales'), 'scripts/legales.mjs'].filter((f) => existe(f, dir));
-  for (const f of fuentes) escribir(f, leer(f, dir).replace(/\sdata-pendiente(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?(?=[\s/>])/g, ''), dir);
-  cambiarJSON('img/fotos/fotos.json', (fotos) => { for (const f of fotos) delete f.p28; }, dir);
-}
 const git = (dir, ...args) => execFileSync('git', ['-c', 'user.name=prueba', '-c', 'user.email=prueba@ejemplo.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=', '-c', 'core.autocrlf=false', ...args], { cwd: dir, encoding: 'utf8' }).trim();
 
-test('004 CA-30 · verificar.mjs --dominio, en una copia con su git init: con fr.visto_bueno null falla y dice «fr»; con los dos vistos buenos y sin otro material pendiente, pasa; con una clave de fr.json cambiada después del commit del visto bueno, pasa y la lista como aviso; con fr.activo false y sin visto bueno, pasa', () => {
+/* Con la 005 (§11, delta a la 004 §3.10; plan PD-13): verificar.mjs --dominio
+   ya no mira la construcción normal sino la salida del dominio (dominio/), y
+   solo los idiomas de datos/dominio.json. Lo de --dominio de este criterio (sin
+   visto bueno falla y dice «fr»; con los dos pasa; una clave cambiada es
+   aviso; un commit que no está en el repo avisa sin fallar; un idioma fuera
+   del dominio no se mira) se prueba sobre esa salida en 005 CA-15
+   (scripts/pruebas-dominio.mjs). Aquí queda lo que no depende de ella. */
+test('004 CA-30 · (con la 005) traducir.mjs --desde-visto-bueno, en una copia con su git init: una clave de fr.json cambiada después del commit del visto bueno sale con la traducción de antes y la de ahora, y en.json sin cambios da 0; un commit que no está en el repo falla y lo dice; --dominio sin la salida del dominio falla y dice cómo hacerla (el resto de --dominio, en 005 CA-15)', () => {
   const dir = copiaTemporal();
-  sinMaterialPendiente(dir);
   const usada = 'Piscina de agua salada, {{casa.piscina.corta}}';
   escribirJSON('traducciones/en.json', { [usada]: 'Saltwater pool, {{casa.piscina.corta}}' }, dir);
   escribirJSON('traducciones/fr.json', { [usada]: 'Piscine d’eau salée, {{casa.piscina.corta}}' }, dir);
   // --pseudo antes del git init: con .git no construye (PD-6)
   const r = construirPseudo(dir, { en: true, fr: true });
   assert.ok(r.ok, r.salida);
-  assert.deepEqual(pendientesDeLaWeb(dir), [], 'la copia sin material pendiente: --dominio solo mira los idiomas');
   git(dir, 'init', '-q');
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'prueba');
   const commit = git(dir, 'rev-parse', 'HEAD');
   const visto = { fecha: '2026-12-20', quien: 'Patricia', commit };
-  const dominio = () => ejecutar(dir, 'verificar.mjs', ['--dominio']);
-  // sin visto bueno del francés
-  ponerIdiomas(dir, { en: { visto_bueno: visto }, fr: { activo: true, visto_bueno: null } });
-  let v = dominio();
-  assert.notEqual(v.estado, 0, '--dominio debería fallar sin el visto bueno del francés');
-  assert.match(v.salida, /\bfr\b/, 'dice «fr»');
-  // con los dos
-  ponerIdiomas(dir, { fr: { visto_bueno: visto } });
-  v = dominio();
-  assert.equal(v.estado, 0, `con los dos vistos buenos debería pasar:\n${v.salida}`);
-  // una clave cambiada después del visto bueno: pasa, con aviso
+  ponerIdiomas(dir, { en: { visto_bueno: visto }, fr: { activo: true, visto_bueno: visto } });
+  // una clave cambiada después del visto bueno
   cambiarJSON('traducciones/fr.json', (d) => { d[usada] = 'Piscine à l’eau salée, {{casa.piscina.corta}}'; }, dir);
-  v = dominio();
-  assert.equal(v.estado, 0, `con una clave cambiada debería pasar:\n${v.salida}`);
-  assert.match(v.salida, /aviso[\s\S]*\bfr\b|\bfr\b[\s\S]*aviso/i, 'la lista como aviso');   // T10: «fr: 1 clave nueva o cambiada desde el visto bueno del …»
-  assert.match(v.salida, /fr: 1 clave nueva o cambiada desde el visto bueno del 2026-12-20/);
   // traducir.mjs --desde-visto-bueno saca esa clave, con la traducción de antes y la de ahora (§3.10)
   const d = ejecutar(dir, 'scripts/traducir.mjs', ['--desde-visto-bueno', 'fr']);
   assert.equal(d.estado, 0, d.salida);
   assert.ok(d.salida.includes(usada) && d.salida.includes('Piscine d’eau salée') && d.salida.includes('Piscine à l’eau salée'), d.salida);
   assert.match(ejecutar(dir, 'scripts/traducir.mjs', ['--desde-visto-bueno', 'en']).salida, /en: 0 claves nuevas o cambiadas/);
-  // un commit del visto bueno que no está en el repo: falla y lo dice
+  // un commit del visto bueno que no está en el repo: traducir.mjs falla y lo dice (--dominio solo avisa: 005 CA-15)
   ponerIdiomas(dir, { fr: { visto_bueno: { ...visto, commit: '0'.repeat(40) } } });
-  v = dominio();
+  const sinCommit = ejecutar(dir, 'scripts/traducir.mjs', ['--desde-visto-bueno', 'fr']);
+  assert.notEqual(sinCommit.estado, 0, sinCommit.salida);
+  assert.match(sinCommit.salida, /0{40}/);
+  // --dominio, en el taller y sin dominio/: falla y dice cómo hacerla (005 §5, punto 1)
+  const v = ejecutar(dir, 'verificar.mjs', ['--dominio']);
   assert.notEqual(v.estado, 0);
-  assert.match(v.salida, /fr: no encuentro el commit 0{40}/);
-  // el francés inactivo y sin visto bueno
-  ponerIdiomas(dir, { fr: { activo: false, visto_bueno: null } });
-  v = dominio();
-  assert.equal(v.estado, 0, `con el francés inactivo debería pasar:\n${v.salida}`);
+  assert.match(v.salida, /node construir\.mjs --dominio/);
 });
 
 test('004 CA-31 · claves que sobran: con una clave de más en en.json (en una copia), la construcción avisa y verificar.mjs falla; traducir.mjs --limpiar la quita y verificar.mjs ya no la da; con fr.activo false, --limpiar no quita nada de fr.json', () => {

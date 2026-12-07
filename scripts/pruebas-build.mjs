@@ -2236,14 +2236,20 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
   });
 
   // T07 · CA-17 (construcción) y T14 · CA-17 (las dos páginas)
-  test('CA-17 · (construcción) un data-pendiente y una foto p28 salen en la lista de construir.mjs; --publicar pasa con aviso; --dominio falla con ellos y pasa sin ninguno', () => {
+  /* Con la 005 (§11, delta a la 002 §9; plan PD-13): verificar.mjs --dominio
+     ya no mira la construcción normal sino la salida del dominio (dominio/), que
+     se hace en el escaparate. Que falla con un data-pendiente o una foto p28 en
+     esa salida, y pasa sin ninguno, se prueba en 005 CA-15
+     (scripts/pruebas-dominio.mjs). Aquí queda la construcción y --publicar, y
+     que --dominio sin la salida falla y dice cómo hacerla. */
+  test('CA-17 · (construcción, con la 005) un data-pendiente y una foto p28 salen en la lista de construir.mjs; --publicar pasa con aviso; --dominio sin la salida del dominio falla y dice cómo hacerla (con ellos y sin ninguno, en 005 CA-15)', () => {
     // T07: fotos.json lleva p28 (PD-5) y verificar.mjs --dominio sale antes del navegador (PD-6)
     const conPendiente = construirEjemplo(paginaEjemplo('habitaciones', '<div data-pendiente="P-99"><p>[Pendiente: prueba]</p></div>'));
     assert.ok(conPendiente.ok, conPendiente.salida);
     assert.match(conPendiente.salida, /prueba\/index\.html: P-99/, 'construir.mjs lista el data-pendiente con su página');
     const dom = verificarEn(conPendiente.dir, '--dominio');
-    assert.equal(dom.ok, false, '--dominio falla con un data-pendiente');
-    assert.match(dom.salida, /prueba\/index\.html: P-99/, '--dominio dice cuál');
+    assert.equal(dom.ok, false, '--dominio falla sin la salida del dominio');
+    assert.match(dom.salida, /node construir\.mjs --dominio/, '--dominio dice cómo hacerla');
     // --publicar mira commits con git y la copia no tiene .git: un repo con un commit vacío, y base HEAD (0 commits)
     const git = (...a) => execFileSync('git', ['-c', 'user.name=prueba', '-c', 'user.email=prueba@localhost', ...a], { cwd: conPendiente.dir, stdio: 'pipe' });
     git('init', '-q');
@@ -2256,18 +2262,6 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
     const r = construir(conP28.dir);
     assert.ok(r.ok, r.salida);
     assert.ok(r.salida.includes(`prueba/index.html: foto p28 «${FOTO_EJEMPLO}»`), 'construir.mjs lista la foto p28 con su página');
-    assert.equal(verificarEn(conP28.dir, '--dominio').ok, false, '--dominio falla con una foto p28');
-    // sin ninguno: sin data-pendiente en las fuentes y sin p28 en fotos.json
-    const dir = copiaTemporal();
-    for (const d of ['paginas', 'parciales', '.']) for (const f of fs.readdirSync(path.join(dir, d)).filter((x) => x.endsWith('.html'))) {
-      const fi = path.join(dir, d, f);
-      fs.writeFileSync(fi, fs.readFileSync(fi, 'utf8').replace(/\sdata-pendiente="[^"]*"/g, ''));
-    }
-    const fj = path.join(dir, 'img', 'fotos', 'fotos.json');
-    fs.writeFileSync(fj, JSON.stringify(JSON.parse(fs.readFileSync(fj, 'utf8')).map(({ p28, ...f }) => f), null, 1));
-    assert.ok(construir(dir).ok);
-    const sin = verificarEn(dir, '--dominio');
-    assert.ok(sin.ok, '--dominio pasa sin ninguno:\n' + sin.salida);
   });
   test('§8 · (C-23) verificar.mjs --estaticas mira todas las páginas: un enlace externo sin target en la portada o en un legal falla', () => {
     const dir = copiaTemporal();

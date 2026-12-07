@@ -678,7 +678,7 @@ export const textoRobots = ({ origen, ensayo }) => (ensayo ? 'User-agent: *\nAll
    canonical (la suya) y, en el dominio, sin noindex; cada excepción (y en el
    ensayo, todas) con noindex; cada hreflang, absoluto y a una página de la
    salida; el sitemap, exactamente las indexables. Una línea por fallo. */
-function comprobarHtml(ctx) {
+export function comprobarHtml(ctx) {
   const fallos = [];
   const hay = new Set(ficherosDe(ctx.carpeta));
   // solo las páginas: lo de conservar/ (p. ej. el HTML de verificación de Search Console) va tal cual

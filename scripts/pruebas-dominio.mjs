@@ -1179,7 +1179,7 @@ function sinMaterialPendiente(dir) {
   return sinP28(dir);
 }
 
-todo('005 CA-15 · verificar.mjs --dominio --carpeta <salida> falla y dice qué pasa con: un data-pendiente, una foto p28, un idioma del dominio sin visto bueno, «PENDIENTE» en un legal, una salida que no existe, de otro commit o del modo ensayo, un noindex de más o de menos, uno de los hosts de CA-10, una 301 del mapa sin su regla; sin nada de eso, pasa; con --ensayo, los tres primeros son avisos; --publicar falla con un .vscode/sftp.json o un .env en git', () => {
+test('005 CA-15 · verificar.mjs --dominio --carpeta <salida> falla y dice qué pasa con: un data-pendiente, una foto p28, un idioma del dominio sin visto bueno, «PENDIENTE» en un legal, una salida que no existe, de otro commit o del modo ensayo, un noindex de más o de menos, uno de los hosts de CA-10, una 301 del mapa sin su regla; sin nada de eso, pasa; con --ensayo, los tres primeros son avisos; --publicar falla con un .vscode/sftp.json o un .env en git', () => {
   const dir = sinMaterialPendiente(copiaTemporal(RAIZ, { completa: true }));
   // las fotos, fuera de git: la salida las toma de la carpeta (PD-3), y así el commit es pequeño
   escribir('.gitignore', leer('.gitignore', dir) + '\n/img/fotos/*\n!/img/fotos/fotos.json\n', dir);

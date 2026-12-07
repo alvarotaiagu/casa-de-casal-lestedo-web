@@ -2,7 +2,7 @@
    Uso: node verificar.mjs [--capturas] [--final] [--solo 5,12]
         node verificar.mjs --estaticas
         node verificar.mjs --publicar [base]
-        node verificar.mjs --dominio
+        node verificar.mjs --dominio [--ensayo] [--carpeta <dir>]
    --capturas → capturas en ./pruebas/
    --final    → cada PENDIENTE (criterio de una spec aún sin comprobar) cuenta como fallo
    --solo     → solo esas secciones del navegador (los números que se imprimen),
@@ -18,12 +18,26 @@
                 (spec 001 §8 y §9, plan PD-9). Mira los commits desde `base`
                 (por defecto escaparate/master) hasta HEAD. Avisa, sin fallar,
                 del material pendiente (spec 002 §9): bloques data-pendiente="P-xx"
-                y fotos p28 de los HTML construidos.
-   --dominio  → sin navegador: la pasada del día de publicar en casadecasal.com
-                (spec 002 §9, plan PD-6; la 005 le añade lo suyo). Falla si queda
-                material pendiente en algún HTML construido, o si un idioma
-                activo no tiene visto bueno (spec 004 §3.10); con visto bueno,
-                avisa de las claves nuevas o cambiadas desde su commit.
+                y fotos p28 de los HTML construidos. Falla si git tiene un
+                fichero de credenciales de SFTP o FTP (spec 005 §3.7):
+                .vscode/sftp.json, sftp-config.json, .ftpconfig, *.ppk, *.pem o .env.
+   --dominio  → sin navegador: la pasada del día de publicar en casadecasal.com,
+                en el escaparate y después de «node construir.mjs --dominio»
+                (spec 005 §5). Mira la carpeta que se sube: dominio/, ensayo/ con
+                --ensayo, o la de --carpeta <dir> (pruebas), con su
+                <carpeta>-version.txt al lado. Falla, y dice qué, si la carpeta no
+                es de este commit o de este modo, si queda material pendiente
+                (data-pendiente o fotos p28), si un legal dice «PENDIENTE», si un
+                idioma de la salida no tiene visto bueno (spec 004 §3.10), o si
+                fallan la lista blanca, las referencias, el noindex, la canonical,
+                og:url, los hreflang, sitemap.xml, robots.txt, el .htaccess, los
+                hosts de Google Fonts y de los CDN o la analítica (los ocho puntos
+                de §5). Con visto bueno, avisa de las claves nuevas o cambiadas
+                desde su commit; si ese commit no está en el repo (es del taller),
+                avisa de que se mire en el taller con
+                «node scripts/traducir.mjs --desde-visto-bueno <idioma>».
+   --ensayo   → con --dominio: la salida del ensayo (ensayo.casadecasal.com). El
+                material pendiente, «PENDIENTE» y el visto bueno son avisos.
    Reglas de Playwright (../CLAUDE.md, CA-24): un navegador, cerrado en
    finally; escala 1; movimiento reducido salvo donde se prueba el
    movimiento; el 3D del Pico no se pinta (Three.js no se descarga). */
@@ -35,46 +49,238 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { vaEnDocs, enlacesADocumentos } from './scripts/lib/documentos.mjs';
 import { zonasVacias } from './scripts/lib/habitaciones.mjs';
-import { pendientesDeLaWeb, lineasPendientes } from './scripts/lib/pendientes.mjs';
-import { leerMapa, estaConstruida } from './scripts/lib/mapa-url.mjs';
+import { pendientesDeLaWeb, lineasPendientes, pendientesDe, fotosP28 } from './scripts/lib/pendientes.mjs';
+import { leerMapa, estaConstruida, redirecciones } from './scripts/lib/mapa-url.mjs';
 import { RE_MRPLAN } from './scripts/lib/mrplan.mjs';
-import { cargarIdiomas, OTROS } from './scripts/lib/idiomas.mjs';
+import { cargarIdiomas, OTROS, activos, rutaEn, RUTAS_JS } from './scripts/lib/idiomas.mjs';
 import { cargarDiccionario, cambiosDesde } from './scripts/lib/diccionario.mjs';
 import { clavesDe } from './scripts/lib/claves.mjs';
+import { cargarDominio, BLOQUES_HTACCESS } from './scripts/lib/dominio.mjs';
+import { ficherosDe, leerVersion, paginasDeLaSalida, fotosNombradas, fueraDeLaListaBlanca, referenciasRotas, comprobarHtml, esIndexable, direccionDe, textoSitemap, textoRobots } from './scripts/lib/salida-dominio.mjs';
+import { textoHtaccessDominio } from './scripts/lib/htaccess-dominio.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 
-/* ================= --dominio: material pendiente y vistos buenos, sin navegador ================= */
-/* Spec 004 §3.10 (T10): también falla si un idioma activo no tiene visto bueno
-   en datos/idiomas.json, y dice cuál (para publicar sin él, "activo": false).
-   Con visto bueno, lo que haya cambiado en su diccionario desde el commit del
-   visto bueno es un aviso, no un fallo. */
+/* ================= --dominio: la salida del dominio (o del ensayo), sin navegador ================= */
+/* Spec 005 §5 (y 002 §9, 004 §3.10): mira la carpeta que se sube, no la
+   construcción normal. dominio/, ensayo/ con --ensayo, o la de --carpeta
+   <dir> (pruebas), con su <carpeta>-version.txt al lado. Los puntos:
+     1. la carpeta existe y es de este commit, de este modo, de este origen y
+        con estos idiomas (si no, nada más se mira);
+     2. ningún legal dice «PENDIENTE» (P-05, P-49);
+     3. la lista blanca y que toda referencia resuelve (§3.2);
+     4. noindex solo en las excepciones (en el ensayo, en todas); una sola
+        canonical, la suya, y og:url igual; hreflang absolutos, recíprocos, con
+        x-default a la castellana y solo de los idiomas de la salida;
+     5. sitemap.xml con exactamente las indexables, y robots.txt el de §3.2;
+     6. el .htaccess con sus bloques en orden y una regla por cada 301 o 302
+        del mapa, con destino absoluto al origen;
+     7. ningún HTML, CSS ni JS nombra los hosts de CA-10;
+     8. la analítica donde dice §3.5, con el token de datos/dominio.json, o en
+        ningún sitio si es null (en el ensayo, nunca).
+   Además, lo que ya miraba: el material pendiente (002 §9: data-pendiente y
+   fotos p28) y el visto bueno de cada idioma de la salida (004 §3.10). Con
+   --ensayo, el material pendiente, «PENDIENTE» y el visto bueno son avisos.
+   Las comprobaciones de la construcción se reutilizan de salida-dominio.mjs y
+   htaccess-dominio.mjs: lo que se mira es lo mismo que construir.mjs exige. */
 if (process.argv.includes('--dominio')) {
-  let lista, idiomas;
-  try { lista = pendientesDeLaWeb(RAIZ); }
-  catch (e) { console.error('--dominio: no se puede mirar el material pendiente (' + e.message + ')'); process.exit(2); }
-  try { idiomas = cargarIdiomas(RAIZ); }
+  const ENSAYO = process.argv.includes('--ensayo');
+  const modo = ENSAYO ? 'ensayo' : 'dominio';
+  const construye = `node construir.mjs --dominio${ENSAYO ? ' --ensayo' : ''}`;
+  let carpeta = path.join(RAIZ, modo);
+  if (process.argv.includes('--carpeta')) {
+    const v = process.argv[process.argv.indexOf('--carpeta') + 1];
+    if (!v || v.startsWith('--')) { console.error('--carpeta necesita la carpeta de la salida: --carpeta <dir>'); process.exit(2); }
+    carpeta = path.resolve(v);
+  }
+  const nombre = path.relative(RAIZ, carpeta).split(path.sep).join('/') || '.';
+  const ficheroVersion = carpeta + '-version.txt';
+  let idiomasJson, dominio, mapa;
+  try { idiomasJson = cargarIdiomas(RAIZ); dominio = cargarDominio(RAIZ, idiomasJson); mapa = leerMapa(RAIZ); }
   catch (e) { console.error('--dominio: ' + e.message); process.exit(2); }
-  const fallosIdioma = [], avisosIdioma = [];
-  for (const i of OTROS) {
-    if (idiomas[i].activo !== true) continue;
-    const vb = idiomas[i].visto_bueno;
-    if (!vb) { fallosIdioma.push(`${i}: activo y sin visto bueno en datos/idiomas.json (spec 004 §3.10, ${i === 'fr' ? 'P-40' : 'P-41'}). Para publicar sin él, "activo": false`); continue; }
+  const origen = ENSAYO ? dominio.ensayo : dominio.origen;
+  const fallos = [], avisos = [];
+  const fallo = (p, m) => fallos.push({ p, m });
+  const fallaOAvisa = (p, m) => (ENSAYO ? avisos.push(`${p} · ${m} (en el ensayo, aviso)`) : fallo(p, m));
+  const acabar = (m) => { console.log(`  FALLO  1 · ${m}`); console.log(`\n--dominio: ${nombre} no se puede mirar. No se publica en casadecasal.com.`); process.exit(1); };
+
+  // 1. la carpeta y su *-version.txt: de este commit, modo, origen e idiomas
+  if (!fs.existsSync(carpeta) || !fs.statSync(carpeta).isDirectory()) acabar(`${nombre}/ no existe: haz antes ${construye}`);
+  if (!fs.existsSync(ficheroVersion)) acabar(`falta ${path.basename(ficheroVersion)} junto a ${nombre}/: haz antes ${construye}`);
+  const version = leerVersion(fs.readFileSync(ficheroVersion, 'utf8'));
+  let head = '(sin git)';
+  try { head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch (e) { /* se queda así, como commitDe de salida-dominio.mjs */ }
+  const idiomasPedidos = ENSAYO ? activos(idiomasJson) : dominio.idiomas;
+  if (version.modo !== modo) acabar(`${nombre}/ es del modo ${version.modo || '(ninguno)'} y aquí se mira el modo ${modo}${ENSAYO ? '' : ' (el ensayo se mira con --ensayo)'}: haz antes ${construye}`);
+  if (version.commit !== head) acabar(`${nombre}/ es del commit ${String(version.commit).slice(0, 7)} y el actual es ${head.slice(0, 7)}: haz antes ${construye}`);
+  if (version.origen !== origen) acabar(`${nombre}/ es para ${version.origen} y datos/dominio.json dice ${origen}: haz antes ${construye}`);
+  if (version.idiomas.join(' ') !== idiomasPedidos.join(' ')) acabar(`${nombre}/ lleva los idiomas ${version.idiomas.join(', ')} y tocan ${idiomasPedidos.join(', ')}: haz antes ${construye}`);
+  const idiomas = version.idiomas;
+
+  const todos = ficherosDe(carpeta);
+  const hay = new Set(todos);
+  const textoDe = (f) => fs.readFileSync(path.join(carpeta, ...f.split('/')), 'utf8');
+  const html = todos.filter((f) => f.endsWith('.html'));
+  const deLaWeb = todos.filter((f) => /\.(html|css|js)$/.test(f));
+  const paginas = paginasDeLaSalida(RAIZ, idiomas, mapa);
+  const lineaDe = (t, i) => t.slice(0, i).split('\n').length;
+  const sinScripts = (t) => t.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  const fichero = (ruta) => (ruta.endsWith('/') ? ruta.slice(1) + 'index.html' : ruta.slice(1));
+
+  // material pendiente (002 §9): data-pendiente y fotos p28, en lo que se sube
+  let p28;
+  try { p28 = fotosP28(RAIZ); } catch (e) { console.error('--dominio: img/fotos/fotos.json no se puede leer (' + e.message + ')'); process.exit(2); }
+  const pendientes = [];
+  for (const f of html) { const l = pendientesDe(textoDe(f), p28); if (l.length) pendientes.push({ rel: f, pendientes: l }); }
+  for (const l of lineasPendientes(pendientes)) fallaOAvisa('002', l);
+  const fotosP28Dentro = new Map();
+  for (const f of todos.filter((x) => x.startsWith('img/fotos/'))) {
+    const n = path.posix.basename(f).replace(/\.[a-z0-9]+$/i, '').replace(/-\d+$/, '');
+    if (p28.has(n)) fotosP28Dentro.set(n, (fotosP28Dentro.get(n) || 0) + 1);
+  }
+  for (const [n, k] of fotosP28Dentro) fallaOAvisa('002', `la foto «${n}» es p28 (P-28: puede ser de otra web) y está en la salida (${k} ${k === 1 ? 'fichero' : 'ficheros'})`);
+
+  // 2. «PENDIENTE» en un legal (los legales: <main class="legal">)
+  for (const f of html) {
+    const t = textoDe(f);
+    if (!/<main\b[^>]*\bclass\s*=\s*["'][^"']*\blegal\b/i.test(t)) continue;
+    const visible = sinScripts(t);
+    const i = visible.indexOf('PENDIENTE');
+    if (i >= 0) fallaOAvisa('2', `${f}: un legal con «PENDIENTE» («${visible.slice(i, i + 70).replace(/<[^>]+>/g, '').split('\n')[0].trim()}…»; P-05, P-49)`);
+  }
+
+  // 3. la lista blanca, las fotos que nombra y que toda referencia resuelve (§3.2, puntos 4 y 9)
+  const faltan = [];
+  const fotos = fotosNombradas(carpeta, path.join(carpeta, 'img', 'fotos'), faltan);
+  for (const p of [...paginas].sort()) if (!hay.has(p)) fallo('3', `${p}: es una página de la salida y no está`);
+  for (const m of fueraDeLaListaBlanca(carpeta, { paginas, conservar: dominio.conservar, fotos })) fallo('3', m);
+  for (const n of faltan) fallo('3', `img/fotos/${n}: la salida la nombra y no está`);
+  for (const m of referenciasRotas(carpeta)) fallo('3', m);
+
+  // 4. noindex, canonical, og:url y hreflang; 5 (en parte): el sitemap con las indexables
+  let deHtml = [];
+  try { deHtml = comprobarHtml({ carpeta, paginas, origen, ensayo: ENSAYO }); }
+  catch (e) { deHtml = [`no se puede mirar (${e.code === 'ENOENT' ? 'falta ' + path.basename(e.path || '') : e.message})`]; }
+  for (const m of deHtml) fallo(m.startsWith('sitemap.xml') ? '5' : '4', m);
+  const hreflangs = new Map();
+  for (const f of [...paginas].filter((x) => hay.has(x)).sort()) {
+    const cabeza = textoDe(f).split('</head>')[0];
+    const ogUrl = [...cabeza.matchAll(/<meta\b[^>]*\bproperty\s*=\s*["']?og:url\b[^>]*>/gi)].map((m) => (/\bcontent="([^"]*)"/.exec(m[0]) || [])[1]);
+    if (esIndexable(f)) {
+      if (ogUrl.length !== 1 || ogUrl[0].replace(/&amp;/g, '&') !== direccionDe(origen, f)) fallo('4', `${f}: tiene que llevar un og:url igual a su canonical (${direccionDe(origen, f)}) y lleva ${ogUrl.length ? ogUrl.join(', ') : 'ninguno'}`);
+    } else if (ogUrl.length) fallo('4', `${f}: no es indexable y lleva og:url`);
+    const h = new Map();
+    for (const m of cabeza.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]*)">/g)) h.set(m[1], m[2].replace(/&amp;/g, '&'));
+    if (h.size) hreflangs.set(f, h);
+  }
+  for (const [f, h] of hreflangs) {
+    const yo = direccionDe(origen, f);
+    for (const lang of h.keys()) if (lang !== 'x-default' && !idiomas.includes(lang)) fallo('4', `${f}: hreflang="${lang}", que no es un idioma de la salida (${idiomas.join(', ')})`);
+    for (const i of idiomas) if (!h.has(i)) fallo('4', `${f}: le falta el hreflang="${i}"`);
+    if (!h.has('x-default') || h.get('x-default') !== h.get('es')) fallo('4', `${f}: el hreflang="x-default" tiene que ir a la castellana (${h.get('es') || 'ninguna'}) y va a ${h.get('x-default') || 'ninguna'}`);
+    if (![...h.values()].includes(yo)) fallo('4', `${f}: sus hreflang no la nombran a ella (${yo})`);
+    for (const [lang, href] of h) {
+      if (lang === 'x-default' || !href.startsWith(origen + '/')) continue;   // el absoluto ya lo mira comprobarHtml
+      const otra = fichero(new URL(href).pathname);
+      if (otra !== f && hay.has(otra) && ![...(hreflangs.get(otra) || new Map()).values()].includes(yo)) fallo('4', `${f}: hreflang="${lang}" va a ${otra}, que no le devuelve el enlace (no son recíprocos)`);
+    }
+  }
+  for (const i of OTROS.filter((x) => !idiomas.includes(x))) if (fs.existsSync(path.join(carpeta, i))) fallo('4', `${i}/: el idioma «${i}» no es de la salida y tiene carpeta`);
+
+  // 5. sitemap.xml y robots.txt, tal cual los escribe la salida
+  if (ENSAYO) { if (hay.has('sitemap.xml')) fallo('5', 'sitemap.xml: el ensayo no lleva sitemap (§3.2)'); }
+  else if (!hay.has('sitemap.xml')) fallo('5', 'sitemap.xml: no está');
+  else if (textoDe('sitemap.xml') !== textoSitemap({ origen, idiomas, mapa, paginas })) fallo('5', 'sitemap.xml: no es el que sale de datos/mapa-url.json para estos idiomas (XML con exactamente las indexables, en su orden)');
+  if (!hay.has('robots.txt')) fallo('5', 'robots.txt: no está');
+  else if (textoDe('robots.txt') !== textoRobots({ origen, ensayo: ENSAYO })) fallo('5', `robots.txt: no es el de §3.2, punto 7${ENSAYO ? ' (el del ensayo: sin Disallow y sin Sitemap)' : ''}`);
+
+  // 6. el .htaccess: los bloques en su orden y la regla de cada redirección del mapa
+  if (!hay.has('.htaccess')) fallo('6', '.htaccess: no está (¿el cliente de SFTP no copia los ficheros ocultos?)');
+  else {
+    const ht = textoDe('.htaccess');
+    const omitir = dominio.htaccess.omitir;
+    const bloques = [...ht.matchAll(/^# bloque: (\S+)\s*$/gm)].map((m) => m[1]);
+    const quiere = BLOQUES_HTACCESS.filter((b) => !omitir.includes(b));
+    if (bloques.join(' ') !== quiere.join(' ')) fallo('6', `.htaccess: los bloques son «${bloques.join(', ')}» y tienen que ser «${quiere.join(', ')}», en ese orden (§3.3, sin los de htaccess.omitir)`);
+    // las reglas sin RewriteCond, en orden: la primera que casa con la ruta es la que manda (Apache)
+    const reglas = [];
+    let conCondicion = false;
+    for (const l of ht.split(/\r?\n/).map((x) => x.trim())) {
+      if (/^RewriteCond\s/.test(l)) conCondicion = true;
+      const m = /^RewriteRule\s+(\S+)\s+(\S+)(?:\s+\[([^\]]*)\])?$/.exec(l);
+      if (m) { reglas.push({ patron: m[1], destino: m[2], banderas: (m[3] || '').split(',').map((b) => b.trim()), linea: l, conCondicion }); conCondicion = false; }
+    }
+    const casa = (r, ruta) => { try { return new RegExp(r.patron).test(ruta); } catch (e) { return false; } };
+    const comoJson = Object.fromEntries(idiomas.map((c) => [c, { activo: true }]));
+    for (const r of redirecciones(mapa, comoJson)) {
+      const destino = origen + r.destino;
+      for (const forma of [...new Set([r.ruta.slice(1), r.ruta.slice(1).replace(/\/$/, '')])].filter(Boolean)) {
+        const regla = reglas.find((x) => !x.conCondicion && casa(x, forma));
+        if (!regla || regla.destino !== destino || !regla.banderas.includes(`R=${r.codigo}`) || !regla.banderas.includes('L')) {
+          fallo('6', `.htaccess: ${r.ruta} no tiene su regla (${r.codigo} a ${destino})${regla ? `: la primera que casa con «${forma}» es «${regla.linea}»` : ''}`);
+          break;
+        }
+      }
+    }
+    const esperado = textoHtaccessDominio({ mapa, idiomas, origen, httpsCondicion: dominio.https_condicion, omitir, ensayo: ENSAYO });
+    if (ht !== esperado) fallo('6', `.htaccess: no es el que escribe ${construye} con este commit (no se edita a mano, §3.3)`);
+  }
+
+  // 7. ningún HTML, CSS ni JS nombra los hosts de CA-10
+  for (const f of deLaWeb) {
+    const t = textoDe(f);
+    const vistos = new Set();
+    for (const m of t.matchAll(/fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net/g)) {
+      if (vistos.has(m[0])) continue;
+      vistos.add(m[0]);
+      fallo('7', `${f}, l. ${lineaDe(t, m.index)}: nombra ${m[0]} (las letras y las librerías van desde la propia web, §3.4)`);
+    }
+  }
+
+  // 8. la analítica: con token, justo antes de </body> en todas las páginas menos las de reserva; si no, en ninguna
+  const token = dominio.analitica.token;
+  const conAnalitica = !ENSAYO && token !== null;
+  if (version.analitica !== conAnalitica) fallo('8', `${path.basename(ficheroVersion)} dice «analitica: ${version.analitica ? 'sí' : 'no'}» y toca «${conAnalitica ? 'sí' : 'no'}»: haz antes ${construye}`);
+  const reserva = mapa.find((e) => e.ruta === RUTAS_JS.reservas);
+  const sinFragmento = new Set([reserva, ...mapa.filter((e) => (e.accion === 'pagina' || e.accion === 'nueva') && !e.ruta.endsWith('/'))]
+    .filter(Boolean).flatMap((e) => idiomas.map((i) => fichero(rutaEn(e, i)))));
+  const fragmento = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>`;
+  const antesDeBody = new RegExp(fragmento.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*</body>');
+  for (const f of deLaWeb) {
+    const t = textoDe(f);
+    const n = t.split('cloudflareinsights').length - 1;
+    if (conAnalitica && paginas.has(f) && !sinFragmento.has(f)) {
+      if (n !== 1 || !antesDeBody.test(t)) fallo('8', `${f}: tiene que llevar el fragmento de la analítica una vez, con el token de datos/dominio.json y justo antes de </body> (§3.5)`);
+    } else if (n) fallo('8', `${f}: nombra cloudflareinsights y no le toca (${ENSAYO ? 'el ensayo nunca lleva analítica' : token === null ? 'analitica.token es null' : 'es una página de reserva o no es una página'})`);
+  }
+
+  // el visto bueno de cada idioma de la salida (004 §3.10); su commit es del taller
+  for (const i of idiomas.filter((x) => x !== 'es')) {
+    const vb = idiomasJson[i].visto_bueno;
+    if (!vb) { fallaOAvisa('004', `${i}: está en ${ENSAYO ? 'el ensayo' : 'el dominio'} y no tiene visto bueno en datos/idiomas.json (spec 004 §3.10, ${i === 'fr' ? 'P-40' : 'P-41'}). Para publicar sin él, quítalo de «idiomas» en datos/dominio.json`); continue; }
+    try { execFileSync('git', ['cat-file', '-e', `${vb.commit}^{commit}`], { cwd: RAIZ, stdio: 'ignore' }); }
+    catch (e) { avisos.push(`004 · ${i}: el visto bueno es del commit ${String(vb.commit).slice(0, 7)}, que no está en este repo: no se puede comparar aquí: mira \`node scripts/traducir.mjs --desde-visto-bueno ${i}\` en el taller`); continue; }
     try {
       const { nuevas, cambiadas } = cambiosDesde(RAIZ, i, vb.commit);
       const n = nuevas.length + cambiadas.length;
-      if (n) avisosIdioma.push(`${i}: ${n} ${n === 1 ? 'clave nueva o cambiada' : 'claves nuevas o cambiadas'} desde el visto bueno del ${vb.fecha} (node scripts/traducir.mjs --desde-visto-bueno ${i} da la lista)`);
-    } catch (e) { fallosIdioma.push(`${i}: ${e.message}`); }
+      if (n) avisos.push(`004 · ${i}: ${n} ${n === 1 ? 'clave nueva o cambiada' : 'claves nuevas o cambiadas'} desde el visto bueno del ${vb.fecha} (node scripts/traducir.mjs --desde-visto-bueno ${i} da la lista)`);
+    } catch (e) { fallo('004', `${i}: ${e.message}`); }
   }
-  if (avisosIdioma.length) console.log(avisosIdioma.map((l) => '  AVISO  ' + l).join('\n'));
-  if (lista.length) console.log(lineasPendientes(lista).map((l) => '  FALLO  ' + l).join('\n'));
-  if (fallosIdioma.length) console.log(fallosIdioma.map((l) => '  FALLO  ' + l).join('\n'));
-  if (lista.length || fallosIdioma.length) {
-    const por = [lista.length ? `material pendiente en ${lista.length} páginas` : '', fallosIdioma.length ? `${fallosIdioma.length} ${fallosIdioma.length === 1 ? 'idioma' : 'idiomas'} sin visto bueno` : ''].filter(Boolean).join(' y ');
-    console.log(`\n--dominio: ${por}. No se publica en casadecasal.com.`);
-    process.exit(1);
+
+  console.log(`--dominio${ENSAYO ? ' --ensayo' : ''}: ${nombre}/ (commit ${head.slice(0, 7)}, ${origen}, ${idiomas.join(' ')}, ${todos.length} ficheros)`);
+  const NOMBRES = {
+    '1': 'la salida es de este commit y de este modo', '2': 'ningún legal con «PENDIENTE»', '3': 'lista blanca y referencias',
+    '4': 'noindex, canonical, og:url y hreflang', '5': 'sitemap.xml y robots.txt', '6': 'el .htaccess', '7': 'sin los hosts de CA-10',
+    '8': `la analítica (${conAnalitica ? 'con token' : 'ninguna'})`, '002': 'sin material pendiente', '004': 'visto bueno de los idiomas',
+  };
+  for (const p of Object.keys(NOMBRES)) {
+    const suyos = fallos.filter((x) => x.p === p);
+    if (!suyos.length) console.log(`  ok     ${p} · ${NOMBRES[p]}`);
+    for (const x of suyos) console.log(`  FALLO  ${p} · ${x.m}`);
   }
-  console.log('--dominio: bien. Ningún data-pendiente ni foto p28 en las páginas construidas, y cada idioma activo tiene su visto bueno.');
+  for (const a of avisos) console.log('  AVISO  ' + a);
+  if (fallos.length) { console.log(`\n--dominio: ${fallos.length} ${fallos.length === 1 ? 'fallo' : 'fallos'}. No se publica en casadecasal.com.`); process.exit(1); }
+  console.log(`\n--dominio: bien${avisos.length ? `, con ${avisos.length} ${avisos.length === 1 ? 'aviso' : 'avisos'}` : ''}. ${ENSAYO ? 'Se puede subir al ensayo.' : 'Se puede subir a casadecasal.com.'}`);
   process.exit(0);
 }
 
@@ -94,6 +300,12 @@ const SALTAR_EN_PUBLICAR = new Map([
   // (PR #68) empieza por «fix:» pero solo toca DECISIONES.md.
   ['2c502d390a1c084b2daaea6eb974e105e6dff19f', 'C-55.1 (a): solo DECISIONES.md: nunca al escaparate'],
 ]);
+/* Spec 005 §3.7: los ficheros de credenciales de los clientes de SFTP y FTP
+   (los del .gitignore), en cualquier carpeta. Nunca van en git. */
+const esCredencial = (f) => {
+  const nombre = path.posix.basename(f).toLowerCase();
+  return /(^|\/)\.vscode\/sftp\.json$/i.test(f) || ['sftp-config.json', '.ftpconfig', '.env'].includes(nombre) || /\.(ppk|pem)$/.test(nombre);
+};
 if (process.argv.includes('--publicar')) {
   const sig = process.argv[process.argv.indexOf('--publicar') + 1];
   const base = sig && !sig.startsWith('--') ? sig : 'escaparate/master';
@@ -126,8 +338,10 @@ if (process.argv.includes('--publicar')) {
   try { pendientes = pendientesDeLaWeb(RAIZ); }
   catch (e) { malos.push('material pendiente: no se puede mirar (' + e.message + ')'); }
   if (pendientes.length) console.log(`  material pendiente en ${pendientes.length} páginas (aviso; --dominio no pasa mientras quede):\n` + lineasPendientes(pendientes).map((l) => '  AVISO  ' + l).join('\n'));
+  // spec 005 §3.7: ningún fichero de credenciales de un cliente de SFTP o FTP en git
+  for (const f of git('ls-files', '-z').split('\0').filter((x) => x && esCredencial(x))) malos.push(`${f}: es un fichero de credenciales y está en git (spec 005 §3.7): sácalo con «git rm --cached ${f}» y cambia esas claves`);
   if (malos.length) { console.log(malos.map((m) => '  FALLO  ' + m).join('\n')); console.log(`\n--publicar: ${malos.length} mal. No se pasa al escaparate.`); process.exit(1); }
-  console.log('--publicar: bien. Cada commit es de código o de documentos, nunca de los dos.');
+  console.log('--publicar: bien. Cada commit es de código o de documentos, nunca de los dos, y no hay ficheros de credenciales en git.');
   process.exit(0);
 }
 

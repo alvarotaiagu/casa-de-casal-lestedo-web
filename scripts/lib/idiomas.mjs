@@ -114,7 +114,7 @@ export function salidaDeRuta(ruta) {
 export const profundidadDe = (salida) => salida.split(path.sep).length - 1;
 
 /* Las tres páginas que el JS monta con data-raiz-idioma (§3.4 y §3.6). */
-const RUTAS_JS = { reservas: '/reserva-aqui/', cookies: '/cookies/', confirmacion: '/confirmacion.html' };
+export const RUTAS_JS = { reservas: '/reserva-aqui/', cookies: '/cookies/', confirmacion: '/confirmacion.html' };
 
 /* <html> de una página (§3.4): `lang` del idioma, y detrás de data-raiz,
    data-raiz-idioma ({{raiz-idioma}}, que resuelve construir.mjs) y los tres

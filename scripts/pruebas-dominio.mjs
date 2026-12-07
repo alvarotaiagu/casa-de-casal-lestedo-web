@@ -1337,7 +1337,7 @@ function webFalsa({ romper = 0, origen = ORIGEN } = {}) {
   return { pedir, subida, mapa };
 }
 
-todo('005 §5 · --en-vivo: las diez comprobaciones con respuestas falsas, una por fallo (PD-9): una web buena pasa las diez; cada fallo de los puntos 1 a 9 hace fallar su comprobación; con --dos-saltos-http, los dos saltos desde http:// valen; un certificado que caduca en menos de 21 días es aviso; sin red', async () => {
+test('005 §5 · --en-vivo: las diez comprobaciones con respuestas falsas, una por fallo (PD-9): una web buena pasa las diez; cada fallo de los puntos 1 a 9 hace fallar su comprobación; con --dos-saltos-http, los dos saltos desde http:// valen; un certificado que caduca en menos de 21 días es aviso; sin red', async () => {
   // T11: la forma de la librería. comprobarEnVivo({ origen, subida, mapa, pedir, certificado, dosSaltosHttp, espera })
   // da [{ punto: 1…10, ok, aviso, detalle }]. `espera` son los ms entre peticiones (200 en verificar.mjs; 0 aquí)
   // y `certificado(host)` los días que le quedan (node:tls en verificar.mjs).

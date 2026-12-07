@@ -3,6 +3,7 @@
         node verificar.mjs --estaticas
         node verificar.mjs --publicar [base]
         node verificar.mjs --dominio [--ensayo] [--carpeta <dir>]
+        node verificar.mjs --en-vivo <origen> [--dos-saltos-http]
    --capturas → capturas en ./pruebas/
    --final    → cada PENDIENTE (criterio de una spec aún sin comprobar) cuenta como fallo
    --solo     → solo esas secciones del navegador (los números que se imprimen),
@@ -38,6 +39,18 @@
                 «node scripts/traducir.mjs --desde-visto-bueno <idioma>».
    --ensayo   → con --dominio: la salida del ensayo (ensayo.casadecasal.com). El
                 material pendiente, «PENDIENTE» y el visto bueno son avisos.
+   --en-vivo <origen> → sin navegador: la web ya subida (spec 005 §5), solo con el
+                origen o el ensayo de datos/dominio.json. Espera lo de la última
+                subida guardada en subidas/ (o subidas-ensayo/), no la dominio/
+                local; sin ninguna, sale con 2. Hace las diez comprobaciones de
+                scripts/lib/en-vivo.mjs (páginas, redirecciones, versión única,
+                404, cabeceras, tipos, sitemap, confirmacion.html, Let's Encrypt
+                y certificado) y cinco ficheros al azar con su sha256. Una
+                petición cada vez, 200 ms entre ellas, agente verificar-casadecasal
+                y sin cookies. Saca una tabla comprobación · resultado y sale con 1
+                si algo falla; un certificado de 21 días o menos es aviso.
+   --dos-saltos-http → con --en-vivo: desde http:// valen dos saltos (el de la
+                capa de delante y el del .htaccess, §3.9 paso 5), siempre con 301.
    Reglas de Playwright (../CLAUDE.md, CA-24): un navegador, cerrado en
    finally; escala 1; movimiento reducido salvo donde se prueba el
    movimiento; el 3D del Pico no se pinta (Three.js no se descarga). */
@@ -58,6 +71,8 @@ import { clavesDe } from './scripts/lib/claves.mjs';
 import { cargarDominio, BLOQUES_HTACCESS } from './scripts/lib/dominio.mjs';
 import { ficherosDe, leerVersion, paginasDeLaSalida, fotosNombradas, fueraDeLaListaBlanca, referenciasRotas, comprobarHtml, esIndexable, direccionDe, textoSitemap, textoRobots } from './scripts/lib/salida-dominio.mjs';
 import { textoHtaccessDominio } from './scripts/lib/htaccess-dominio.mjs';
+import { comprobarEnVivo, ultimaSubida, idiomasDeLaSubida } from './scripts/lib/en-vivo.mjs';
+import tls from 'node:tls';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 
@@ -342,6 +357,58 @@ if (process.argv.includes('--publicar')) {
   for (const f of git('ls-files', '-z').split('\0').filter((x) => x && esCredencial(x))) malos.push(`${f}: es un fichero de credenciales y está en git (spec 005 §3.7): sácalo con «git rm --cached ${f}» y cambia esas claves`);
   if (malos.length) { console.log(malos.map((m) => '  FALLO  ' + m).join('\n')); console.log(`\n--publicar: ${malos.length} mal. No se pasa al escaparate.`); process.exit(1); }
   console.log('--publicar: bien. Cada commit es de código o de documentos, nunca de los dos, y no hay ficheros de credenciales en git.');
+  process.exit(0);
+}
+
+/* ================= --en-vivo: la web publicada, sin navegador ================= */
+/* Spec 005 §5, plan PD-9: las diez comprobaciones de scripts/lib/en-vivo.mjs
+   contra el dominio o el ensayo (solo esos dos orígenes, los de
+   datos/dominio.json), con lo que se espera de la última subida guardada
+   (subidas/ o subidas-ensayo/). fetch de Node sin seguir redirecciones, una
+   petición cada vez con 200 ms entre ellas, el agente verificar-casadecasal y
+   sin cookies; el certificado, con node:tls. Sale con 1 si algo falla y con 2
+   si no se puede empezar (sin subida, otro origen). */
+if (process.argv.includes('--en-vivo')) {
+  const arg = process.argv[process.argv.indexOf('--en-vivo') + 1];
+  if (!arg || arg.startsWith('--')) { console.error('--en-vivo necesita el origen: --en-vivo https://www.casadecasal.com'); process.exit(2); }
+  const origen = arg.replace(/\/+$/, '');
+  let dominio;
+  try { dominio = cargarDominio(RAIZ, cargarIdiomas(RAIZ)); } catch (e) { console.error('--en-vivo: ' + e.message); process.exit(2); }
+  if (origen !== dominio.origen && origen !== dominio.ensayo) { console.error(`--en-vivo: ${origen} no es el origen (${dominio.origen}) ni el ensayo (${dominio.ensayo}) de datos/dominio.json`); process.exit(2); }
+  const ensayo = origen === dominio.ensayo;
+  const carpetaSubidas = path.join(RAIZ, ensayo ? 'subidas-ensayo' : 'subidas');
+  const fichero = ultimaSubida(carpetaSubidas);
+  if (!fichero) { console.error(`--en-vivo: no hay ninguna subida en ${path.basename(carpetaSubidas)}/: sube antes y guarda la subida (copia ${ensayo ? 'ensayo' : 'dominio'}-ficheros.json a ${path.basename(carpetaSubidas)}/AAAA-MM-DD-HHMM.json, §3.14)`); process.exit(2); }
+  let subida;
+  try { subida = JSON.parse(fs.readFileSync(fichero, 'utf8')); } catch (e) { console.error(`--en-vivo: ${fichero} no se puede leer (${e.message})`); process.exit(2); }
+  const pedir = (url, op = {}) => fetch(url, {
+    method: op.method || 'GET',
+    redirect: 'manual',
+    headers: { 'User-Agent': 'verificar-casadecasal', ...(op.headers || {}) },
+    signal: AbortSignal.timeout(20000),
+  });
+  const certificado = (host) => new Promise((bien, mal) => {
+    const s = tls.connect({ host, port: 443, servername: host, timeout: 15000 }, () => {
+      const c = s.getPeerCertificate();
+      s.end();
+      if (!c || !c.valid_to) mal(new Error('no da certificado'));
+      else bien((new Date(c.valid_to).getTime() - Date.now()) / 86400000);
+    });
+    s.on('error', mal);
+    s.on('timeout', () => { s.destroy(); mal(new Error('sin respuesta en 15 s')); });
+  });
+  const DOS_SALTOS = process.argv.includes('--dos-saltos-http');
+  console.log(`--en-vivo: ${origen}${ensayo ? ' (el ensayo)' : ''}, con la subida ${path.basename(carpetaSubidas)}/${path.basename(fichero)} (${Object.keys(subida).length} ficheros, ${idiomasDeLaSubida(subida).join(' ')})${DOS_SALTOS ? ', con --dos-saltos-http' : ''}`);
+  const filas = await comprobarEnVivo({ origen, subida, mapa: leerMapa(RAIZ), pedir, certificado, dosSaltosHttp: DOS_SALTOS, espera: 200, ensayo, omitir: dominio.htaccess.omitir });
+  console.log('\n  comprobación · resultado');
+  for (const f of filas) {
+    const marca = !f.ok ? 'FALLO ' : f.aviso ? 'AVISO ' : 'ok    ';
+    console.log(`  ${marca} ${f.punto} · ${f.nombre}: ${Array.isArray(f.detalle) ? `${f.detalle.length} mal` : f.detalle}`);
+    if (Array.isArray(f.detalle)) for (const d of f.detalle) console.log(`           ${d}`);
+  }
+  const malas = filas.filter((f) => !f.ok).length;
+  if (malas) { console.log(`\n--en-vivo: ${malas} ${malas === 1 ? 'comprobación falla' : 'comprobaciones fallan'}.`); process.exit(1); }
+  console.log(`\n--en-vivo: bien${filas.some((f) => f.aviso) ? ', con avisos' : ''}.`);
   process.exit(0);
 }
 

@@ -81,5 +81,7 @@ console.log(`${path.basename(fichero)}: ${n(lineas)} líneas, ${n(cuatrocientos)
 if (!orden.length) { console.log('Ninguna ruta con 404 que mirar.'); process.exit(0); }
 console.log(`Rutas con 404 (${n(orden.length)}), por visitas:`);
 const ancho = String(orden[0][1]).length;
-for (const [ruta, k] of orden) console.log(`  ${String(k).padStart(ancho)}  ${ruta}`);
+// C-66.3: lo que no se ve (ESC, NUL…) no llega a la consola; sale como \xhh
+const visible = (ruta) => ruta.replace(/[\u0000-\u001f\u007f]/g, (c) => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0'));
+for (const [ruta, k] of orden) console.log(`  ${String(k).padStart(ancho)}  ${visible(ruta)}`);
 console.log('Las de 3 o más visitas que fueran del WordPress y tengan destino equivalente: una 301 en datos/mapa-url.json con "spec": "005" (§3.12). Después, borra el registro.');

@@ -1512,6 +1512,12 @@ test('005 §5 · registro-404.mjs: sin ruido, sin IP, falla con otro formato; sa
   const conEnie = ejecutar(RAIZ, 'scripts/registro-404.mjs', [registro]);
   assert.equal(conEnie.estado, 0, conEnie.salida);
   assert.match(conEnie.salida, /\b3\D*\/viajar-con-niños\//, `las tres, juntas:\n${conEnie.salida}`);
+  // C-66.3: un carácter de control en la ruta (ESC, DEL) sale como \xhh, nunca en bruto
+  fs.writeFileSync(registro, [lineaRegistro('192.0.2.40', '/vieja\\x1b[31m-roja/', 404), lineaRegistro('192.0.2.41', '/vieja\\x7f-borrada/', 404)].join('\n') + '\n');
+  const conControl = ejecutar(RAIZ, 'scripts/registro-404.mjs', [registro]);
+  assert.equal(conControl.estado, 0, conControl.salida);
+  assert.doesNotMatch(conControl.salida, /[\u0000-\u0008\u000b-\u001f\u007f]/, 'ningún carácter de control en bruto');
+  assert.ok(conControl.salida.includes('/vieja\\x1b[31m-roja/') && conControl.salida.includes('/vieja\\x7f-borrada/'), `salen como \\xhh:\n${conControl.salida}`);
   assert.doesNotMatch(leer('scripts/registro-404.mjs'), /writeFile|createWriteStream|appendFile/, 'no escribe en disco');
 });
 

@@ -13,7 +13,12 @@ import path from 'node:path';
 export const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
 export const COMPRIMIBLES = /^(text\/(html|css|javascript|plain)|application\/(javascript|json|xml)|image\/svg\+xml)\b/;
 /* ¿Pide gzip esta cabecera Accept-Encoding? (p. ej. «gzip, deflate, br, zstd») */
-export const aceptaGzip = (cabecera) => /\bgzip\b/.test(cabecera || '');
+export const aceptaGzip = (cabecera) => (cabecera || '').split(',').some((p) => {
+  const [nombre, ...params] = p.trim().toLowerCase().split(';').map((x) => x.trim());
+  if (nombre !== 'gzip' && nombre !== 'x-gzip') return false;
+  const q = params.find((x) => x.startsWith('q='));
+  return !q || parseFloat(q.slice(2)) > 0; // «gzip;q=0» es un rechazo
+});
 
 /* El fichero de `raiz` que sirve una ruta («/» → index.html, «entorno/» → entorno/index.html). */
 export const ficheroDe = (raiz, ruta) => path.join(raiz, ...(ruta.endsWith('/') ? ruta + 'index.html' : ruta).split('/').filter(Boolean));

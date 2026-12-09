@@ -1702,8 +1702,8 @@ test('005 C-66.7 · el servidor local de rendimiento.mjs comprime en gzip (C-66.
       assert.ok(r.cuerpo.length < Buffer.byteLength(ficheros[f]), `${ruta}: pesa menos comprimido`);
     }
     assert.equal((await pedir('/js/a.js', { 'Accept-Encoding': 'gzip' })).cabeceras['content-encoding'], 'gzip', 'con «gzip» solo, también');
-    // sin pedirlo, o pidiendo solo otra cosa, sin gzip
-    for (const cabeceras of [{}, { 'Accept-Encoding': 'br' }, { 'Accept-Encoding': 'identity' }]) {
+    // sin pedirlo, pidiendo solo otra cosa o rechazándolo (q=0), sin gzip
+    for (const cabeceras of [{}, { 'Accept-Encoding': 'br' }, { 'Accept-Encoding': 'identity' }, { 'Accept-Encoding': 'gzip;q=0, identity' }]) {
       const r = await pedir('/js/a.js', cabeceras);
       assert.equal(r.cabeceras['content-encoding'], undefined, `sin gzip con ${JSON.stringify(cabeceras)}`);
       assert.equal(r.cuerpo.toString('utf8'), ficheros['js/a.js']);

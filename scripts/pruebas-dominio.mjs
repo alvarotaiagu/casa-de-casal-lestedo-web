@@ -1637,3 +1637,83 @@ test('005 PD-11 · la contraseña nunca va en los argumentos ni en el entorno de
   assert.doesNotMatch(src, /readline|process\.stdin|question\(/, 'el script no lee la contraseña: la pide 7-Zip');
   assert.doesNotMatch(src, /writeFile|createWriteStream|appendFile/, 'no escribe nada en disco');
 });
+
+// C-66.7 · el gzip del servidor de rendimiento.mjs y los caracteres de control del código
+
+/* Los ficheros de código: los de texto de scripts/ (con sus subcarpetas), los
+   .mjs de la raíz y js/. Por extensión, para no leer un binario que alguien
+   deje en scripts/ (un .pyc, una captura). */
+const CODIGO = /\.(mjs|cjs|js|json|py|css|ps1|sh)$/;
+const ficherosDeCodigo = () => [
+  ...ficherosDe(path.join(RAIZ, 'scripts')).filter((f) => CODIGO.test(f)).map((f) => `scripts/${f}`),
+  ...fs.readdirSync(RAIZ).filter((f) => /\.mjs$/.test(f)),
+  ...ficherosDe(path.join(RAIZ, 'js')).filter((f) => CODIGO.test(f)).map((f) => `js/${f}`),
+];
+
+test('005 C-66.7 · ningún fichero de código lleva caracteres de control (0x00-0x08, 0x0b, 0x0c, 0x0e-0x1f, 0x7f): un \\b mal escrito se queda en un 0x08 que no se ve en el diff', () => {
+  const ficheros = ficherosDeCodigo();
+  assert.ok(ficheros.includes('scripts/rendimiento.mjs') && ficheros.includes('construir.mjs') && ficheros.includes('js/main.js'), 'mira scripts/, la raíz y js/');
+  const malos = [];
+  for (const f of ficheros) {
+    const buf = fs.readFileSync(path.join(RAIZ, ...f.split('/')));
+    let linea = 1;
+    for (const b of buf) {
+      if (b === 0x0a) linea++;
+      else if (b <= 0x08 || b === 0x0b || b === 0x0c || (b >= 0x0e && b <= 0x1f) || b === 0x7f) malos.push(`${f}:${linea} (0x${b.toString(16).padStart(2, '0')})`);
+    }
+  }
+  assert.deepEqual(malos, [], `caracteres de control en el código (escribe \\b, \\x08… como secuencia de escape):\n${malos.join('\n')}`);
+});
+
+test('005 C-66.7 · el servidor local de rendimiento.mjs comprime en gzip (C-66.2): HTML, CSS, JS, SVG y JSON con «Accept-Encoding: gzip, deflate, br, zstd»; nunca sin pedirlo ni las fotos', async () => {
+  const { crearServidor } = await import(lib('servidor-local.mjs'));
+  // rendimiento.mjs usa este servidor, no uno suyo
+  const src = leer('scripts/rendimiento.mjs');
+  assert.match(src, /import\s*\{[^}]*\bcrearServidor\b[^}]*\}\s*from\s*'\.\/lib\/servidor-local\.mjs'/, 'rendimiento.mjs importa crearServidor de lib/servidor-local.mjs');
+  assert.match(src, /crearServidor\(RAIZ\)/, 'y sirve el repo con él');
+  assert.doesNotMatch(src, /http\.createServer/, 'sin otro servidor propio');
+  // una carpeta con un fichero de cada tipo
+  const dir = carpetaTemporal('casal-gzip-');
+  const texto = 'Casa de Casal · '.repeat(200);
+  const ficheros = { 'index.html': `<!doctype html><p>${texto}</p>`, 'css/a.css': `p{content:"${texto}"}`, 'js/a.js': `const t = ${JSON.stringify(texto)};`, 'img/a.svg': `<svg xmlns="http://www.w3.org/2000/svg"><title>${texto}</title></svg>`, 'datos/a.json': JSON.stringify({ texto }) };
+  for (const [f, t] of Object.entries(ficheros)) escribir(f, t, dir);
+  const foto = Buffer.alloc(4096, 7);
+  fs.writeFileSync(path.join(dir, 'img', 'a.avif'), foto);
+  const srv = crearServidor(dir);
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const { gunzipSync } = await import('node:zlib');
+  const http = await import('node:http');
+  /* Pide `ruta` con `cabeceras` y devuelve { estado, cabeceras, cuerpo } sin descomprimir. */
+  const pedir = (ruta, cabeceras = {}) => new Promise((resolver, fallar) => {
+    http.get({ host: '127.0.0.1', port: srv.address().port, path: ruta, headers: cabeceras }, (res) => {
+      const trozos = [];
+      res.on('data', (t) => trozos.push(t));
+      res.on('end', () => resolver({ estado: res.statusCode, cabeceras: res.headers, cuerpo: Buffer.concat(trozos) }));
+    }).on('error', fallar);
+  });
+  try {
+    const CHROME = { 'Accept-Encoding': 'gzip, deflate, br, zstd' };
+    for (const [ruta, f] of [['/', 'index.html'], ['/css/a.css', 'css/a.css'], ['/js/a.js', 'js/a.js'], ['/img/a.svg', 'img/a.svg'], ['/datos/a.json', 'datos/a.json']]) {
+      const r = await pedir(ruta, CHROME);
+      assert.equal(r.estado, 200, ruta);
+      assert.equal(r.cabeceras['content-encoding'], 'gzip', `${ruta} sale sin gzip`);
+      assert.match(r.cabeceras.vary || '', /Accept-Encoding/i, `${ruta}: Vary: Accept-Encoding`);
+      assert.equal(gunzipSync(r.cuerpo).toString('utf8'), ficheros[f], `${ruta}: descomprimido es el fichero`);
+      assert.ok(r.cuerpo.length < Buffer.byteLength(ficheros[f]), `${ruta}: pesa menos comprimido`);
+    }
+    assert.equal((await pedir('/js/a.js', { 'Accept-Encoding': 'gzip' })).cabeceras['content-encoding'], 'gzip', 'con «gzip» solo, también');
+    // sin pedirlo, o pidiendo solo otra cosa, sin gzip
+    for (const cabeceras of [{}, { 'Accept-Encoding': 'br' }, { 'Accept-Encoding': 'identity' }]) {
+      const r = await pedir('/js/a.js', cabeceras);
+      assert.equal(r.cabeceras['content-encoding'], undefined, `sin gzip con ${JSON.stringify(cabeceras)}`);
+      assert.equal(r.cuerpo.toString('utf8'), ficheros['js/a.js']);
+    }
+    // las fotos ya van comprimidas: tal cual
+    const avif = await pedir('/img/a.avif', CHROME);
+    assert.equal(avif.cabeceras['content-encoding'], undefined, 'una foto, sin gzip');
+    assert.deepEqual(avif.cuerpo, foto);
+    assert.equal((await pedir('/no-existe.js', CHROME)).estado, 404);
+  } finally {
+    await new Promise((r) => srv.close(r));
+  }
+});

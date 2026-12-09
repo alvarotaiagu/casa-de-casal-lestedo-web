@@ -24,15 +24,14 @@
    Pico no se pinta con Playwright. Nunca a la vez que verificar.mjs
    (../CLAUDE.md). */
 import { createRequire } from 'node:module';
-import http from 'node:http';
 import fs from 'node:fs';
-import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RE_MRPLAN } from './lib/mrplan.mjs';
 import { leerMapa } from './lib/mapa-url.mjs';
 import { cargarIdiomas, OTROS } from './lib/idiomas.mjs';
 import { cargarDominio } from './lib/dominio.mjs';
+import { crearServidor, ficheroDe } from './lib/servidor-local.mjs';
 
 const require = createRequire('C:/Users/alvar/Desktop/WEBS NEGOCIOS/alvarotaiagu.github.io/');
 const { chromium } = require('playwright');
@@ -60,24 +59,9 @@ const LCP_MAX = 2500;
 // «index.html», «/index.html» o «entorno/» valen igual que «/» y «/entorno/»
 const normal = (r) => { const x = '/' + r.replace(/\\/g, '/').replace(/^\/+/, ''); return x.replace(/(^|\/)index\.html$/, '$1'); };
 const rutas = (ARGS.length ? ARGS : RUTAS).map(normal);
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
-const COMPRIMIBLES = /^(text\/(html|css|javascript|plain)|application\/(javascript|json|xml)|image\/svg\+xml)/;
-// una carpeta sirve su index.html, como Pages
-const fichero = (ruta) => path.join(RAIZ, ...(ruta.endsWith('/') ? ruta + 'index.html' : ruta).split('/').filter(Boolean));
-const srv = http.createServer((req, res) => {
-  let f;
-  try { f = fichero(decodeURIComponent(req.url.split('?')[0])); } catch (e) { f = ''; }
-  if (!(f === RAIZ || f.startsWith(RAIZ + path.sep)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('no'); return; }
-  const tipo = TIPOS[path.extname(f)] || 'application/octet-stream';
-  // C-66.2 (y C-59): gzip para lo que comprime el bloque `compresion` de la spec 005 §3.3
-  if (COMPRIMIBLES.test(tipo) && /gzip/.test(req.headers['accept-encoding'] || '')) {
-    res.writeHead(200, { 'Content-Type': tipo, 'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' });
-    fs.createReadStream(f).pipe(zlib.createGzip()).pipe(res);
-    return;
-  }
-  res.writeHead(200, { 'Content-Type': tipo });
-  fs.createReadStream(f).pipe(res);
-});
+// una carpeta sirve su index.html, como Pages; con gzip lo de la spec 005 §3.3 (C-66.2, C-66.7)
+const fichero = (ruta) => ficheroDe(RAIZ, ruta);
+const srv = crearServidor(RAIZ);
 /* El HTML de cada ruta: el de este repo, o con --origen el que sirve esa web
    (un agente genérico, sin cookies ni datos de nadie). */
 async function htmlDe(ruta) {

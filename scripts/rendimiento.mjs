@@ -31,7 +31,7 @@ import { RE_MRPLAN } from './lib/mrplan.mjs';
 import { leerMapa } from './lib/mapa-url.mjs';
 import { cargarIdiomas, OTROS } from './lib/idiomas.mjs';
 import { cargarDominio } from './lib/dominio.mjs';
-import { crearServidor, ficheroDe } from './lib/servidor-local.mjs';
+import { crearServidor, ficheroDe } from './servidor-local.mjs';
 
 const require = createRequire('C:/Users/alvar/Desktop/WEBS NEGOCIOS/alvarotaiagu.github.io/');
 const { chromium } = require('playwright');

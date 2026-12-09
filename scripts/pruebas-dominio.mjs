@@ -1666,10 +1666,10 @@ test('005 C-66.7 · ningún fichero de código lleva caracteres de control (0x00
 });
 
 test('005 C-66.7 · el servidor local de rendimiento.mjs comprime en gzip (C-66.2): HTML, CSS, JS, SVG y JSON con «Accept-Encoding: gzip, deflate, br, zstd»; nunca sin pedirlo ni las fotos', async () => {
-  const { crearServidor } = await import(lib('servidor-local.mjs'));
+  const { crearServidor } = await import(new URL('./servidor-local.mjs', import.meta.url));
   // rendimiento.mjs usa este servidor, no uno suyo
   const src = leer('scripts/rendimiento.mjs');
-  assert.match(src, /import\s*\{[^}]*\bcrearServidor\b[^}]*\}\s*from\s*'\.\/lib\/servidor-local\.mjs'/, 'rendimiento.mjs importa crearServidor de lib/servidor-local.mjs');
+  assert.match(src, /import\s*\{[^}]*\bcrearServidor\b[^}]*\}\s*from\s*'\.\/servidor-local\.mjs'/, 'rendimiento.mjs importa crearServidor de scripts/servidor-local.mjs');
   assert.match(src, /crearServidor\(RAIZ\)/, 'y sirve el repo con él');
   assert.doesNotMatch(src, /http\.createServer/, 'sin otro servidor propio');
   // una carpeta con un fichero de cada tipo

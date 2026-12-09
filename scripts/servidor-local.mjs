@@ -4,7 +4,8 @@
    bloque `compresion` de la spec 005 §3.3 (C-66.2 y C-59).
    Va aparte de rendimiento.mjs para poder probarlo sin navegador (C-66.7:
    el gzip de C-66.2 no se aplicaba por tres bytes 0x08 donde iba un \b, y
-   ninguna prueba lo veía). La prueba está en scripts/pruebas-dominio.mjs. */
+   ninguna prueba lo veía). La prueba está en scripts/pruebas-dominio.mjs.
+   No va en scripts/lib/: esa carpeta no puede tocar la red (004 CA-33). */
 import http from 'node:http';
 import fs from 'node:fs';
 import zlib from 'node:zlib';

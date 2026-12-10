@@ -792,22 +792,6 @@
   "huella": "171c068df3cd"
  },
  {
-  "nombre": "biblioteca",
-  "anchos": [
-   480,
-   800,
-   1200,
-   1600,
-   1920
-  ],
-  "ancho": 1920,
-  "alto": 1080,
-  "origen": "web/064-Large.jpg",
-  "ancho_origen": 1920,
-  "alto_origen": 1080,
-  "huella": "86c80e6c7f27"
- },
- {
   "nombre": "sorprender",
   "anchos": [
    480,

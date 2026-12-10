@@ -1020,13 +1020,12 @@ test('§9 · una zona sin habitaciones, frase ni foto enseña su título y «Pro
   assert.match(leer('js/main.js'), /t\('Pronto, con sus fotos'\)/, 'el JS pinta lo mismo');
 });
 
-test('§3.4.5 · «Cada habitación, una leyenda» de la portada sale de habitaciones.json', () => {
+test('§3.4.5 · la portada ya no lista los nombres de las habitaciones (Patricia, 2026-12-10); los nombres siguen en habitaciones.json', () => {
   const nombres = leerJSON('datos/habitaciones.json').leyendas.map((l) => l.nombre);
   assert.deepEqual(nombres, ['El Encanto', 'La Torre', 'El Régulo', 'A Coruxa', 'Pico Sacro', 'El Gigante', 'El Peregrino', 'Reina Lupa', 'Os Mouros']);
-  assert.equal((/<ul class="nombres__resumen">([\s\S]*?)<\/ul>/.exec(leer('index.html')) || [])[1], nombres.map((n) => `<li><b>${n}</b></li>`).join(''));
-  const r = construirConHabs((h) => { h.leyendas.find((l) => l.nombre === 'Os Mouros').de = 'Los mouros del Pico'; });
-  assert.ok(r.ok, r.salida);
-  assert.match(leer('index.html', r.dir), /<li><b>Os Mouros<\/b><span>Los mouros del Pico<\/span><\/li>/);
+  const html = leer('index.html');
+  assert.doesNotMatch(html, /nombres__resumen/);
+  assert.ok(!html.includes('Cada habitación, una leyenda'));
 });
 
 test('§3.4.4 y §3.4.6 · bajo el tejado: entradilla, Casa Pequena sin albornoces y el crédito de la ortofoto (sin la nota del esquema)', () => {
@@ -1097,15 +1096,16 @@ test('§3.4.3 · «La historia» va después de la finca y el desayuno, en S. XV
   assert.match(/<section class="casa clara" id="casa"[\s\S]*?<\/section>/.exec(html)[0], /<p class="entrada">Dentro hay un salón con galería/);
 });
 
-test('§3.4.6 · Casa Pequena: su historia en la ficha, sin albornoces, y la foto de la puerta', () => {
+test('§3.4.6 · Casa Pequena: su historia en la ficha, sin albornoces, y la foto de la cocina en lugar de la puerta', () => {
   const html = leer('index.html');
   const ficha = /<article class="pequena" id="pequena"[\s\S]*?<\/article>/.exec(html)[0];
   assert.match(ficha, /<p>Su abuelo deshizo un palomar para poner aquí el lagar\. Después fue el sitio del tractor y la mesa de herramientas de su padre, la bodega con lareira donde se siguió haciendo vino y la sala de juegos\. Hoy es una casita de 50 m² para dos\. La cama de 1,60 duerme bajo la lareira/);
   assert.doesNotMatch(ficha, /albornoc/i);
-  assert.match(ficha, /<picture data-foto="pequena-puerta">/);
-  const foto = leerJSON('img/fotos/fotos.json').find((f) => f.nombre === 'pequena-puerta');
-  assert.ok(foto && foto.origen.startsWith('patricia/'), 'la foto de Patricia, en fotos.json');
-  for (const w of foto.anchos) for (const ext of ['avif', 'webp', 'jpg']) assert.ok(existe(`img/fotos/pequena-puerta-${w}.${ext}`), `pequena-puerta-${w}.${ext}`);
+  assert.match(ficha, /<picture data-foto="pequena-cocina-barra">/);
+  assert.doesNotMatch(ficha, /pequena-puerta/, 'la puerta ya no está en la ficha (Patricia, 2026-12-10)');
+  const foto = leerJSON('img/fotos/fotos.json').find((f) => f.nombre === 'pequena-cocina-barra');
+  assert.ok(foto, 'la foto de la cocina, en fotos.json');
+  for (const w of foto.anchos) for (const ext of ['avif', 'webp', 'jpg']) assert.ok(existe(`img/fotos/pequena-cocina-barra-${w}.${ext}`), `pequena-cocina-barra-${w}.${ext}`);
   // «lagar», solo en los dos textos de la Casa Pequena
   const sinCasaPequena = html.replace(ficha, '').replace(/<script type="application\/json" id="datos-habitaciones">[\s\S]*?<\/script>/, '');
   assert.doesNotMatch(sinCasaPequena, /lagar/i);
@@ -1134,7 +1134,7 @@ test('§3.4.7 y §3.4.8 · la finca y el desayuno: sin glicinias, cenas caseras 
   assert.match(finca, /<li><b>Huerta<\/b>De aquí salen los tomates del desayuno en verano y la fruta fresca\.<\/li>/);
   assert.doesNotMatch(finca, /Molino de agua|Hórreo y lagar/);
   assert.match(finca, /«Desayuno excepcional», dicen los huéspedes\./);
-  assert.match(finca, /<p class="suave">Para cenar, alrededor hay buenos restaurantes, de menú del día a O Balado, con estrella verde Michelin\.<\/p>/);
+  assert.match(finca, /<p class="suave">Para cenar, alrededor hay buenos restaurantes, de menú del día a O Balado, con estrella verde Michelin\. En O Balado hay que reservar con al menos dos meses de antelación\.<\/p>/);
   // el anillo: sin la fila de las glicinias y con la nota nueva
   assert.match(html, /<p class="anyo__nota">Camelias y hortensias, según su web; las épocas de los frutales son las habituales en Galicia\.<\/p>/);
 });
@@ -1236,7 +1236,7 @@ test('CA-18 · opiniones: título «4,9 en Google», sin .op__notas ni citas de 
 
 // T13 · carrusel de estancias
 
-const ESTANCIAS = ['fachada', 'portada-galeria', 'chimenea', 'comedor', 'lectura', 'salon-abajo', 'roca'];
+const ESTANCIAS = ['fachada', 'portada-galeria', 'chimenea', 'comedor', 'salon-abajo', 'roca'];
 const carruselCasa = () => {
   const sec = /<section class="casa clara" id="casa"[\s\S]*?<\/section>/.exec(leer('index.html'))[0];
   const pista = /<div class="estancias__pista">([\s\S]*?)\n\s*<\/div>/.exec(sec);
@@ -1244,17 +1244,17 @@ const carruselCasa = () => {
   return { sec, figuras: [...pista[1].matchAll(/<figure class="estancias__foto[^"]*"[^>]*>([\s\S]*?)<\/figure>/g)].map((m) => m[1]) };
 };
 
-test('CA-14 · el carrusel de estancias tiene 7 <picture>, con pie y puntos en el HTML', () => {
+test('CA-14 · el carrusel de estancias tiene 6 <picture>, con pie y puntos en el HTML', () => {
   const { sec, figuras } = carruselCasa();
   assert.match(sec, /<p class="eti">La casa<\/p>\s*<h2 class="tit" id="casa-tit" data-partir>Así es <em>por dentro<\/em><\/h2>\s*<p class="entrada">Dentro hay un salón con galería/);
-  assert.equal(figuras.length, 7);
-  assert.deepEqual(figuras.map((f) => (/<picture data-foto="([^"]+)"/.exec(f) || [])[1]), ESTANCIAS, 'las siete, en el orden de §3.4.2');
+  assert.equal(figuras.length, 6);
+  assert.deepEqual(figuras.map((f) => (/<picture data-foto="([^"]+)"/.exec(f) || [])[1]), ESTANCIAS, 'las seis, en el orden de §3.4.2');
   const pies = figuras.map((f) => (/<figcaption>([^<]+)<\/figcaption>/.exec(f) || [])[1]);
   assert.ok(pies.every(Boolean), 'cada foto con su pie');
   for (const f of figuras) assert.match(f, /<img [^>]*alt="[^"]+"/);
   // los puntos (uno por foto, con su nombre) y el pie que se anuncia vienen en el HTML
   const puntos = [.../<ol class="estancias__puntos" id="estancias-puntos"[^>]*>([\s\S]*?)<\/ol>/.exec(sec)[1].matchAll(/<button type="button" data-ir="(\d)" aria-label="([^"]+)"/g)];
-  assert.deepEqual(puntos.map((m) => +m[1]), [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(puntos.map((m) => +m[1]), [0, 1, 2, 3, 4, 5]);
   assert.deepEqual(puntos.map((m) => m[2]), pies);
   assert.match(sec, new RegExp(`<p class="estancias__pie" id="estancias-pie" aria-live="polite">${pies[0]}</p>`));
   assert.equal((sec.match(/class="estancias__btn" data-dir="-?1"/g) || []).length, 2, 'anterior y siguiente');

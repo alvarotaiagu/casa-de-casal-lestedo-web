@@ -178,7 +178,7 @@ async function diccionarioPseudo(dir, idiomas = OTROS) {
 
 /* ---------- las rutas de §3.2 ---------- */
 
-/* La tabla de §3.2: las 28 páginas en los tres idiomas. */
+/* La tabla de §3.2: las 27 páginas en los tres idiomas (28 hasta D-028, que quita /manjares-gallegos/). */
 const TABLA = [
   ['/', '/en/', '/fr/'],
   ['/tu-habitacion/', '/en/rooms/', '/fr/chambres/'],
@@ -186,7 +186,6 @@ const TABLA = [
   ['/entorno/', '/en/surroundings/', '/fr/environs/'],
   ['/casa-pequena-do-casal/', '/en/casa-pequena/', '/fr/casa-pequena/'],
   ['/desayunos-artesanos/', '/en/breakfast/', '/fr/petit-dejeuner/'],
-  ['/manjares-gallegos/', '/en/galician-produce/', '/fr/produits-galiciens/'],
   ['/piscina-de-agua-salada/', '/en/saltwater-pool/', '/fr/piscine-eau-salee/'],
   ['/viajar-con-ninos/', '/en/with-children/', '/fr/avec-enfants/'],
   ['/tus-rincones-favoritos/', '/en/favourite-corners/', '/fr/coins-preferes/'],
@@ -320,12 +319,12 @@ const MESES = (lang) => {
 
 /* ---------- comprobaciones que se repiten (pseudo y construcción real) ---------- */
 
-/* CA-2: 28 páginas en en/ y 28 en fr/, justo en sus rutas, y ninguna más. */
+/* CA-2: 27 páginas en en/ y 27 en fr/, justo en sus rutas, y ninguna más. */
 function comprobarCA2(dir) {
   for (const i of OTROS) {
     const esperadas = TABLA.map((f) => salidaDe(f[i])).sort();
-    assert.equal(esperadas.length, 28);
-    assert.deepEqual(htmlBajo(dir, i), esperadas, `${i}/: las 28 páginas de §3.2 y ninguna más`);
+    assert.equal(esperadas.length, 27);
+    assert.deepEqual(htmlBajo(dir, i), esperadas, `${i}/: las 27 páginas de §3.2 y ninguna más`);
   }
 }
 
@@ -413,7 +412,7 @@ test('004 CA-1 · datos/idiomas.json es el de §3.1 (nombre, corto, lang y og; a
 test('004 CA-3 · cada entrada pagina o nueva de mapa-url.json tiene rutas.en y rutas.fr iguales a la tabla de §3.2; con copias malas falla la construcción: sin rutas.fr, con una ruta repetida, con una ruta igual a una ruta del mapa, con /en/Rooms/, con rutas en una 301 y con idioma "es"', () => {
   const mapa = leerMapa();
   const paginas = mapa.filter((e) => e.accion === 'pagina' || e.accion === 'nueva');
-  assert.equal(paginas.length, 28);
+  assert.equal(paginas.length, 27);
   for (const e of paginas) {
     const fila = TABLA.find((f) => f.es === e.ruta);
     assert.ok(fila, `${e.ruta}: no está en la tabla de §3.2`);
@@ -438,7 +437,7 @@ test('004 CA-3 · cada entrada pagina o nueva de mapa-url.json tiene rutas.en y 
   }
 });
 
-test('004 CA-4 · las siete inglesas de 2020 son 301 con idioma "en" y el destino de §3.2, y no queda ninguna pendiente; con el inglés activo (textoHtaccess y textoRedirects), .htaccess tiene 30 RedirectMatch 301 y _redirects 58 líneas 301, y /sourrandings/ y /sourrandings van a /en/surroundings/ en los dos', async () => {
+test('004 CA-4 · las siete inglesas de 2020 son 301 con idioma "en" y el destino de §3.2, y no queda ninguna pendiente; con el inglés activo (textoHtaccess y textoRedirects), .htaccess tiene 33 RedirectMatch 301 y _redirects 64 líneas 301, y /sourrandings/ y /sourrandings van a /en/surroundings/ en los dos', async () => {
   const mapa = leerMapa();
   assert.deepEqual(mapa.filter((e) => e.accion === 'pendiente').map((e) => e.ruta), []);
   for (const [ruta, destino] of INGLESAS_2020) {
@@ -451,10 +450,10 @@ test('004 CA-4 · las siete inglesas de 2020 son 301 con idioma "en" y el destin
   const lineas = (t) => t.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
   const htaccess = lineas(textoHtaccess(mapa, idiomas)).filter((l) => l.startsWith('RedirectMatch'));
   const redirects = lineas(textoRedirects(mapa, idiomas));
-  assert.equal(htaccess.filter((l) => l.startsWith('RedirectMatch 301 ')).length, 30, '.htaccess: 30 RedirectMatch 301');
-  assert.equal(htaccess.length, 30, '.htaccess: ningún 302 con el inglés activo');
-  assert.equal(redirects.filter((l) => l.endsWith(' 301')).length, 58, '_redirects: 58 líneas 301');
-  assert.equal(redirects.length, 58, '_redirects: ningún 302 con el inglés activo');
+  assert.equal(htaccess.filter((l) => l.startsWith('RedirectMatch 301 ')).length, 33, '.htaccess: 33 RedirectMatch 301');
+  assert.equal(htaccess.length, 33, '.htaccess: ningún 302 con el inglés activo');
+  assert.equal(redirects.filter((l) => l.endsWith(' 301')).length, 64, '_redirects: 64 líneas 301');
+  assert.equal(redirects.length, 64, '_redirects: ningún 302 con el inglés activo');
   for (const [ruta, , en] of INGLESAS_2020) {
     assert.ok(htaccess.includes(`RedirectMatch 301 ^${ruta.replace(/\/$/, '')}/?$ ${en}`), `.htaccess: ${ruta} → ${en}`);
     for (const forma of [ruta, ruta.replace(/\/$/, '')]) assert.ok(redirects.includes(`${forma} ${en} 301`), `_redirects: ${forma} → ${en}`);
@@ -462,7 +461,7 @@ test('004 CA-4 · las siete inglesas de 2020 son 301 con idioma "en" y el destin
   assert.ok(redirects.includes('/sourrandings/ /en/surroundings/ 301') && redirects.includes('/sourrandings /en/surroundings/ 301'));
 });
 
-test('004 CA-5 · (redirecciones) con el inglés inactivo, .htaccess tiene 23 RedirectMatch 301 y 7 RedirectMatch 302, y _redirects 44 líneas 301 y 14 302; /sourrandings/ va con 302 a /entorno/ y /home/ a /', async () => {
+test('004 CA-5 · (redirecciones) con el inglés inactivo, .htaccess tiene 25 RedirectMatch 301 y 8 RedirectMatch 302, y _redirects 48 líneas 301 y 16 302; /sourrandings/ va con 302 a /entorno/ y /home/ a /', async () => {
   const mapa = leerMapa();
   // T04: textoHtaccess(mapa, idiomas) y textoRedirects(mapa, idiomas)
   const { textoHtaccess, textoRedirects } = await import(lib('mapa-url.mjs'));
@@ -471,10 +470,10 @@ test('004 CA-5 · (redirecciones) con el inglés inactivo, .htaccess tiene 23 Re
   const lineas = (t) => t.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
   const htaccess = lineas(textoHtaccess(mapa, idiomas)).filter((l) => l.startsWith('RedirectMatch'));
   const redirects = lineas(textoRedirects(mapa, idiomas));
-  assert.equal(htaccess.filter((l) => l.startsWith('RedirectMatch 301 ')).length, 23, '.htaccess: 23 RedirectMatch 301');
-  assert.equal(htaccess.filter((l) => l.startsWith('RedirectMatch 302 ')).length, 7, '.htaccess: 7 RedirectMatch 302');
-  assert.equal(redirects.filter((l) => l.endsWith(' 301')).length, 44, '_redirects: 44 líneas 301');
-  assert.equal(redirects.filter((l) => l.endsWith(' 302')).length, 14, '_redirects: 14 líneas 302');
+  assert.equal(htaccess.filter((l) => l.startsWith('RedirectMatch 301 ')).length, 25, '.htaccess: 25 RedirectMatch 301');
+  assert.equal(htaccess.filter((l) => l.startsWith('RedirectMatch 302 ')).length, 8, '.htaccess: 8 RedirectMatch 302');
+  assert.equal(redirects.filter((l) => l.endsWith(' 301')).length, 48, '_redirects: 48 líneas 301');
+  assert.equal(redirects.filter((l) => l.endsWith(' 302')).length, 16, '_redirects: 16 líneas 302');
   for (const [ruta, destino] of INGLESAS_2020) {
     assert.ok(htaccess.includes(`RedirectMatch 302 ^${ruta.replace(/\/$/, '')}/?$ ${destino}`), `.htaccess: ${ruta} → ${destino} (302)`);
     for (const forma of [ruta, ruta.replace(/\/$/, '')]) assert.ok(redirects.includes(`${forma} ${destino} 302`), `_redirects: ${forma} → ${destino} (302)`);
@@ -483,18 +482,45 @@ test('004 CA-5 · (redirecciones) con el inglés inactivo, .htaccess tiene 23 Re
   assert.ok(htaccess.includes('RedirectMatch 302 ^/home/?$ /'));
 });
 
-test('004 §3.2 · mapa-url.json: 58 entradas (30 301, 24 pagina, 4 nueva) y ninguna pendiente; los _redirects y .htaccess construidos, con las cuentas de su idioma inglés: inactivo, 23 RedirectMatch 301 + 7 302 y 44 + 14 líneas; activo, 30 y 58, sin 302 (con la 004)', () => {
+test('D-028 · /manjares-gallegos/ y sus rutas inglesa y francesa son 301 a /desayunos-artesanos/ (con idioma en y fr); con los dos idiomas activos van a /en/breakfast/ y /fr/petit-dejeuner/, y con el inglés inactivo la inglesa va con 302 a /desayunos-artesanos/', async () => {
+  const mapa = leerMapa();
+  const QUITADAS = [
+    ['/manjares-gallegos/', undefined, '/desayunos-artesanos/'],
+    ['/en/galician-produce/', 'en', '/en/breakfast/'],
+    ['/fr/produits-galiciens/', 'fr', '/fr/petit-dejeuner/'],
+  ];
+  for (const [ruta, idioma] of QUITADAS) {
+    const e = mapa.find((x) => x.ruta === ruta);
+    assert.ok(e, `falta ${ruta}`);
+    assert.deepEqual([e.accion, e.destino, e.idioma, 'rutas' in e], ['301', '/desayunos-artesanos/', idioma, false], ruta);
+  }
+  assert.ok(!mapa.some((e) => e.rutas && Object.values(e.rutas).some((r) => r === '/en/galician-produce/' || r === '/fr/produits-galiciens/')), 'ninguna página lleva ya esas rutas');
+  const { textoHtaccess, textoRedirects } = await import(lib('mapa-url.mjs'));
+  const lineas = (t) => t.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
+  const activos = structuredClone(IDIOMAS_SPEC);
+  for (const [ruta, , a] of QUITADAS) {
+    assert.ok(lineas(textoHtaccess(mapa, activos)).includes(`RedirectMatch 301 ^${ruta.replace(/\/$/, '')}/?$ ${a}`), `.htaccess: ${ruta} → ${a}`);
+    for (const forma of [ruta, ruta.replace(/\/$/, '')]) assert.ok(lineas(textoRedirects(mapa, activos)).includes(`${forma} ${a} 301`), `_redirects: ${forma} → ${a}`);
+  }
+  const sinIngles = structuredClone(IDIOMAS_SPEC);
+  sinIngles.en.activo = false;
+  assert.ok(lineas(textoHtaccess(mapa, sinIngles)).includes('RedirectMatch 302 ^/en/galician-produce/?$ /desayunos-artesanos/'));
+  assert.ok(lineas(textoRedirects(mapa, sinIngles)).includes('/en/galician-produce/ /desayunos-artesanos/ 302'));
+  assert.ok(lineas(textoHtaccess(mapa, sinIngles)).includes('RedirectMatch 301 ^/fr/produits-galiciens/?$ /fr/petit-dejeuner/'));
+});
+
+test('004 §3.2 · mapa-url.json: 60 entradas (33 301, 23 pagina, 4 nueva) y ninguna pendiente; los _redirects y .htaccess construidos, con las cuentas de su idioma inglés: inactivo, 25 RedirectMatch 301 + 8 302 y 48 + 16 líneas; activo, 33 y 64, sin 302 (con la 004 y D-028)', () => {
   const mapa = leerMapa();
   const cuenta = (a) => mapa.filter((e) => e.accion === a).length;
-  assert.equal(mapa.length, 58);
-  assert.deepEqual({ r301: cuenta('301'), pagina: cuenta('pagina'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente') }, { r301: 30, pagina: 24, nueva: 4, pendiente: 0 });
+  assert.equal(mapa.length, 60);
+  assert.deepEqual({ r301: cuenta('301'), pagina: cuenta('pagina'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente') }, { r301: 33, pagina: 23, nueva: 4, pendiente: 0 });
   const enActivo = leerJSON('datos/idiomas.json').en.activo === true;
   const lineasDe = (rel) => leer(rel).split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
   const htaccess = lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch'));
   const redirects = lineasDe('_redirects');
   const n = (lista, re) => lista.filter((l) => re.test(l)).length;
-  assert.deepEqual([n(htaccess, /^RedirectMatch 301 /), n(htaccess, /^RedirectMatch 302 /)], enActivo ? [30, 0] : [23, 7], '.htaccess');
-  assert.deepEqual([n(redirects, / 301$/), n(redirects, / 302$/)], enActivo ? [58, 0] : [44, 14], '_redirects');
+  assert.deepEqual([n(htaccess, /^RedirectMatch 301 /), n(htaccess, /^RedirectMatch 302 /)], enActivo ? [33, 0] : [25, 8], '.htaccess');
+  assert.deepEqual([n(redirects, / 301$/), n(redirects, / 302$/)], enActivo ? [64, 0] : [48, 16], '_redirects');
 });
 
 // T05 · el orden de los pasos y los huecos {{v}}
@@ -545,7 +571,7 @@ test('004 §3.3.2 · el castellano sale igual con el orden nuevo', (t) => {
 });
 
 // T06 · la salida en /en/ y /fr/
-test('004 CA-2 · (pseudo) con los dos idiomas activos, la construcción saca 28 páginas en en/ y 28 en fr/, justo en sus rutas de §3.2, y ninguna más en esas carpetas', () => {
+test('004 CA-2 · (pseudo) con los dos idiomas activos, la construcción saca 27 páginas en en/ y 27 en fr/, justo en sus rutas de §3.2, y ninguna más en esas carpetas', () => {
   comprobarCA2(conPseudo());
 });
 
@@ -1212,7 +1238,7 @@ test('004 CA-32 · traducir.mjs, en una copia con dos frases sin traducir: --fal
    ====================================================================== */
 
 // T15 · activar el inglés y el francés
-test('004 CA-2 · (construcción real) con los dos idiomas activos, 28 páginas en en/ y 28 en fr/, justo en sus rutas de §3.2, y ninguna más', () => {
+test('004 CA-2 · (construcción real) con los dos idiomas activos, 27 páginas en en/ y 27 en fr/, justo en sus rutas de §3.2, y ninguna más', () => {
   const idiomas = leerJSON('datos/idiomas.json');
   assert.ok(idiomas.en.activo === true && idiomas.fr.activo === true, 'los dos activos (T15)');
   comprobarCA2(RAIZ);

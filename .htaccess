@@ -4,6 +4,9 @@ RedirectMatch 301 ^/inicio/?$ /
 RedirectMatch 301 ^/inicio-v2/?$ /
 RedirectMatch 301 ^/inicio-v2-2/?$ /
 RedirectMatch 301 ^/proba/?$ /
+RedirectMatch 301 ^/manjares-gallegos/?$ /desayunos-artesanos/
+RedirectMatch 301 ^/en/galician-produce/?$ /en/breakfast/
+RedirectMatch 301 ^/fr/produits-galiciens/?$ /fr/petit-dejeuner/
 RedirectMatch 301 ^/un-detalle-para-sorprender/?$ /servicios/
 RedirectMatch 301 ^/monumentos-naturales-y-leyendas/?$ /entorno/
 RedirectMatch 301 ^/descarga-nuestras-guias/?$ /entorno/

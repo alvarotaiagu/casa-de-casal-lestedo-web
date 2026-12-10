@@ -30,8 +30,8 @@ const REF_POR_DEFECTO = path.join(RAIZ_REPO, '..', 'casa-de-casal-lestedo-boceto
 const ORIGEN = path.join(RAIZ_REPO, 'specs', '002-paginas-interiores', 'origen.md');
 const MIN_PALABRAS = 4;
 
-/* Las 23 secciones de §3.8: las 17 páginas nuevas de §3.1, las tres de acogida
-   y las tres que pasan a 301. */
+/* Las 23 secciones de §3.8: las 16 páginas nuevas de §3.1, las tres de acogida
+   y las cuatro que pasan a 301 (manjares-gallegos desde D-028). */
 export const SECCIONES = [
   'casa-pequena-do-casal', 'desayunos-artesanos', 'manjares-gallegos', 'tus-rincones-favoritos',
   'piscina-de-agua-salada', 'viajar-con-ninos', 'servicios', 'que-necesitas', 'experiencias',

@@ -454,53 +454,6 @@
   "huella": "61aa3ec8b4bb"
  },
  {
-  "nombre": "manjares-empanada",
-  "anchos": [
-   480,
-   800,
-   1200,
-   1600,
-   2200
-  ],
-  "ancho": 2200,
-  "alto": 1238,
-  "origen": "web/Cenas-de-abuela-en-Casa-de-Casal-scaled.jpg",
-  "ancho_origen": 2560,
-  "alto_origen": 1440,
-  "huella": "ff566054ecb1"
- },
- {
-  "nombre": "manjares-yogur",
-  "anchos": [
-   480,
-   800,
-   1200,
-   1600,
-   2200
-  ],
-  "ancho": 2200,
-  "alto": 1016,
-  "origen": "web/Postres-fit-en-Casa-rural-de-Casal-scaled.jpg",
-  "ancho_origen": 2560,
-  "alto_origen": 1182,
-  "huella": "ae15c23e48b3"
- },
- {
-  "nombre": "manjares-mejillones",
-  "anchos": [
-   480,
-   800,
-   1200,
-   1440
-  ],
-  "ancho": 1440,
-  "alto": 2560,
-  "origen": "web/Mejillones-en-escabeche-caseros-scaled.jpg",
-  "ancho_origen": 1440,
-  "alto_origen": 2560,
-  "huella": "1505eda3f7e1"
- },
- {
   "nombre": "salon-planta-baja",
   "anchos": [
    480,

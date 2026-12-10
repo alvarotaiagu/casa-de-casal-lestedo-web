@@ -427,15 +427,15 @@ const reglaDe = (e, mapa, idiomas = idiomasWeb()) => {
 };
 const inglesActivo = () => idiomasWeb().en.activo === true;
 
-test('CA-8 · _redirects y .htaccess tienen una regla por cada entrada 301 (30 desde la spec 004: con el inglés inactivo, las siete inglesas de 2020 son 302) y ninguna por las pendiente (con la 003) (con la 004)', () => {
+test('CA-8 · _redirects y .htaccess tienen una regla por cada entrada 301 (30 desde la spec 004, 33 desde D-028: con el inglés inactivo, las siete inglesas de 2020 y /en/galician-produce/ son 302) y ninguna por las pendiente (con la 003) (con la 004)', () => {
   const mapa = mapaUrl();
   const idiomas = idiomasWeb();
   const r301 = mapa.filter((e) => e.accion === '301');
-  assert.equal(r301.length, 30, 'treinta entradas 301 en el mapa (spec 004 §3.2)');
+  assert.equal(r301.length, 33, 'treinta y tres entradas 301 en el mapa (spec 004 §3.2 y D-028)');
   const redirects = lineasDe('_redirects').map((l) => l.split(/\s+/));
   const htaccess = lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch'));
-  assert.equal(htaccess.length, 30, '.htaccess: una RedirectMatch por cada 301');
-  // el número de líneas de _redirects (44 + 14 o 58 según el inglés) va aparte, en «003 §3.6 · _redirects…» (C-33);
+  assert.equal(htaccess.length, 33, '.htaccess: una RedirectMatch por cada 301');
+  // el número de líneas de _redirects (48 + 16 o 64 según el inglés) va aparte, en «003 §3.6 · _redirects…» (C-33);
   // mientras, que no sobre ninguna: cada línea es una forma (con o sin barra) de un 301 del mapa, a su destino y con su código
   for (const [de, a, c] of redirects) {
     assert.ok(r301.some((e) => { const r = reglaDe(e, mapa, idiomas); return (de === e.ruta || de === sinBarraFinal(e.ruta) || de === e.ruta + '/') && a === r.a && c === r.c; }), `_redirects: sobra «${de} ${a} ${c}»`);
@@ -455,13 +455,13 @@ test('CA-8 · _redirects y .htaccess tienen una regla por cada entrada 301 (30 d
   }
 });
 
-test('CA-27 · mapa-url.json tiene 58 entradas y cumple las reglas de §3.2 (con la 002) (con la 003) (con la 004)', () => {
+test('CA-27 · mapa-url.json tiene 60 entradas y cumple las reglas de §3.2 (con la 002) (con la 003) (con la 004)', () => {
   const mapa = mapaUrl();
-  assert.equal(mapa.length, 58);
+  assert.equal(mapa.length, 60);
   assert.deepEqual(validarMapa(mapa), []);
   const cuenta = {};
   for (const e of mapa) cuenta[e.accion] = (cuenta[e.accion] || 0) + 1;
-  assert.deepEqual(cuenta, { pagina: 24, '301': 30, nueva: 4 }, '54 viejas (24 + 30) y 4 nuevas (spec 002 §3.2; la 003 pasa tres pendiente a 301, §3.6; la 004, las siete inglesas de 2020, §3.2)');
+  assert.deepEqual(cuenta, { pagina: 23, '301': 33, nueva: 4 }, '54 viejas (23 + 31), 4 nuevas y las dos 301 de las rutas inglesa y francesa de /manjares-gallegos/ (spec 002 §3.2; la 003 pasa tres pendiente a 301, §3.6; la 004, las siete inglesas de 2020, §3.2; D-028, manjares-gallegos a 301)');
   for (const e of mapa) {
     assert.match(e.ruta, /^\/[a-z0-9\-/.]*$/, e.ruta);
     assert.ok(['ruta', 'accion', 'destino', 'spec', 'nota'].every((k) => k in e), `${e.ruta}: tiene los cinco campos`);
@@ -1634,7 +1634,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
 
 {
   /* Las páginas a las que ya se les aplican sus pruebas por página. */
-  const HECHAS = new Set(['aviso-legal', 'privacidad', 'cookies', 'accesibilidad', 'contactar', 'pico-sacro-v2', 'tu-habitacion', 'entorno', 'casa-pequena-do-casal', 'desayunos-artesanos', 'manjares-gallegos', 'tus-rincones-favoritos', 'piscina-de-agua-salada', 'viajar-con-ninos', 'servicios', 'que-necesitas', 'experiencias', 'nuestro-camino', 'via-de-la-plata-v2', 'ruta-molinos-vedra-v2', 'fervenza-del-rio-toxa-v2', 'pazo-de-oca-v2', 'pazo-de-ortigueira-v2', 'monasterio-de-carboeiro-v2']);   // T08: los cuatro legales; T09: contactar; T10: pico-sacro-v2; T11: tu-habitacion y entorno; T12: casa pequena, desayunos y manjares; T13: rincones, piscina y niños; T14: servicios, qué necesitas y experiencias; T15: nuestro camino y vía de la plata; T16: molinos de Vedra y Fervenza del Toxa; T17: Oca, Ortigueira y Carboeiro (las 20 y los cuatro legales)
+  const HECHAS = new Set(['aviso-legal', 'privacidad', 'cookies', 'accesibilidad', 'contactar', 'pico-sacro-v2', 'tu-habitacion', 'entorno', 'casa-pequena-do-casal', 'desayunos-artesanos', 'tus-rincones-favoritos', 'piscina-de-agua-salada', 'viajar-con-ninos', 'servicios', 'que-necesitas', 'experiencias', 'nuestro-camino', 'via-de-la-plata-v2', 'ruta-molinos-vedra-v2', 'fervenza-del-rio-toxa-v2', 'pazo-de-oca-v2', 'pazo-de-ortigueira-v2', 'monasterio-de-carboeiro-v2']);   // T08: los cuatro legales; T09: contactar; T10: pico-sacro-v2; T11: tu-habitacion y entorno; T12: casa pequena, desayunos y manjares (manjares, fuera por D-028); T13: rincones, piscina y niños; T14: servicios, qué necesitas y experiencias; T15: nuestro camino y vía de la plata; T16: molinos de Vedra y Fervenza del Toxa; T17: Oca, Ortigueira y Carboeiro (las 19 y los cuatro legales)
 
   /* Un criterio sin activar: test.todo sin función, para que su código no se
      ejecute (algunas construyen copias o lanzan scripts). */
@@ -1646,7 +1646,6 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
     ['tu-habitacion', 'Tu habitación'],
     ['casa-pequena-do-casal', 'Casa Pequena do Casal'],
     ['desayunos-artesanos', 'Desayunos artesanos'],
-    ['manjares-gallegos', 'Manjares gallegos'],
     ['tus-rincones-favoritos', 'Tus rincones favoritos'],
     ['piscina-de-agua-salada', 'Piscina de agua salada'],
     ['viajar-con-ninos', 'Viajar con niños'],
@@ -1667,16 +1666,16 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
     ['monasterio-de-carboeiro-v2', 'Monasterio de Carboeiro'],
   ];
   const TITULO = new Map([...CASA, ...ENTORNO]);
-  const PAGINAS = [...TITULO.keys()];                                   // las 20
+  const PAGINAS = [...TITULO.keys()];                                   // las 19 (D-028: fuera manjares-gallegos)
   const ACOGIDA = ['tu-habitacion', 'pico-sacro-v2', 'entorno'];
-  const NUEVAS = PAGINAS.filter((s) => !ACOGIDA.includes(s));           // las 17
+  const NUEVAS = PAGINAS.filter((s) => !ACOGIDA.includes(s));           // las 16
   const SITIOS = ['ruta-molinos-vedra-v2', 'fervenza-del-rio-toxa-v2', 'pazo-de-oca-v2', 'pazo-de-ortigueira-v2', 'monasterio-de-carboeiro-v2'];
   const CON_WEB_OFICIAL = ['pazo-de-oca-v2', 'pazo-de-ortigueira-v2', 'monasterio-de-carboeiro-v2'];
   const VIA = 'via-de-la-plata-v2', PICO = 'pico-sacro-v2';
   const LEGALES_002 = [['aviso-legal', 'Aviso legal'], ['privacidad', 'Privacidad'], ['cookies', 'Cookies'], ['accesibilidad', 'Accesibilidad']];
   for (const [s, t] of LEGALES_002) TITULO.set(s, t);
-  // §3.8: las 23 secciones de origen.md (las 20 y las tres que pasan a 301)
-  const SECCIONES_ORIGEN = [...PAGINAS, 'un-detalle-para-sorprender', 'monumentos-naturales-y-leyendas', 'descarga-nuestras-guias'];
+  // §3.8: las 23 secciones de origen.md (las 19 y las cuatro que pasan a 301; manjares-gallegos desde D-028)
+  const SECCIONES_ORIGEN = [...PAGINAS, 'un-detalle-para-sorprender', 'monumentos-naturales-y-leyendas', 'descarga-nuestras-guias', 'manjares-gallegos'];
   // CA-6 y CA-15 comparan con la 001 terminada: el commit del que sale feat/002-base
   const REF_001 = '8af70a2';
 
@@ -1960,26 +1959,49 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
     ['/reservas.html', '301', '/reserva-aqui/', '003'],
     ['/casapequena/reservas.html', '301', '/reserva-aqui/', '003'],
   ];
-  test('CA-3 · mapa-url.json: 58 entradas (30 301, 4 nueva, 24 pagina y ninguna pendiente) y las once de §3.2; .htaccess 30 RedirectMatch 301 con el inglés activo, y 23 + 7 302 con él inactivo (con la 003) (con la 004)', () => {
+  test('CA-3 · mapa-url.json: 60 entradas (33 301, 4 nueva, 23 pagina y ninguna pendiente) y las once de §3.2; .htaccess 33 RedirectMatch 301 con el inglés activo, y 25 + 8 302 con él inactivo (con la 003) (con la 004)', () => {
     const mapa = mapaUrl();
-    assert.equal(mapa.length, 58);
+    assert.equal(mapa.length, 60);
     const cuenta = (a) => mapa.filter((e) => e.accion === a).length;
-    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 30, nueva: 4, pendiente: 0, pagina: 24 });
+    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 33, nueva: 4, pendiente: 0, pagina: 23 });
     assert.deepEqual(validarMapa(mapa), []);
     for (const [ruta, accion, destino, spec] of ONCE) {
       const e = mapa.find((x) => x.ruta === ruta);
       assert.ok(e, `falta ${ruta}`);
       assert.deepEqual([e.accion, e.destino, e.spec], [accion, destino, spec], ruta);
     }
-    for (const [ruta, destino] of [['/un-detalle-para-sorprender/', '/servicios/'], ['/monumentos-naturales-y-leyendas/', '/entorno/'], ['/descarga-nuestras-guias/', '/entorno/']]) {
+    for (const [ruta, destino] of [['/un-detalle-para-sorprender/', '/servicios/'], ['/monumentos-naturales-y-leyendas/', '/entorno/'], ['/descarga-nuestras-guias/', '/entorno/'], ['/manjares-gallegos/', '/desayunos-artesanos/']]) {
       const e = mapa.find((x) => x.ruta === ruta);
       assert.deepEqual([e.accion, e.destino, e.spec], ['301', destino, '002'], ruta);
       assert.ok(e.nota, `${ruta}: con su nota`);
     }
     assert.equal(mapa.find((x) => x.ruta === '/nuestro-camino/').nota, 'La historia de Patricia');
     const htaccess = lineasDe('.htaccess');
-    assert.deepEqual([htaccess.filter((l) => l.startsWith('RedirectMatch 301 ')).length, htaccess.filter((l) => l.startsWith('RedirectMatch 302 ')).length], inglesActivo() ? [30, 0] : [23, 7]);
-    // las líneas de _redirects (58, o 44 + 14 con el inglés inactivo): en «003 §3.6 · _redirects…» (C-33)
+    assert.deepEqual([htaccess.filter((l) => l.startsWith('RedirectMatch 301 ')).length, htaccess.filter((l) => l.startsWith('RedirectMatch 302 ')).length], inglesActivo() ? [33, 0] : [25, 8]);
+    // las líneas de _redirects (64, o 48 + 16 con el inglés inactivo): en «003 §3.6 · _redirects…» (C-33)
+  });
+
+  // D-028 · Manjares gallegos fuera del todo
+  test('D-028 · Manjares gallegos no está: sin fuente, sin salida, fuera de paginas.json y de fotos.json, ningún HTML la enlaza en ningún idioma, y el «Sigue leyendo» de /desayunos-artesanos/ empieza por Rincones favoritos', () => {
+    assert.ok(!existe('paginas/manjares-gallegos.src.html'), 'sin fuente');
+    for (const rel of ['manjares-gallegos/index.html', 'en/galician-produce/index.html', 'fr/produits-galiciens/index.html']) assert.ok(!existe(rel), `sobra ${rel}`);
+    assert.ok(!leerJSON('datos/paginas.json').grupos.some((g) => g.paginas.some((p) => p.slug === 'manjares-gallegos')), 'fuera de paginas.json');
+    assert.ok(!leerJSON('img/fotos/fotos.json').some((f) => f.nombre.startsWith('manjares-')), 'sus fotos, fuera de fotos.json');
+    const html = [];
+    const recorrer = (rel) => {
+      for (const d of fs.readdirSync(path.join(RAIZ, ...rel.split('/').filter(Boolean)), { withFileTypes: true })) {
+        const r = rel ? `${rel}/${d.name}` : d.name;
+        if (d.isDirectory()) { if (!/^(\.|node_modules$|specs$|scripts$|img$|css$|js$|datos$|paginas$|parciales$|traducciones$|marca$)/.test(d.name)) recorrer(r); }
+        else if (d.name.endsWith('.html') || d.name.endsWith('.src.html')) html.push(r);
+      }
+    };
+    recorrer('');
+    for (const d of ['paginas', 'parciales']) for (const f of fs.readdirSync(path.join(RAIZ, d))) html.push(`${d}/${f}`);
+    assert.ok(html.length > 60, `${html.length} ficheros HTML`);
+    for (const rel of html) assert.doesNotMatch(leer(rel), /manjares-gallegos|galician-produce|produits-galiciens/, `${rel} nombra Manjares`);
+    const sigue = /<nav class="sigue-leyendo"[\s\S]*?<a class="sigue-leyendo__enlace" href="([^"]+)"/.exec(leer('desayunos-artesanos/index.html'));
+    assert.ok(sigue, 'Desayunos lleva «Sigue leyendo»');
+    assert.equal(sigue[1], '../tus-rincones-favoritos/');
   });
 
   // T04 · CA-5, CA-6, CA-8 y «Sigue leyendo» (§3.5)
@@ -2367,7 +2389,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
   });
 
   // T17 · CA-1, CA-2, CA-18 y lo de CA-12 que vale para todas
-  test('CA-1 · construir genera las 17 páginas de §3.1 y las de la 001, con noindex,nofollow, cabecera, pie, cookies, «Sigue leyendo» y «¿Te quedas?»', () => {
+  test('CA-1 · construir genera las 16 páginas de §3.1 y las de la 001, con noindex,nofollow, cabecera, pie, cookies, «Sigue leyendo» y «¿Te quedas?»', () => {
     const r = construir();
     assert.ok(r.ok, r.salida);
     const de001 = ['index.html', '404.html', ...ACOGIDA.map((s) => `${s}/index.html`), ...LEGALES_002.map(([s]) => `${s}/index.html`)];
@@ -2970,24 +2992,25 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
   });
 
   // T09 · §3.6
-  test('003 §3.6 · mapa-url.json: 58 entradas (30 301, 4 nueva, 24 pagina, ninguna pendiente); .htaccess 23 RedirectMatch 301 (desde la 004, 30 con el inglés activo) (con la 004)', () => {
+  test('003 §3.6 · mapa-url.json: 60 entradas (33 301, 4 nueva, 23 pagina, ninguna pendiente); .htaccess 23 RedirectMatch 301 (desde la 004, 30 con el inglés activo; desde D-028, 25 y 33) (con la 004)', () => {
     const mapa = mapaUrl();
-    assert.equal(mapa.length, 58);
+    assert.equal(mapa.length, 60);
     const cuenta = (a) => mapa.filter((e) => e.accion === a).length;
-    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 30, nueva: 4, pendiente: 0, pagina: 24 });
+    assert.deepEqual({ '301': cuenta('301'), nueva: cuenta('nueva'), pendiente: cuenta('pendiente'), pagina: cuenta('pagina') }, { '301': 33, nueva: 4, pendiente: 0, pagina: 23 });
     assert.deepEqual(validarMapa(mapa), []);
-    assert.equal(lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch 301 ')).length, inglesActivo() ? 30 : 23);
+    assert.equal(lineasDe('.htaccess').filter((l) => l.startsWith('RedirectMatch 301 ')).length, inglesActivo() ? 33 : 25);
     // la nota nueva de /confirmacion.html (delta a la 001 §3.2)
     assert.equal(mapa.find((e) => e.ruta === '/confirmacion.html').nota, 'Vuelta de Mr Plan: cesta, datos y pago');
   });
   // C-33.1 (2026-11-19): 44 líneas 301; las dos rutas de fichero (/reservas.html y
   // /casapequena/reservas.html) no llevan la forma «/x.html/». .htaccess sí lleva las 23.
   // Desde la 004 son 58 con el inglés activo: dos líneas por cada inglesa de 2020, que
-  // con él inactivo salen como 302 (44 + 14).
-  test('003 §3.6 · _redirects 44 líneas 301 (C-33) (desde la 004, 58 con el inglés activo, y 14 302 con él inactivo) (con la 004)', () => {
+  // con él inactivo salen como 302 (44 + 14). Desde D-028, 64 (48 + 16): /manjares-gallegos/ y
+  // /fr/produits-galiciens/ con 301, y /en/galician-produce/ con 302 si el inglés está inactivo.
+  test('003 §3.6 · _redirects 44 líneas 301 (C-33) (desde la 004, 58 con el inglés activo, y 14 302 con él inactivo; desde D-028, 64, y 48 + 16) (con la 004)', () => {
     const lineas = lineasDe('_redirects').map((l) => l.trim());
     const n = (re) => lineas.filter((l) => re.test(l)).length;
-    assert.deepEqual([n(/\s301$/), n(/\s302$/)], inglesActivo() ? [58, 0] : [44, 14]);
+    assert.deepEqual([n(/\s301$/), n(/\s302$/)], inglesActivo() ? [64, 0] : [48, 16]);
   });
 
   /* ================= T10 · cookies, privacidad, aviso legal y accesibilidad ================= */

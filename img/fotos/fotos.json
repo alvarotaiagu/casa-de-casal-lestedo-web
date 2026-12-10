@@ -828,11 +828,11 @@
    2200
   ],
   "ancho": 2200,
-  "alto": 1467,
-  "origen": "web/Detalle-ventana-Habitacion-A-Coruxa-scaled.jpg",
-  "ancho_origen": 2560,
-  "alto_origen": 1707,
-  "huella": "649018a17b44"
+  "alto": 1650,
+  "origen": "patricia/2026-12-10-hab-24-a-coruxa.jpg",
+  "ancho_origen": 4032,
+  "alto_origen": 3024,
+  "huella": "51bc855f4099"
  },
  {
   "nombre": "hab-regulo",
@@ -861,10 +861,10 @@
   ],
   "ancho": 1920,
   "alto": 1080,
-  "origen": "web/Detalle-toallas-bordadas-habitacion-El-Encanto.jpg",
+  "origen": "patricia/2026-12-10-hab-21-el-encanto.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "79bcf4996f73"
+  "huella": "752865b516cb"
  },
  {
   "nombre": "hab-peregrino",

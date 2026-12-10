@@ -412,6 +412,20 @@
   "huella": "b6dbc1c4adfd"
  },
  {
+  "nombre": "pequena-sofa",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/20211114_155630.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "75bb3d792243"
+ },
+ {
   "nombre": "desayuno-bandeja",
   "anchos": [
    480,

@@ -140,7 +140,7 @@
       "frase": "",
       "habitaciones": [
         { "numero": 11, "nombre": "El Peregrino", "tipo": "clasica", "foto": "hab-peregrino", "cama": "", "frase": "" },
-        { "numero": 12, "nombre": "Reina Lupa", "tipo": "clasica", "foto": "pico-paso", "cama": "", "frase": "" },
+        { "numero": 12, "nombre": "Reina Lupa", "tipo": "clasica", "foto": "hab-reina-lupa", "cama": "", "frase": "" },
         { "numero": 13, "nombre": "Os Mouros", "tipo": "clasica", "foto": "hab-mouros", "cama": "", "frase": "" }
       ],
       "boton": null

@@ -618,6 +618,19 @@
   "huella": "f8a9733e9df3"
  },
  {
+  "nombre": "hab-reina-lupa",
+  "anchos": [
+   480,
+   768
+  ],
+  "ancho": 768,
+  "alto": 1376,
+  "origen": "patricia/2026-12-10-hab-12-reina-lupa.jpg",
+  "ancho_origen": 768,
+  "alto_origen": 1376,
+  "huella": "ab706dc07127"
+ },
+ {
   "nombre": "hab-gigante",
   "anchos": [
    480,

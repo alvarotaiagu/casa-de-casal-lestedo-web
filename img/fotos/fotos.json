@@ -726,6 +726,70 @@
   "huella": "327090ca242c"
  },
  {
+  "nombre": "visita-pepe-albela-alambique",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 2933,
+  "origen": "patricia/2026-12-10-visita-pepe-albela-alambique.jpg",
+  "ancho_origen": 3024,
+  "alto_origen": 4032,
+  "huella": "91b5c6e8dee6"
+ },
+ {
+  "nombre": "visita-pepe-albela-mirador",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 2933,
+  "origen": "patricia/2026-12-10-visita-pepe-albela-mirador.jpg",
+  "ancho_origen": 3024,
+  "alto_origen": 4032,
+  "huella": "10eaa5550193"
+ },
+ {
+  "nombre": "visita-nordes-botellas",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 2933,
+  "origen": "patricia/2026-12-10-visita-nordes-botellas.jpg",
+  "ancho_origen": 3024,
+  "alto_origen": 4032,
+  "huella": "67b67604bff4"
+ },
+ {
+  "nombre": "visita-nordes-terraza",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 2933,
+  "origen": "patricia/2026-12-10-visita-nordes-terraza.jpg",
+  "ancho_origen": 3024,
+  "alto_origen": 4032,
+  "huella": "50e4a1d5a47b"
+ },
+ {
   "nombre": "hab-mouros",
   "anchos": [
    480,

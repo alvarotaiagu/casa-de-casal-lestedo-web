@@ -448,6 +448,8 @@ html.densidad-sobria #sp-foto { clip-path: none; }
 @media (min-width: 1100px) { .nombres__lista { grid-template-columns: repeat(9, minmax(0, 1fr)); } .nombres__lista span { font-size: 1.15rem; } }
 .nombres__lista li { display: grid; gap: 8px; }
 .nombres__lista img { aspect-ratio: 1; object-fit: cover; width: 100%; filter: saturate(.9); }
+/* una habitación sin foto propia todavía (D-029): el hueco de la foto, liso */
+.nombres__lista .sin-foto::before { content: ''; aspect-ratio: 1; width: 100%; background: color-mix(in oklab, var(--cal) 10%, transparent); }
 .nombres__lista span { font: 400 1.35rem/1.1 var(--letra-tit); color: var(--cal); }
 
 .pequena { margin-top: clamp(70px, 9vw, 120px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: center; }

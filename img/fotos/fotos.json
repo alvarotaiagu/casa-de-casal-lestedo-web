@@ -370,7 +370,7 @@
   "huella": "afea0c8ccd00"
  },
  {
-  "nombre": "pequena-cocina",
+  "nombre": "pequena-cama-frente",
   "anchos": [
    480,
    800,
@@ -1182,5 +1182,299 @@
   "alto_origen": 1080,
   "huella": "e361a6258678",
   "p28": true
+ },
+ {
+  "nombre": "ponte-demo",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1614
+  ],
+  "ancho": 1614,
+  "alto": 1080,
+  "origen": "web/ponte-do-demo-silleda-carboeiro.jpg",
+  "ancho_origen": 1614,
+  "alto_origen": 1080,
+  "huella": "9f51c840a994",
+  "p28": true
+ },
+ {
+  "nombre": "pico-capilla-cima",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/Capilla-Pico-Sacro.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "d7a1134ff596",
+  "p28": true
+ },
+ {
+  "nombre": "casa-horreo",
+  "anchos": [
+   480,
+   640
+  ],
+  "ancho": 640,
+  "alto": 300,
+  "origen": "web/CasaL-21-640x300.jpg",
+  "ancho_origen": 640,
+  "alto_origen": 300,
+  "huella": "0b6adef4fb05"
+ },
+ {
+  "nombre": "via-mojon",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1620
+  ],
+  "ancho": 1620,
+  "alto": 1080,
+  "origen": "web/Camino-de-Santiago.jpg",
+  "ancho_origen": 1620,
+  "alto_origen": 1080,
+  "huella": "4f44d0e9d6eb",
+  "p28": true
+ },
+ {
+  "nombre": "via-sendero",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1620
+  ],
+  "ancho": 1620,
+  "alto": 1080,
+  "origen": "web/Sendero-Via-de-la-Plata.jpg",
+  "ancho_origen": 1620,
+  "alto_origen": 1080,
+  "huella": "1a49e7c004dc",
+  "p28": true
+ },
+ {
+  "nombre": "desayuno-terraza",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1280
+  ],
+  "ancho": 1280,
+  "alto": 853,
+  "origen": "booking/468263268.jpg",
+  "ancho_origen": 1280,
+  "alto_origen": 853,
+  "huella": "34157d4ffbfe"
+ },
+ {
+  "nombre": "fuente-piedra",
+  "anchos": [
+   480,
+   800,
+   1200
+  ],
+  "ancho": 1200,
+  "alto": 900,
+  "origen": "booking/14672918.jpg",
+  "ancho_origen": 1200,
+  "alto_origen": 900,
+  "huella": "cb1027d16612"
+ },
+ {
+  "nombre": "terraza-banco",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1280
+  ],
+  "ancho": 1280,
+  "alto": 766,
+  "origen": "booking/139362248.jpg",
+  "ancho_origen": 1280,
+  "alto_origen": 766,
+  "huella": "4419bd2a86e6"
+ },
+ {
+  "nombre": "comedor-mesas",
+  "anchos": [
+   480,
+   800,
+   1080
+  ],
+  "ancho": 1080,
+  "alto": 1080,
+  "origen": "web/20211111_112648.jpg",
+  "ancho_origen": 1080,
+  "alto_origen": 1080,
+  "huella": "6502ab0cacfc"
+ },
+ {
+  "nombre": "desayuno-sala",
+  "anchos": [
+   480,
+   800,
+   1024
+  ],
+  "ancho": 1024,
+  "alto": 774,
+  "origen": "booking/154293091.jpg",
+  "ancho_origen": 1024,
+  "alto_origen": 774,
+  "huella": "f2f8ea7d0cde"
+ },
+ {
+  "nombre": "cofre",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1365
+  ],
+  "ancho": 1365,
+  "alto": 768,
+  "origen": "web/046.jpg",
+  "ancho_origen": 1365,
+  "alto_origen": 768,
+  "huella": "0cb2188fe886"
+ },
+ {
+  "nombre": "pequena-cama-lado",
+  "anchos": [
+   480,
+   800,
+   900
+  ],
+  "ancho": 900,
+  "alto": 900,
+  "origen": "booking/504157261.jpg",
+  "ancho_origen": 900,
+  "alto_origen": 900,
+  "huella": "58bdb77af485"
+ },
+ {
+  "nombre": "pequena-barbacoa",
+  "anchos": [
+   480,
+   800,
+   900
+  ],
+  "ancho": 900,
+  "alto": 900,
+  "origen": "booking/504156805.jpg",
+  "ancho_origen": 900,
+  "alto_origen": 900,
+  "huella": "ebfdc7231bab"
+ },
+ {
+  "nombre": "pequena-estar",
+  "anchos": [
+   480,
+   800,
+   900
+  ],
+  "ancho": 900,
+  "alto": 900,
+  "origen": "booking/504156580.jpg",
+  "ancho_origen": 900,
+  "alto_origen": 900,
+  "huella": "242b47b99b53"
+ },
+ {
+  "nombre": "piscina-vacia",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1280
+  ],
+  "ancho": 1280,
+  "alto": 720,
+  "origen": "booking/338282654.jpg",
+  "ancho_origen": 1280,
+  "alto_origen": 720,
+  "huella": "ac90c6ca6719"
+ },
+ {
+  "nombre": "piscina-cafe",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1280
+  ],
+  "ancho": 1280,
+  "alto": 853,
+  "origen": "booking/468261240.jpg",
+  "ancho_origen": 1280,
+  "alto_origen": 853,
+  "huella": "f7988b8315e4"
+ },
+ {
+  "nombre": "hab-reserva",
+  "anchos": [
+   480,
+   800,
+   1078
+  ],
+  "ancho": 1078,
+  "alto": 900,
+  "origen": "booking/469078053.jpg",
+  "ancho_origen": 1078,
+  "alto_origen": 900,
+  "huella": "6d0a91eacdd9"
+ },
+ {
+  "nombre": "te-pastas",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   1920
+  ],
+  "ancho": 1920,
+  "alto": 1080,
+  "origen": "web/024-Large.jpg",
+  "ancho_origen": 1920,
+  "alto_origen": 1080,
+  "huella": "175a49f41453"
+ },
+ {
+  "nombre": "jardin-mesa",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1280
+  ],
+  "ancho": 1280,
+  "alto": 853,
+  "origen": "booking/504147857.jpg",
+  "ancho_origen": 1280,
+  "alto_origen": 853,
+  "huella": "3182ee2b622c"
+ },
+ {
+  "nombre": "hab-piedra",
+  "anchos": [
+   480,
+   800,
+   1200
+  ],
+  "ancho": 1200,
+  "alto": 900,
+  "origen": "booking/703001224.jpg",
+  "ancho_origen": 1200,
+  "alto_origen": 900,
+  "huella": "abbba771e5ae"
  }
 ]

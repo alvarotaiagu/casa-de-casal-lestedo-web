@@ -876,7 +876,11 @@ test('CA-13 · /tu-habitacion/ tiene las cinco fichas, sin precio, y cada «Ver 
   assert.doesNotMatch(tabla, /€|Consultar/, 'la tabla sin precios');
   // «Cada habitación, una leyenda» con las fotos de los nombres
   assert.match(html, /<h2>Cada habitación, una leyenda<\/h2>/);
-  assert.equal((/<ul class="nombres__lista">([\s\S]*?)<\/ul>/.exec(html) || ['', ''])[1].match(/<picture /g).length, 9, 'los nueve nombres (Patricia, 2026-11-18)');
+  const nombres = (/<ul class="nombres__lista">([\s\S]*?)<\/ul>/.exec(html) || ['', ''])[1];
+  assert.equal(nombres.match(/<li\b/g).length, 9, 'los nueve nombres (Patricia, 2026-11-18)');
+  // Pico Sacro, sin foto hasta que llegue otra: la de su tarjeta ya sale arriba (D-029)
+  assert.equal(nombres.match(/<picture /g).length, 8);
+  assert.deepEqual([...nombres.matchAll(/<li class="sin-foto"><span>([^<]+)<\/span><\/li>/g)].map((m) => m[1]), ['Pico Sacro']);
 });
 
 test('§3.1.10 · /tu-habitacion/ usa la plantilla: portadilla, «¿Te quedas?», cabecera, pie y cookies comunes (con la 002: description definitiva; con la 004: <html> con data-raiz-idioma y data-ruta-*)', () => {
@@ -885,7 +889,7 @@ test('§3.1.10 · /tu-habitacion/ usa la plantilla: portadilla, «¿Te quedas?»
   // la description provisional («Tu habitación · Casa de Casal») pasa a la definitiva de la 002 §3.3 (CA-13)
   assert.match(html, /<meta name="description" content="Tenemos la habitación perfecta para ti\. [^"]+">/);
   assert.match(html, /<section class="portadilla oscura"[\s\S]*?<p class="eti">Habitaciones<\/p>\s*<h1 class="tit" id="portadilla-tit" data-partir>Tu <em>habitación<\/em><\/h1>/);
-  assert.match(html, /<figure class="portadilla__foto gable"><picture data-foto="hab-mouros">/);
+  assert.match(html, /<figure class="portadilla__foto gable"><picture data-foto="hab-piedra">/);   // ya no hab-mouros, que es la de Os Mouros (D-029)
   assert.match(html, /<section class="te-quedas clara"[\s\S]*?¿Te <em>quedas<\/em>\?[\s\S]*?href="tel:\+34698148323"[\s\S]*?<a class="btn btn--oro" href="\.\.\/#reserva">Ver disponibilidad<\/a>/);
   for (const nombre of Object.keys(BLOQUES)) assert.equal(bloque(html, nombre, 'tu-habitacion'), bloque(leer('index.html'), nombre, 'index.html'), nombre);
   assert.match(html, /<a href="\.\.\/tu-habitacion\/" aria-current="page">Habitaciones<\/a>/);
@@ -947,7 +951,7 @@ test('CA-15 · cada data-k del plano y de los dos lados tiene su zona en habitac
         assert.ok(x.nombre && typeof x.cama === 'string' && typeof x.frase === 'string', `${k}: nombre, cama y frase`);
         assert.ok(h.tipos[x.tipo], `${k}: el tipo ${x.tipo} está en «tipos» de habitaciones.json (003 §3.7)`);
         assert.ok(Number.isInteger(x.numero), `${k}: ${x.nombre} lleva su número`);
-        assert.ok(fotos.has(x.foto), `${k}: ${x.nombre} lleva una foto de fotos.json`);
+        assert.ok(x.foto === null || x.foto === undefined, `${k}: ${x.nombre} va sin foto en el plano (su foto está en /tu-habitacion/; ninguna foto se repite, D-029)`);
       }
     } else assert.ok(z.frase.trim() || z.foto, `${k}: una estancia lleva su frase o su foto`);
   }
@@ -966,19 +970,20 @@ test('CA-15 · cada data-k del plano y de los dos lados tiene su zona en habitac
   const d = datosHabs(html);
   assert.ok(d, 'falta <script id="datos-habitaciones">');
   assert.deepEqual(Object.keys(d.zonas).sort(), [...ks].sort());
-  assert.equal(d.zonas.comedor.anchos.length, 2);
+  assert.equal(d.zonas.pequena.anchos.length, 2);
   assert.ok(!('anchos' in d.zonas.casal), 'una zona sin foto no lleva anchos');
-  for (const x of d.zonas['arriba-camino'].habitaciones) assert.ok(x.anchos.length === 2 && x.alto > 0, `${x.nombre}: anchos y alto`);
+  for (const x of d.zonas['arriba-camino'].habitaciones) assert.ok(!('anchos' in x), `${x.nombre}: sin foto, sin anchos (D-029)`);
   assert.ok(!('_nota' in d), 'sin los comentarios');
   assert.equal(datosHabs(leer('tu-habitacion/index.html')), null, 'solo en la página que lleva el panel');
 });
 
-test('§3.4.4 · sin JavaScript la portada trae pintado el panel de las cuatro habitaciones del lado A, con su foto, su número y un «Ver fechas» por tipo, sin precio (con la 003)', () => {
+test('§3.4.4 · sin JavaScript la portada trae pintado el panel de las cuatro habitaciones del lado A, con su número (sin foto, D-029) y un «Ver fechas» por tipo, sin precio (con la 003)', () => {
   const [, k, ficha] = fichaDe(leer('index.html'));
   assert.equal(k, 'arriba-camino');
-  assert.doesNotMatch(ficha, /id="sp-foto"/, 'la zona no lleva foto: la lleva cada habitación');
+  assert.doesNotMatch(ficha, /id="sp-foto"/, 'la zona no lleva foto');
+  assert.doesNotMatch(ficha, /<img/, 'ni las habitaciones: sus fotos están en /tu-habitacion/ (D-029)');
   assert.match(ficha, /<h3 id="sp-nombre">Cuatro habitaciones<\/h3>/);
-  assert.match(ficha, /<ul class="seccion__habs seccion__habs--fotos"><li><img src="\.\/img\/fotos\/hab-encanto-480\.jpg" srcset="[^"]+" sizes="[^"]+" alt="" width="480" height="\d+" loading="lazy"><span class="seccion__n">21<\/span><b>El Encanto<\/b><\/li>/, 'cada habitación: foto, número y nombre');
+  assert.match(ficha, /<ul class="seccion__habs"><li><span class="seccion__n">21<\/span><b>El Encanto<\/b><\/li>/, 'cada habitación: número y nombre');
   assert.equal((ficha.match(/<li>/g) || []).length, 4);
   assert.match(ficha, /<div class="seccion__acc"><button type="button" class="btn btn--oro" data-tipo="confort">Ver fechas de Confort<\/button><button type="button" class="btn btn--oro" data-tipo="torre">Ver fechas de La Torre<\/button>$/);
   assert.doesNotMatch(ficha, /seccion__precio|€/, 'sin precio (003 §3.7)');
@@ -989,7 +994,7 @@ test('§3.4.4 · sin JavaScript la portada trae pintado el panel de las cuatro h
 });
 
 test('§3.4.4 · una zona con dos tipos saca un «Ver fechas» por tipo, sin precio; una parte del dibujo sin zona, un tipo que no está en «tipos» o una foto que no está en fotos.json rompen la construcción (con la 003)', () => {
-  const r = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones.push({ numero: 13, nombre: 'Os Mouros', tipo: 'clasica', foto: 'hab-mouros', cama: 'Cama de 1,50', frase: '' }); });
+  const r = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones.push({ numero: 13, nombre: 'Os Mouros', tipo: 'clasica', foto: null, cama: 'Cama de 1,50', frase: '' }); });
   assert.ok(r.ok, r.salida);
   const [, , ficha] = fichaDe(leer('index.html', r.dir));
   assert.equal((ficha.match(/<li>/g) || []).length, 5);
@@ -1012,10 +1017,10 @@ test('§9 · una zona sin habitaciones, frase ni foto enseña su título y «Pro
   const [, , ficha] = fichaDe(leer('index.html', r.dir));
   assert.match(ficha, /<h3 id="sp-nombre">Cuatro habitaciones<\/h3><p id="sp-texto">Pronto, con sus fotos<\/p>/);
   assert.doesNotMatch(ficha, /seccion__habs|seccion__acc/);
-  const conFoto = construirConHabs((h) => { const z = h.zonas['arriba-camino']; z.habitaciones = []; z.frase = ''; z.foto = 'comedor'; });
+  const conFoto = construirConHabs((h) => { const z = h.zonas['arriba-camino']; z.habitaciones = []; z.frase = ''; z.foto = FOTO_EJEMPLO; });
   assert.ok(conFoto.ok, conFoto.salida);
   const [, , ficha2] = fichaDe(leer('index.html', conFoto.dir));
-  assert.match(ficha2, /<img id="sp-foto" src="\.\/img\/fotos\/comedor-480\.jpg"/);
+  assert.match(ficha2, new RegExp(`<img id="sp-foto" src="\\./img/fotos/${FOTO_EJEMPLO}-\\d+\\.jpg"`));
   assert.doesNotMatch(ficha2, /Pronto, con sus fotos/);
   assert.match(leer('js/main.js'), /t\('Pronto, con sus fotos'\)/, 'el JS pinta lo mismo');
 });
@@ -1236,7 +1241,8 @@ test('CA-18 · opiniones: título «4,9 en Google», sin .op__notas ni citas de 
 
 // T13 · carrusel de estancias
 
-const ESTANCIAS = ['fachada', 'portada-galeria', 'chimenea', 'comedor', 'salon-abajo', 'roca'];
+// sin el salón con galería: ya sale en el carrusel de arriba (D-029)
+const ESTANCIAS = ['fachada', 'chimenea', 'comedor', 'salon-abajo', 'roca'];
 const carruselCasa = () => {
   const sec = /<section class="casa clara" id="casa"[\s\S]*?<\/section>/.exec(leer('index.html'))[0];
   const pista = /<div class="estancias__pista">([\s\S]*?)\n\s*<\/div>/.exec(sec);
@@ -1244,17 +1250,17 @@ const carruselCasa = () => {
   return { sec, figuras: [...pista[1].matchAll(/<figure class="estancias__foto[^"]*"[^>]*>([\s\S]*?)<\/figure>/g)].map((m) => m[1]) };
 };
 
-test('CA-14 · el carrusel de estancias tiene 6 <picture>, con pie y puntos en el HTML', () => {
+test('CA-14 · el carrusel de estancias tiene 5 <picture>, con pie y puntos en el HTML', () => {
   const { sec, figuras } = carruselCasa();
   assert.match(sec, /<p class="eti">La casa<\/p>\s*<h2 class="tit" id="casa-tit" data-partir>Así es <em>por dentro<\/em><\/h2>\s*<p class="entrada">Dentro hay un salón con galería/);
-  assert.equal(figuras.length, 6);
-  assert.deepEqual(figuras.map((f) => (/<picture data-foto="([^"]+)"/.exec(f) || [])[1]), ESTANCIAS, 'las seis, en el orden de §3.4.2');
+  assert.equal(figuras.length, 5);
+  assert.deepEqual(figuras.map((f) => (/<picture data-foto="([^"]+)"/.exec(f) || [])[1]), ESTANCIAS, 'las cinco, en el orden de §3.4.2');
   const pies = figuras.map((f) => (/<figcaption>([^<]+)<\/figcaption>/.exec(f) || [])[1]);
   assert.ok(pies.every(Boolean), 'cada foto con su pie');
   for (const f of figuras) assert.match(f, /<img [^>]*alt="[^"]+"/);
   // los puntos (uno por foto, con su nombre) y el pie que se anuncia vienen en el HTML
   const puntos = [.../<ol class="estancias__puntos" id="estancias-puntos"[^>]*>([\s\S]*?)<\/ol>/.exec(sec)[1].matchAll(/<button type="button" data-ir="(\d)" aria-label="([^"]+)"/g)];
-  assert.deepEqual(puntos.map((m) => +m[1]), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(puntos.map((m) => +m[1]), [0, 1, 2, 3, 4]);
   assert.deepEqual(puntos.map((m) => m[2]), pies);
   assert.match(sec, new RegExp(`<p class="estancias__pie" id="estancias-pie" aria-live="polite">${pies[0]}</p>`));
   assert.equal((sec.match(/class="estancias__btn" data-dir="-?1"/g) || []).length, 2, 'anterior y siguiente');
@@ -1315,7 +1321,7 @@ test('CA-16 · /pico-sacro-v2/ tiene las leyendas con su lista (con la 002: en e
   const ley = (/<div class="leyendas" data-revela>[\s\S]*?<p class="leyendas__subir">[\s\S]*?<\/p>/.exec(html) || [''])[0];
   assert.ok(ley, 'faltan las leyendas');
   // las dos fotos, la lista de pestañas y sus seis hojas con capitular (en el HTML desde la 002; comun.js solo las maneja) y «Subir»
-  assert.match(ley, /<picture data-foto="pico-capilla">[\s\S]*<picture data-foto="pico-paso">/);
+  assert.match(ley, /<picture data-foto="pico-capilla-cima">[\s\S]*<picture data-foto="pico-paso">/);   // pico-capilla sube a la cabecera (D-029)
   assert.match(ley, /<div class="leyendas__lista" role="tablist" aria-label="Leyendas del Pico Sacro" id="leyendas-lista">\s*(?:<button type="button" role="tab" [^>]*>[^<]+<\/button>\s*){6}<\/div>/);
   assert.match(ley, /<div class="leyendas__hoja" id="leyenda-0-hoja" role="tabpanel" aria-labelledby="leyenda-0" tabindex="0">\s*<span class="leyendas__cap" aria-hidden="true">L<\/span>/);
   assert.match(ley, /<b>Subir:<\/b> siete minutos en coche/);
@@ -2760,7 +2766,7 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
     assert.equal(k, 'arriba-camino');
     assert.doesNotMatch(ficha, /seccion__precio|€/, 'el panel sin precio');
     for (const tp of ['confort', 'torre']) assert.match(ficha, new RegExp(`<button type="button" class="btn btn--oro" data-tipo="${tp}">Ver fechas de ${escRe(tipos[tp].nombre)}</button>`));
-    const r = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones.push({ numero: 13, nombre: 'Os Mouros', tipo: 'clasica', foto: 'hab-mouros', cama: 'Cama de 1,50', frase: '' }); });
+    const r = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones.push({ numero: 13, nombre: 'Os Mouros', tipo: 'clasica', foto: null, cama: 'Cama de 1,50', frase: '' }); });
     assert.ok(r.ok, r.salida);
     const [, , dos] = fichaDe(leer('index.html', r.dir));
     for (const tp of ['confort', 'torre', 'clasica']) assert.match(dos, new RegExp(`data-tipo="${tp}">Ver fechas de ${escRe(tipos[tp].nombre)}</button>`), `un «Ver fechas» de ${tp}`);

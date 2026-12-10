@@ -19,15 +19,15 @@
     "terrcom": {
       "titulo": "Terraza común",
       "planta": "2 · Para todos los huéspedes",
-      "foto": "terraza-compartida",
-      "frase": "",
+      "foto": null,
+      "frase": "Con sombra, para tomar el desayuno al aire libre.",
       "habitaciones": [],
       "boton": null
     },
     "horreo": {
       "titulo": "El hórreo",
       "planta": "3 · De la antigua casa de labranza",
-      "foto": "horreo",
+      "foto": "casa-horreo",
       "frase": "",
       "habitaciones": [],
       "boton": null
@@ -35,7 +35,7 @@
     "pequena": {
       "titulo": "Casa Pequena do Casal",
       "planta": "4 · Casita aparte, para dos",
-      "foto": "pequena-cama",
+      "foto": "pequena-cama-lado",
       "frase": "Fue palomar, lagar, bodega y sala de juegos; hoy, una casita de 50 m² para dos. La cama de 1,60 duerme bajo la lareira, donde antes estaba el fuego. Cocina, suelo radiante y jardín propio con pérgola y barbacoa.",
       "habitaciones": [],
       "boton": { "texto": "Ver la Casa Pequena", "ir": "#pequena" }
@@ -43,8 +43,8 @@
     "pequena-terraza": {
       "titulo": "Terraza de la Casa Pequena",
       "planta": "Solo para la Casa Pequena",
-      "foto": "pergola",
-      "frase": "",
+      "foto": null,
+      "frase": "Su jardín propio, con pérgola y barbacoa.",
       "habitaciones": [],
       "boton": null
     },
@@ -91,7 +91,7 @@
     "parking": {
       "titulo": "Parking",
       "planta": "Junto a los invernaderos",
-      "foto": "aparcamiento",
+      "foto": null,
       "frase": "Aparcamiento gratuito, junto a la casa.",
       "habitaciones": [],
       "boton": null
@@ -107,15 +107,15 @@
     "piscina": {
       "titulo": "Piscina de agua salada",
       "planta": "Al final del camino",
-      "foto": "piscina",
-      "frase": "",
+      "foto": null,
+      "frase": "De agua salada, bajo los árboles.",
       "habitaciones": [],
       "boton": null
     },
     "comedor": {
       "titulo": "El comedor",
       "planta": "Lado del camino · hasta 30 personas",
-      "foto": "comedor",
+      "foto": null,
       "frase": "Se entra por la puerta de la escalinata, bajo el tejadillo. Tranquilo y amplio: aquí se sirve el desayuno casero, con pan de pueblo con tomate, bizcochos, queso de Arzúa, zumo recién exprimido y huevos de su corral.",
       "habitaciones": [],
       "boton": { "texto": "Ver el desayuno", "ir": "#mesa" }
@@ -126,10 +126,10 @@
       "foto": null,
       "frase": "Las tres ventanas de arriba de este lado son de tres de ellas; la cuarta da a la vuelta de la esquina.",
       "habitaciones": [
-        { "numero": 21, "nombre": "El Encanto", "tipo": "confort", "foto": "hab-encanto", "cama": "", "frase": "" },
-        { "numero": 22, "nombre": "La Torre", "tipo": "torre", "foto": "hab-torre-camas", "cama": "", "frase": "" },
-        { "numero": 23, "nombre": "El Régulo", "tipo": "confort", "foto": "hab-regulo", "cama": "", "frase": "" },
-        { "numero": 24, "nombre": "A Coruxa", "tipo": "confort", "foto": "hab-coruxa", "cama": "", "frase": "" }
+        { "numero": 21, "nombre": "El Encanto", "tipo": "confort", "foto": null, "cama": "", "frase": "" },
+        { "numero": 22, "nombre": "La Torre", "tipo": "torre", "foto": null, "cama": "", "frase": "" },
+        { "numero": 23, "nombre": "El Régulo", "tipo": "confort", "foto": null, "cama": "", "frase": "" },
+        { "numero": 24, "nombre": "A Coruxa", "tipo": "confort", "foto": null, "cama": "", "frase": "" }
       ],
       "boton": null
     },
@@ -139,9 +139,9 @@
       "foto": null,
       "frase": "",
       "habitaciones": [
-        { "numero": 11, "nombre": "El Peregrino", "tipo": "clasica", "foto": "hab-peregrino", "cama": "", "frase": "" },
-        { "numero": 12, "nombre": "Reina Lupa", "tipo": "clasica", "foto": "hab-reina-lupa", "cama": "", "frase": "" },
-        { "numero": 13, "nombre": "Os Mouros", "tipo": "clasica", "foto": "hab-mouros", "cama": "", "frase": "" }
+        { "numero": 11, "nombre": "El Peregrino", "tipo": "clasica", "foto": null, "cama": "", "frase": "" },
+        { "numero": 12, "nombre": "Reina Lupa", "tipo": "clasica", "foto": null, "cama": "", "frase": "" },
+        { "numero": 13, "nombre": "Os Mouros", "tipo": "clasica", "foto": null, "cama": "", "frase": "" }
       ],
       "boton": null
     },
@@ -151,8 +151,8 @@
       "foto": null,
       "frase": "La terraza de El Gigante ahora está cubierta y se sube a ella por la escalera de fuera.",
       "habitaciones": [
-        { "numero": 25, "nombre": "Pico Sacro", "tipo": "familiar", "foto": "hab-familiar", "cama": "", "frase": "" },
-        { "numero": 26, "nombre": "El Gigante", "tipo": "terraza", "foto": "hab-gigante", "cama": "", "frase": "" }
+        { "numero": 25, "nombre": "Pico Sacro", "tipo": "familiar", "foto": null, "cama": "", "frase": "" },
+        { "numero": 26, "nombre": "El Gigante", "tipo": "terraza", "foto": null, "cama": "", "frase": "" }
       ],
       "boton": null
     }

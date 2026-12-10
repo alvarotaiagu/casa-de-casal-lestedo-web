@@ -839,22 +839,6 @@
   "huella": "171c068df3cd"
  },
  {
-  "nombre": "servicios-casa",
-  "anchos": [
-   480,
-   800,
-   1200,
-   1600,
-   1682
-  ],
-  "ancho": 1682,
-  "alto": 1080,
-  "origen": "web/CASA-CAMINO-TURISMO-RURAL.jpg",
-  "ancho_origen": 1682,
-  "alto_origen": 1080,
-  "huella": "77f7cb003494"
- },
- {
   "nombre": "biblioteca",
   "anchos": [
    480,

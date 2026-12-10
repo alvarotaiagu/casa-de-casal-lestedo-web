@@ -27,11 +27,21 @@ def local(lat, lon):   # metros desde el centro: x hacia el este, z hacia el sur
 def altura(lat, lon):
     h, w = dem.shape
     return float(dem[int((N - lat) / (N - S) * h), int((lon - O) / (E - O) * w)])
+def desde_casa(lat, lon):   # distancia (km, gran círculo) y rumbo (grados desde el norte) desde la casa
+    f1, f2, dl = math.radians(42.80472), math.radians(lat), math.radians(lon + 8.46366)
+    h = math.sin((f2 - f1) / 2) ** 2 + math.cos(f1) * math.cos(f2) * math.sin(dl / 2) ** 2
+    km = 2 * 6371.0088 * math.asin(math.sqrt(h))
+    rumbo = math.degrees(math.atan2(math.sin(dl) * math.cos(f2), math.cos(f1) * math.sin(f2) - math.sin(f1) * math.cos(f2) * math.cos(dl))) % 360
+    return round(km, 1), round(rumbo, 1)
+# Santiago queda fuera del recorte (a unos 11 km): su punto sale de datos/alrededores.json, el mismo del mapa
+stgo = next(s for s in json.loads((R / 'datos/alrededores.json').read_text(encoding='utf-8'))['sitios'] if s['nombre'] == 'Santiago')
+km, rumbo = desde_casa(stgo['lat'], stgo['lon'])
 meta = {
     'caja': {'s': S, 'n': N, 'o': O, 'e': E}, 'ancho': round(ancho, 1), 'alto': round(alto, 1),
     'min': float(dem.min()), 'max': float(dem.max()),
     'casa': {'xz': local(42.80472, -8.46366), 'h': altura(42.80472, -8.46366)},
     'pico': {'xz': local(42.8072, -8.4469), 'h': 533.0},
+    'santiago': {'xz': local(stgo['lat'], stgo['lon']), 'km': km, 'rumbo': rumbo},
     'fuente': 'MDT05 y ortofoto PNOA © Instituto Geográfico Nacional (CC BY 4.0)',
 }
 (OUT / 'terreno.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')

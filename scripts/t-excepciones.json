@@ -82,6 +82,7 @@
       "pico__rotulo ",
       "rango",
       "revision",
+      "santiago",
       " seccion__habs--fotos",
       "sc",
       "sector",
@@ -265,6 +266,7 @@
       "smooth",
       "translate(${…} ${…})",
       "translate(${…}px, ${…}px) translate(-50%, -100%)",
+      "translate(${…}px, ${…}px) translate(${…}%, -100%)",
       "xMidYMid meet"
     ],
     "intl": [

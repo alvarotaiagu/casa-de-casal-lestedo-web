@@ -66,6 +66,23 @@ export async function montar(caja, { S, colores, lunaPath, movil, raiz = documen
   chincheta.add(punta, cabeza); chincheta.position.set(cx, yCasa, cz); chincheta.traverse((o) => { o.castShadow = true; });
   escena.add(chincheta);
 
+  /* Santiago, fuera del recorte: su punto real (datos/alrededores.json, vía terreno.json) y en él la silueta de la
+     catedral, como marca y no a escala (una torre de 75 m no se vería a 11 km); sin niebla, con el color de la bruma */
+  const [sx, sz] = meta.santiago.xz, ySant = yDe(260), altoSil = 760;
+  const catedral = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: lienzoTextura(256, (g, l) => {
+      g.fillStyle = '#fff'; g.beginPath();
+      // el Obradoiro de frente: dos torres con su chapitel, el cuerpo central y la cúpula detrás
+      const base = l - 8, torre = (x0) => { g.rect(x0, base - 150, 34, 150); g.moveTo(x0 + 2, base - 150); g.lineTo(x0 + 17, base - 226); g.lineTo(x0 + 32, base - 150); };
+      torre(70); torre(152);
+      g.rect(104, base - 112, 48, 112); g.moveTo(104, base - 112); g.lineTo(128, base - 142); g.lineTo(152, base - 112);
+      g.rect(40, base - 56, 176, 56);
+      g.fill();
+    }), fog: false, depthWrite: false, transparent: true, toneMapped: false,
+  }));
+  catedral.scale.set(altoSil, altoSil, 1); catedral.position.set(sx, ySant + altoSil / 2 - 20, sz);
+  escena.add(catedral);
+
   /* cielo: cúpula con degradado (los mismos colores que el dibujo) */
   const cielo = new THREE.Mesh(new THREE.SphereGeometry(20000, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, toneMapped: false,   // mismos colores que el dibujo, en sRGB
@@ -139,19 +156,29 @@ export async function montar(caja, { S, colores, lunaPath, movil, raiz = documen
   controles.target.copy(objetivo0);
   Object.assign(controles, { enableDamping: true, dampingFactor: 0.08, enablePan: false, minDistance: 700, maxDistance: 6500, maxPolarAngle: 1.42, rotateSpeed: 0.6, zoomSpeed: 0.8 });
 
-  /* rótulos en HTML sobre el lienzo */
+  /* rótulos en HTML sobre el lienzo; el de Santiago, si queda fuera de la vista, se pega al borde por el que queda */
+  const km = new Intl.NumberFormat(document.documentElement.lang || 'es', { maximumFractionDigits: 1 }).format(meta.santiago.km);
   const rotulos = [
     { txt: t('Casa de Casal'), p: new THREE.Vector3(cx, yCasa + 90, cz), clase: 'casa' },
     { txt: t('Pico Sacro · 533 m'), p: new THREE.Vector3(px, yPico + 60, pz), clase: '' },
-  ].map((r) => { const e = document.createElement('span'); e.className = 'pico__rotulo ' + r.clase; e.textContent = r.txt; caja.appendChild(e); return { ...r, e }; });
+    { txt: t('Santiago de Compostela · {km} km', { km }), p: new THREE.Vector3(sx, ySant + altoSil - 40, sz), clase: 'santiago', borde: true },
+  ].map((r) => { const e = document.createElement('span'); e.className = 'pico__rotulo ' + r.clase; e.textContent = r.txt; caja.appendChild(e); return { ...r, e, lado: 0 }; });
   const v = new THREE.Vector3();
+  const rumbo = (dx, dz) => Math.atan2(dx, -dz) / RAD;   // x hacia el este, z hacia el sur
   const colocarRotulos = () => {
     const w = lienzo.clientWidth, h = lienzo.clientHeight;
     rotulos.forEach((r) => {
       v.copy(r.p).project(cam);
-      const fuera = v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1;
-      r.e.hidden = fuera;
-      if (!fuera) r.e.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px) translate(-50%, -100%)`;
+      const fuera = v.z > 1 || Math.abs(v.x) > (r.borde ? 0.92 : 1.1) || Math.abs(v.y) > 1.1;
+      let lado = 0;   // −1: pegado a la izquierda; 1: a la derecha
+      if (r.borde && fuera) {   // a qué lado queda: el rumbo hacia él menos el rumbo al que mira la cámara
+        const d = ((rumbo(r.p.x - cam.position.x, r.p.z - cam.position.z) - rumbo(controles.target.x - cam.position.x, controles.target.z - cam.position.z)) % 360 + 540) % 360 - 180;
+        lado = d < 0 ? -1 : 1;
+      }
+      if (lado !== r.lado) { r.lado = lado; r.e.textContent = lado < 0 ? '← ' + r.txt : lado > 0 ? r.txt + ' →' : r.txt; }
+      r.e.hidden = fuera && !lado;
+      if (lado) r.e.style.transform = `translate(${lado < 0 ? 10 : w - 10}px, ${(h * 0.3).toFixed(1)}px) translate(${lado < 0 ? 0 : -100}%, -100%)`;
+      else if (!fuera) r.e.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px) translate(-50%, -100%)`;
     });
   };
 
@@ -175,6 +202,7 @@ export async function montar(caja, { S, colores, lunaPath, movil, raiz = documen
     const bruma = new THREE.Color(m).lerp(new THREE.Color(0x5f7a72), 0.5).lerp(new THREE.Color(b), 0.15);
     cielo.material.uniforms.cA.value.set(a); cielo.material.uniforms.cM.value.set(m); cielo.material.uniforms.cB.value.copy(bruma);
     escena.fog.color.copy(bruma); suelo.material.color.copy(bruma);
+    catedral.material.color.copy(bruma).multiplyScalar(0.7);   // una loma lejana más oscura que la bruma
     const dia = lim((s.alt + 4) / 14, 0, 1), noche = lim((-s.alt - 2) / 10, 0, 1);
     estado.noche = noche;
     const dS = dir(s.az, s.alt);
@@ -202,9 +230,39 @@ export async function montar(caja, { S, colores, lunaPath, movil, raiz = documen
     nubes.forEach((s, i) => { s.material.opacity = lim((nubesN / 100) * 1.1 - i / 40, 0, 0.9); s.material.color.setScalar(tono); });
     render();
   }
-  const volver = () => { cam.position.copy(camara0); controles.target.copy(objetivo0); controles.update(); render(); };
+  /* «Mirar a Santiago»: la cámara pasa por encima de la casa y mira al noroeste, con la casa delante y Santiago al fondo.
+     Gira alrededor (no en línea recta) y, si se pide menos movimiento, salta. */
+  const haciaS = new THREE.Vector3(sx - cx, 0, sz - cz).normalize();
+  const objetivoS = new THREE.Vector3(cx, yDe(300), cz).addScaledVector(haciaS, 1200);
+  const camaraS = new THREE.Vector3(cx, yCasa, cz).addScaledVector(haciaS, movil ? -1500 : -2100).add(new THREE.Vector3(0, movil ? 420 : 480, 0));
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  let viaje = 0;
+  const parar = () => { cancelAnimationFrame(viaje); viaje = 0; };
+  controles.addEventListener('start', parar);
+  const ir = (camara, objetivo) => {
+    parar();
+    if (quieto.matches) { cam.position.copy(camara); controles.target.copy(objetivo); controles.update(); render(); return; }
+    const o0 = controles.target.clone(), s0 = new THREE.Spherical().setFromVector3(cam.position.clone().sub(o0));
+    const s1 = new THREE.Spherical().setFromVector3(camara.clone().sub(objetivo));
+    const dTheta = ((s1.theta - s0.theta) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;   // por el lado corto
+    const t0 = performance.now(), dura = 1100, sph = new THREE.Spherical();
+    const paso = (ahora) => {
+      const k = Math.min(1, (ahora - t0) / dura), e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+      controles.target.lerpVectors(o0, objetivo, e);
+      sph.set(s0.radius + (s1.radius - s0.radius) * e, s0.phi + (s1.phi - s0.phi) * e, s0.theta + dTheta * e);
+      cam.position.setFromSpherical(sph).add(controles.target);
+      controles.update(); render();
+      viaje = k < 1 ? requestAnimationFrame(paso) : 0;
+    };
+    viaje = requestAnimationFrame(paso);
+  };
+  const mirarSantiago = () => ir(camaraS, objetivoS);
+  const santiago = rotulos.find((r) => r.borde).e;
+  santiago.setAttribute('aria-hidden', 'true');   // para el teclado y los lectores está el botón «Mirar a Santiago»
+  santiago.addEventListener('click', mirarSantiago);
+  const volver = () => { parar(); cam.position.copy(camara0); controles.target.copy(objetivo0); controles.update(); render(); };
   const activar = (si) => { controles.enableZoom = si; lienzo.style.touchAction = si ? 'none' : 'pan-y'; controles.enabled = si || !movil; };
   activar(false);
   medir();
-  return { actualizar, nubes: pintarNubes, volver, activar, estado: () => estado, fuente: meta.fuente };
+  return { actualizar, nubes: pintarNubes, volver, mirarSantiago, activar, estado: () => estado, fuente: meta.fuente };
 }

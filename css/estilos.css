@@ -526,6 +526,7 @@ html.densidad-sobria #sp-foto { clip-path: none; }
 .pico__lienzo:active { cursor: grabbing; }
 .pico__rotulo { position: absolute; left: 0; top: 0; pointer-events: none; font: 600 12px/1.2 var(--letra); color: var(--cal); background: rgba(18, 26, 36, .72); padding: 4px 8px; white-space: nowrap; }
 .pico__rotulo.casa { background: var(--oro-claro); color: var(--noche); }
+.pico__rotulo.santiago { pointer-events: auto; cursor: pointer; background: rgba(18, 26, 36, .86); box-shadow: inset 3px 0 0 var(--oro-claro); }
 .pico__mando3d:not([hidden]) { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .pico__pista { font-size: .85rem; color: #4e5b54; }
 .pico__vista:not(.con-3d) .pico__lienzo, .pico__vista:not(.con-3d) .pico__rotulo { display: none; }

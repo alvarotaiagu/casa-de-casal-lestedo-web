@@ -184,6 +184,8 @@
     // puntos cardinales, sobre la tierra
     const card = svgEl(svg, 'g', { 'font-family': 'Hanken Grotesk, sans-serif', 'font-size': 12, 'font-weight': 600, fill: '#c9d2d6', 'text-anchor': 'middle', 'letter-spacing': '.1em', 'aria-hidden': 'true' });
     [[t('E'), 90], [t('SE'), 135], [t('S'), 180], [t('SO'), 225], [t('O'), 270]].forEach(([x, a]) => svgEl(card, 'text', { x: f(xRumbo(a)), y: 330 }, x));
+    // Santiago, a 321,5° (datos/alrededores.json): justo pasado el borde derecho de la panorámica (315°), la flecha lo señala
+    svgEl(card, 'text', { x: 792, y: 312, 'text-anchor': 'end' }, t('Santiago de Compostela') + ' →');
 
     /* el cielo de ahora en Lestedo: luz según la altura real del sol, sol y luna en su sitio real, estrellas de noche */
     const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -300,14 +302,15 @@
           pista.textContent = pistas(false);
           girar.addEventListener('click', () => { const si = girar.getAttribute('aria-pressed') !== 'true'; girar.setAttribute('aria-pressed', String(si)); girar.textContent = si ? t('Listo') : t('Girar el monte'); t3.activar(si); pista.textContent = pistas(si); });
           $('#pico-volver').addEventListener('click', () => t3.volver());
+          $('#pico-santiago').addEventListener('click', () => t3.mirarSantiago());
           // 2D ↔ 3D: el dibujo enseña el arco del sol de hoy y los puntos cardinales; el 3D, el terreno real
-          const modo = $('#pico-modo'), volverB = $('#pico-volver'), fuente3d = $('#pico-fuente3d');
+          const modo = $('#pico-modo'), volverB = $('#pico-volver'), santiagoB = $('#pico-santiago'), fuente3d = $('#pico-fuente3d');
           modo.addEventListener('click', () => {
             const dibujo = vista.classList.contains('con-3d');   // si ahora se ve el 3D, se pasa al dibujo
             vista.classList.toggle('con-3d', !dibujo);
             modo.setAttribute('aria-pressed', String(dibujo));
             modo.textContent = dibujo ? t('Ver en 3D') : t('Ver el dibujo');
-            girar.hidden = fino || dibujo; volverB.hidden = fuente3d.hidden = dibujo;
+            girar.hidden = fino || dibujo; volverB.hidden = santiagoB.hidden = fuente3d.hidden = dibujo;
             if (dibujo && girar.getAttribute('aria-pressed') === 'true') girar.click();
             pista.textContent = dibujo ? t('El dibujo: el camino del sol de hoy, de este a oeste.') : pistas(false);
             if (!dibujo) t3.actualizar(new Date());

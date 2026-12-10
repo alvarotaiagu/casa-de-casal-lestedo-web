@@ -1302,7 +1302,7 @@ test('CA-16 · el Pico de la portada tiene «Saber más» a pico-sacro-v2/ y no 
   assert.ok(!clasesDe(leer('index.html')).some((c) => c.startsWith('leyendas')), 'la portada tiene .leyendas');
   assert.doesNotMatch(pico, /Subir:/);
   // entradilla literal de §3.4.9; escena, 3D, tiempo y sol, como estaban
-  assert.match(pico, /<p class="suave">A 1,4 km de la casa y 278 metros por encima\. El dibujo es el cielo de ahora mismo, visto desde la casa\.<\/p>/);
+  assert.match(pico, /<p class="suave">A 1,4 km de la casa y 278 metros por encima; Santiago, a 15 minutos en coche hacia el noroeste\. El dibujo es el cielo de ahora mismo, visto desde la casa\.<\/p>/);
   for (const id of ['pico-dibujo', 'pico-vista', 'pico-mando3d', 'pico-dato', 'pico-hora', 'pico-refran']) assert.match(pico, new RegExp(`id="${id}"`), `falta #${id}`);
   assert.match(leer('js/main.js'), /import\('\.\/pico3d\.js'\)/, 'el 3D sigue en la portada');
 });

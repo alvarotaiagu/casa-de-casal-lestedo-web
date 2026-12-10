@@ -23,5 +23,13 @@
   ],
   "h": 533.0
  },
+ "santiago": {
+  "xz": [
+   -7420.6,
+   -8256.9
+  ],
+  "km": 10.8,
+  "rumbo": 321.5
+ },
  "fuente": "MDT05 y ortofoto PNOA © Instituto Geográfico Nacional (CC BY 4.0)"
 }

@@ -62,6 +62,21 @@
   "huella": "0bc5876d5fbc"
  },
  {
+  "nombre": "portada-porche",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "ancho": 1600,
+  "alto": 1200,
+  "origen": "patricia/2026-12-10-porche-horno-parra.jpg",
+  "ancho_origen": 1600,
+  "alto_origen": 1200,
+  "huella": "6ad6879bb26b"
+ },
+ {
   "nombre": "fachada",
   "anchos": [
    480,

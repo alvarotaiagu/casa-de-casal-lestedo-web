@@ -3,6 +3,7 @@
  {"nombre":"portada-pico","ruta":"booking/389972159.jpg","sat":0.88},
  {"nombre":"portada-galeria","ruta":"web/Salon-con-galeria-vistas-valle-Ulla-scaled.jpg","sat":0.9},
  {"nombre":"portada-estanque","ruta":"web/20180614_1744582.jpg","sat":0.86},
+ {"nombre":"portada-porche","ruta":"patricia/2026-12-10-porche-horno-parra.jpg","sat":0.9},
  {"nombre":"fachada","ruta":"web/Casa-de-Casal-Fachada-principa.jpg","sat":0.9},
  {"nombre":"casa-escalera","ruta":"web/20180529_211851.jpg","sat":0.88},
  {"nombre":"horreo","ruta":"web/Casa-de-Casal-Turismo-rural-con-encanto.jpg","sat":0.78,"claro":0.98},
@@ -49,7 +50,8 @@
  {"nombre":"hab-coruxa","ruta":"web/Detalle-ventana-Habitacion-A-Coruxa-scaled.jpg","sat":0.9},
  {"nombre":"hab-regulo","ruta":"web/Habitacion-doble-el-Regulo.-Servicio-de-habitaciones-Casa-de-Casal.jpg","sat":0.9},
  {"nombre":"hab-encanto","ruta":"web/Detalle-toallas-bordadas-habitacion-El-Encanto.jpg","sat":0.9},
- {"nombre":"hab-peregrino","ruta":"web/Habitacion-Peregrino-Via-de-la-Plata-scaled.jpg","sat":0.9},
+ {"nombre":"hab-peregrino","ruta":"web/Habitacion-Peregrino-Via-de-la-Plata-scaled.jpg","sat":0.9}
+,
  {"nombre":"servicios-casa","ruta":"web/CASA-CAMINO-TURISMO-RURAL.jpg","sat":0.9},
  {"nombre":"biblioteca","ruta":"web/064-Large.jpg","sat":0.9},
  {"nombre":"sorprender","ruta":"web/Detalle-romantico-en-habitacion-A-Coruxa.jpg","sat":0.9},

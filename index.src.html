@@ -72,9 +72,10 @@
       <div class="gablete__pista" id="gablete-pista">
         <!-- la primera ya viene con «on»: se ve en cuanto llega, sin esperar al JS (es la foto del LCP) y también sin JavaScript -->
         <figure class="gablete__foto on" data-i="0"><img data-foto="portada-casa" alt="La casa de piedra al fondo del prado, entre árboles" fetchpriority="high" loading="eager" sizes="(max-width: 899px) 66vw, 56vw"><figcaption>La casa, desde el prado</figcaption></figure>
-        <figure class="gablete__foto" data-i="1"><img data-foto="portada-pico" alt="La casa entre árboles con el Pico Sacro detrás" sizes="(max-width: 899px) 100vw, 56vw"><figcaption>El Pico Sacro, a 1,4 km</figcaption></figure>
-        <figure class="gablete__foto" data-i="2"><img data-foto="portada-galeria" alt="Desayuno en bandeja en el salón con galería, con el valle detrás" sizes="(max-width: 899px) 100vw, 56vw"><figcaption>El salón con galería, al valle del Ulla</figcaption></figure>
-        <figure class="gablete__foto" data-i="3"><img data-foto="portada-estanque" alt="El estanque de la finca con la casa al fondo" sizes="(max-width: 899px) 100vw, 56vw"><figcaption>El estanque de manantial</figcaption></figure>
+        <figure class="gablete__foto" data-i="1"><img data-foto="portada-porche" alt="El porche de madera con horno y mesa de piedra, bajo la parra, con la casa al fondo" sizes="(max-width: 899px) 100vw, 56vw"><figcaption>El porche, bajo la parra</figcaption></figure>
+        <figure class="gablete__foto" data-i="2"><img data-foto="portada-pico" alt="La casa entre árboles con el Pico Sacro detrás" sizes="(max-width: 899px) 100vw, 56vw"><figcaption>El Pico Sacro, a 1,4 km</figcaption></figure>
+        <figure class="gablete__foto" data-i="3"><img data-foto="portada-galeria" alt="Desayuno en bandeja en el salón con galería, con el valle detrás" sizes="(max-width: 899px) 100vw, 56vw"><figcaption>El salón con galería, al valle del Ulla</figcaption></figure>
+        <figure class="gablete__foto" data-i="4"><img data-foto="portada-estanque" alt="El estanque de la finca con la casa al fondo" sizes="(max-width: 899px) 100vw, 56vw"><figcaption>El estanque de manantial</figcaption></figure>
       </div>
       <svg class="gablete__tejado" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M1 29 L50 2 L99 29" pathLength="1"/></svg>
     </div>
@@ -82,9 +83,10 @@
       <button type="button" class="gablete__btn" data-dir="-1" aria-label="Foto anterior">‹</button>
       <ol class="gablete__puntos" id="gablete-puntos" aria-label="Fotos">
         <li><button type="button" data-ir="0" aria-label="La casa, desde el prado" aria-current="true"></button></li>
-        <li><button type="button" data-ir="1" aria-label="El Pico Sacro"></button></li>
-        <li><button type="button" data-ir="2" aria-label="El salón con galería"></button></li>
-        <li><button type="button" data-ir="3" aria-label="El estanque"></button></li>
+        <li><button type="button" data-ir="1" aria-label="El porche"></button></li>
+        <li><button type="button" data-ir="2" aria-label="El Pico Sacro"></button></li>
+        <li><button type="button" data-ir="3" aria-label="El salón con galería"></button></li>
+        <li><button type="button" data-ir="4" aria-label="El estanque"></button></li>
       </ol>
       <button type="button" class="gablete__btn" data-dir="1" aria-label="Foto siguiente">›</button>
       <p class="gablete__pie" id="gablete-pie" aria-live="polite">La casa, desde el prado</p>
@@ -98,7 +100,7 @@
     <header class="sec-cab">
       <p class="eti">La casa</p>
       <h2 class="tit" id="casa-tit" data-partir>Así es <em>por dentro</em></h2>
-      <p class="entrada">Dentro hay un salón con galería que mira al valle del Ulla, un salón de abajo para juegos y sobremesas, el recibidor con la chimenea, un comedor para treinta y una biblioteca. Y una estancia que no tiene ninguna otra casa: su suelo es la propia peña sobre la que se levantó.</p>
+      <p class="entrada">Dentro hay un salón con galería que mira al valle del Ulla, un salón de abajo para juegos y sobremesas, el recibidor con la chimenea y un comedor para treinta.</p>
     </header>
     <!-- carrusel de las siete estancias (spec 001 §3.4.2): el componente de comun.js. Solo la
          primera foto se descarga al cargar. Sin JavaScript, una fila con scroll lateral y su pie bajo cada foto -->

@@ -13,7 +13,8 @@
   "origen": "web/Vistas-de-Casa-de-Casal-desde-parking-gratuito.jpg",
   "ancho_origen": 2500,
   "alto_origen": 1875,
-  "huella": "837ab1557f24"
+  "huella": "837ab1557f24",
+  "vista": "867224f609ee89ee8cbe00b743338771dae9646de2860be202fb04fb11813b91"
  },
  {
   "nombre": "portada-pico",
@@ -28,7 +29,8 @@
   "origen": "booking/389972159.jpg",
   "ancho_origen": 1280,
   "alto_origen": 853,
-  "huella": "fe021354afea"
+  "huella": "fe021354afea",
+  "vista": "00090005000d007301f00fb0be67c1d9c35b8f8e1f8f73b763d6cd94c9290aec"
  },
  {
   "nombre": "portada-galeria",
@@ -44,7 +46,8 @@
   "origen": "web/Salon-con-galeria-vistas-valle-Ulla-scaled.jpg",
   "ancho_origen": 2560,
   "alto_origen": 1707,
-  "huella": "3567c1cfd98f"
+  "huella": "3567c1cfd98f",
+  "vista": "6736c13225333137b537b537353337f173f3c7d21f171f0f270f2d9b1d0f580d"
  },
  {
   "nombre": "portada-estanque",
@@ -59,7 +62,8 @@
   "origen": "web/20180614_1744582.jpg",
   "ancho_origen": 1400,
   "alto_origen": 788,
-  "huella": "0bc5876d5fbc"
+  "huella": "0bc5876d5fbc",
+  "vista": "dfbbced246536513c598c5d096d986c994cb848e1ee61c333c527c769a3798cd"
  },
  {
   "nombre": "portada-porche",
@@ -74,7 +78,8 @@
   "origen": "patricia/2026-12-10-porche-horno-parra.jpg",
   "ancho_origen": 1600,
   "alto_origen": 1200,
-  "huella": "6ad6879bb26b"
+  "huella": "6ad6879bb26b",
+  "vista": "c3afd1ea11d153d3c1dee9f04bed52bcd1f111d222de9ce738d306d39cb923a8"
  },
  {
   "nombre": "fachada",
@@ -88,7 +93,8 @@
   "origen": "web/Casa-de-Casal-Fachada-principa.jpg",
   "ancho_origen": 1024,
   "alto_origen": 576,
-  "huella": "5b1329bdb9d3"
+  "huella": "5b1329bdb9d3",
+  "vista": "612d5c4fa42f2d9f6d4f6c372c1b2e1d03978e378e262f264e266e525acfaf4b"
  },
  {
   "nombre": "casa-escalera",
@@ -103,7 +109,8 @@
   "origen": "web/20180529_211851.jpg",
   "ancho_origen": 1440,
   "alto_origen": 1080,
-  "huella": "4d57844a9ad3"
+  "huella": "4d57844a9ad3",
+  "vista": "c099827384b0e7b3837783ef09f619b509995d89cfb84b7d31b36c36e72c718c"
  },
  {
   "nombre": "horreo",
@@ -119,7 +126,8 @@
   "origen": "web/Casa-de-Casal-Turismo-rural-con-encanto.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1056,
-  "huella": "18e40a1be28b"
+  "huella": "18e40a1be28b",
+  "vista": "1a4c1a1c5f3433242d3ca73a1adc5a8d468dc52c652c3c9c0c7683f21ad81bf6"
  },
  {
   "nombre": "roca",
@@ -135,7 +143,8 @@
   "origen": "web/040-Large.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "b4df677c1423"
+  "huella": "b4df677c1423",
+  "vista": "838d338d538551e1c1b082b88238c21bc217934c90398c0786330017101f113f"
  },
  {
   "nombre": "chimenea",
@@ -151,7 +160,8 @@
   "origen": "web/034.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "4cd0054ad369"
+  "huella": "4cd0054ad369",
+  "vista": "9957199e2cb82c393439d938d93b66696769673b671b679f638f638b63070387"
  },
  {
   "nombre": "salon-abajo",
@@ -167,7 +177,8 @@
   "origen": "web/Salon-inferior-con-televisor.jpg",
   "ancho_origen": 2502,
   "alto_origen": 1881,
-  "huella": "bfa5670f0db4"
+  "huella": "bfa5670f0db4",
+  "vista": "30f6476e4f1d07be87260723478367912693a59390de83fa460e4c9c48fc04ac"
  },
  {
   "nombre": "lectura",
@@ -183,7 +194,8 @@
   "origen": "web/Luminoso-salon-de-lectura-en-Casa-de-Casal.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "136859a0993c"
+  "huella": "136859a0993c",
+  "vista": "0b7f063f0f3f193f1b3f0b3e099338cb13cf8b8bcac98b70093e0d3f092d093d"
  },
  {
   "nombre": "comedor",
@@ -199,7 +211,8 @@
   "origen": "patricia/2026-11-18-comedor.jpg",
   "ancho_origen": 3000,
   "alto_origen": 2000,
-  "huella": "3e34c27c23d9"
+  "huella": "3e34c27c23d9",
+  "vista": "36c352a148e98cdccfd86fe16ba5696569a56daf6f8f44c3d86bc959666da567"
  },
  {
   "nombre": "desayuno",
@@ -215,7 +228,8 @@
   "origen": "web/Desayuno-casero-Casa-de-Casal-scaled.jpg",
   "ancho_origen": 2560,
   "alto_origen": 1706,
-  "huella": "6ad788a1fe63"
+  "huella": "6ad788a1fe63",
+  "vista": "036a0b6a0b780a74883121be05fec76f0a4e28cc65b8bbb61b1d073b00ee001c"
  },
  {
   "nombre": "desayuno-fuera",
@@ -230,7 +244,8 @@
   "origen": "booking/468261549.jpg",
   "ancho_origen": 1280,
   "alto_origen": 853,
-  "huella": "99a0ab868bb1"
+  "huella": "99a0ab868bb1",
+  "vista": "39be29ac2960b2e0b664a66604610c9544324e634d24c178922a86b3321d3619"
  },
  {
   "nombre": "cena",
@@ -246,7 +261,8 @@
   "origen": "web/Cena-casera-Casa-de-Casal-cerca-chimenea.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "3e13a6a27cf2"
+  "huella": "3e13a6a27cf2",
+  "vista": "864006420ec30e4b0e6684780b104d944e645b29e66f805e07e1196330f92075"
  },
  {
   "nombre": "piscina",
@@ -262,7 +278,8 @@
   "origen": "web/20211112_151158.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "c8d8698822ed"
+  "huella": "c8d8698822ed",
+  "vista": "cff67fb66f3e1cfeba75a62624ae731a04f9193f71673c660e6e13ce09f6097c"
  },
  {
   "nombre": "pergola",
@@ -278,7 +295,8 @@
   "origen": "web/CasadeCasal_julio2022_XH1S9707cXaimeCortizo-scaled.jpg",
   "ancho_origen": 2560,
   "alto_origen": 1707,
-  "huella": "23eb8ce48da0"
+  "huella": "23eb8ce48da0",
+  "vista": "729f7183c371eff3f9a3f9e15fb373eb63ed50ed66f746bd47ac83ed787f5607"
  },
  {
   "nombre": "glicinia",
@@ -292,7 +310,8 @@
   "origen": "booking/4929890.jpg",
   "ancho_origen": 1200,
   "alto_origen": 900,
-  "huella": "e570de91436f"
+  "huella": "e570de91436f",
+  "vista": "ced703cf83db41b9c99b093d9f7d1e732f3b8e1fcb090df13efb109f0123008a"
  },
  {
   "nombre": "estanque",
@@ -307,7 +326,8 @@
   "origen": "booking/7287258.jpg",
   "ancho_origen": 1280,
   "alto_origen": 853,
-  "huella": "e18509ece120"
+  "huella": "e18509ece120",
+  "vista": "21b901da0b3193cbc4db4d9b495b08770b4f095f00fb00ff00bf00db137708ee"
  },
  {
   "nombre": "fresas",
@@ -322,7 +342,8 @@
   "origen": "web/Fresas-recien-recogidas-del-huerto.jpg",
   "ancho_origen": 1280,
   "alto_origen": 853,
-  "huella": "d94cfa84d667"
+  "huella": "d94cfa84d667",
+  "vista": "23e6729e3a9831e871e479ec7be2dbd399cff9ce39cff1cfb0964e76632531e0"
  },
  {
   "nombre": "pequena-fuera",
@@ -338,7 +359,8 @@
   "origen": "web/Exterior-Casa-Pequena-do-Casal-1-scaled.jpg",
   "ancho_origen": 2560,
   "alto_origen": 2560,
-  "huella": "5746759286b2"
+  "huella": "5746759286b2",
+  "vista": "b9229d222643d713565ac2fe61790bf98192b167a625e03744930999391c338c"
  },
  {
   "nombre": "pequena-cama",
@@ -352,7 +374,8 @@
   "origen": "web/20211114_155017-1.jpg",
   "ancho_origen": 1080,
   "alto_origen": 1080,
-  "huella": "1b96eca53fa6"
+  "huella": "1b96eca53fa6",
+  "vista": "4f70c5cfe33f38b7479b99cb90fd93cf91db9d9b9e37913ee18ec1e641fb61b7"
  },
  {
   "nombre": "pequena-puerta",
@@ -367,7 +390,8 @@
   "origen": "patricia/2026-11-16-casa-pequena-puerta.jpg",
   "ancho_origen": 1530,
   "alto_origen": 1530,
-  "huella": "afea0c8ccd00"
+  "huella": "afea0c8ccd00",
+  "vista": "30baa5b1beb32ad22a763076327332733633223332e322252a23326366210bb1"
  },
  {
   "nombre": "pequena-cama-frente",
@@ -381,7 +405,8 @@
   "origen": "web/20211114_155123.jpg",
   "ancho_origen": 1080,
   "alto_origen": 1080,
-  "huella": "492995abd8b4"
+  "huella": "492995abd8b4",
+  "vista": "c0a0767c37598f87c69ee2dec17cc61c671aa71a275a8a6c18c623fbd3fde7f9"
  },
  {
   "nombre": "pequena-salon",
@@ -395,7 +420,8 @@
   "origen": "web/20211114_155512.jpg",
   "ancho_origen": 1080,
   "alto_origen": 1080,
-  "huella": "35d578f161b2"
+  "huella": "35d578f161b2",
+  "vista": "3f9019be5b37fa4ffc33b7238da3ce2776a79d9b9f05195261b27d87f4347636"
  },
  {
   "nombre": "pequena-cocina-barra",
@@ -409,7 +435,8 @@
   "origen": "web/20211114_155549.jpg",
   "ancho_origen": 1080,
   "alto_origen": 1080,
-  "huella": "b6dbc1c4adfd"
+  "huella": "b6dbc1c4adfd",
+  "vista": "7a1c00b3a0248a5a82c04698c4d284c122e271e311a315e221e23e70207c4346"
  },
  {
   "nombre": "pequena-sofa",
@@ -423,7 +450,8 @@
   "origen": "web/20211114_155630.jpg",
   "ancho_origen": 1080,
   "alto_origen": 1080,
-  "huella": "75bb3d792243"
+  "huella": "75bb3d792243",
+  "vista": "f03ef136f132b3263938b632b336713e414f06922e184c59edb0a9f1a9ac4e27"
  },
  {
   "nombre": "piscina-abeto",
@@ -436,7 +464,8 @@
   "origen": "patricia/2026-12-10-piscina-abeto.jpg",
   "ancho_origen": 768,
   "alto_origen": 1376,
-  "huella": "9f2928825a1a"
+  "huella": "9f2928825a1a",
+  "vista": "e705e509c8988e601e4810c891b8ec716c43008c2c091b747278e47275c48b90"
  },
  {
   "nombre": "pico-niebla",
@@ -450,7 +479,8 @@
   "origen": "patricia/2026-12-10-pico-niebla.jpg",
   "ancho_origen": 1200,
   "alto_origen": 900,
-  "huella": "25e9607354ec"
+  "huella": "25e9607354ec",
+  "vista": "0e1cc10cc828c416f70a74c87b048b64918e78e340f0276c326d21ceb4eef7b1"
  },
  {
   "nombre": "desayuno-bandeja",
@@ -465,7 +495,8 @@
   "origen": "booking/7287200.jpg",
   "ancho_origen": 1280,
   "alto_origen": 853,
-  "huella": "61aa3ec8b4bb"
+  "huella": "61aa3ec8b4bb",
+  "vista": "6736c13327333137b537b537353337f173f3c7d21f171f0f270f2d9b1d0f580d"
  },
  {
   "nombre": "salon-planta-baja",
@@ -481,7 +512,8 @@
   "origen": "web/052-Large.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "5b177308b23b"
+  "huella": "5b177308b23b",
+  "vista": "58555e375bfc7bcc55cc17cd55cd34dc190d1b8d127d58f5c8f518cd1ca71927"
  },
  {
   "nombre": "ninos-microondas",
@@ -497,7 +529,8 @@
   "origen": "web/002.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "816329d15bdf"
+  "huella": "816329d15bdf",
+  "vista": "167613b413b613b313b153d94e594e4c4604475946594c493acb658b15072906"
  },
  {
   "nombre": "pico-capilla",
@@ -512,7 +545,8 @@
   "origen": "web/Pico-Sacro-2.jpg",
   "ancho_origen": 1444,
   "alto_origen": 1080,
-  "huella": "eab11bd8986a"
+  "huella": "eab11bd8986a",
+  "vista": "a2272cc71273360b5fc53963f531d8e8e1b8673287c7bbd2ab191a1aa313a6b3"
  },
  {
   "nombre": "pico-paso",
@@ -526,7 +560,8 @@
   "origen": "web/Paso-de-la-Reina-Pico-Sacro.jpg",
   "ancho_origen": 1080,
   "alto_origen": 1080,
-  "huella": "dae5d79bf56d"
+  "huella": "dae5d79bf56d",
+  "vista": "4cfd6cb3ee73f66db26c326c5e4b4f331d371f279b269853f0cbc1c320fb501f"
  },
  {
   "nombre": "hab-torre",
@@ -539,7 +574,8 @@
   "origen": "booking/139169988.jpg",
   "ancho_origen": 675,
   "alto_origen": 900,
-  "huella": "796f7a56379a"
+  "huella": "796f7a56379a",
+  "vista": "003f334312d14a994ad949e56ce16af16cb34db3cce1ccf3c4c264e244d30412"
  },
  {
   "nombre": "hab-terraza",
@@ -553,7 +589,8 @@
   "origen": "booking/259645083.jpg",
   "ancho_origen": 900,
   "alto_origen": 900,
-  "huella": "83de922c04d5"
+  "huella": "83de922c04d5",
+  "vista": "24b78c6ecf489998f488ec826d06dac4d107d00b74cb6c72c83ec94e9c1bcc3e"
  },
  {
   "nombre": "hab-familiar",
@@ -569,7 +606,8 @@
   "origen": "patricia/2026-11-18-hab-25-pico-sacro.jpg",
   "ancho_origen": 2300,
   "alto_origen": 1725,
-  "huella": "42cbbe9e75f5"
+  "huella": "42cbbe9e75f5",
+  "vista": "d31953315971d8f1d941d861d861d161707f727f7247321cb31e610961853483"
  },
  {
   "nombre": "hab-confort",
@@ -585,7 +623,8 @@
   "origen": "web/089-Large.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "5de5dccf36a3"
+  "huella": "5de5dccf36a3",
+  "vista": "0e13c303d083d401d403d413d430d470d4f0d59cdc2ee05ba76d25ffe46fc23f"
  },
  {
   "nombre": "hab-clasica",
@@ -601,7 +640,8 @@
   "origen": "patricia/2026-11-18-hab-13-os-mouros.jpg",
   "ancho_origen": 2992,
   "alto_origen": 2992,
-  "huella": "3969f7d4d594"
+  "huella": "3969f7d4d594",
+  "vista": "388b9990cd24758d399158a31c0b5c09d819d9c6d1e35236cb02da449fc407f9"
  },
  {
   "nombre": "hab-torre-camas",
@@ -615,7 +655,8 @@
   "origen": "patricia/2026-11-18-hab-22-la-torre.jpg",
   "ancho_origen": 900,
   "alto_origen": 600,
-  "huella": "f8a9733e9df3"
+  "huella": "f8a9733e9df3",
+  "vista": "3c072e0b2c072c272c272c2f2c273667164764c34a6330cf30d3998f38631e0b"
  },
  {
   "nombre": "hab-reina-lupa",
@@ -628,7 +669,8 @@
   "origen": "patricia/2026-12-10-hab-12-reina-lupa.jpg",
   "ancho_origen": 768,
   "alto_origen": 1376,
-  "huella": "ab706dc07127"
+  "huella": "ab706dc07127",
+  "vista": "c1c3830e8878c303cae3099818b800f83451b615a39003c001f801fe01ff048f"
  },
  {
   "nombre": "hab-gigante",
@@ -644,7 +686,8 @@
   "origen": "patricia/2026-11-18-hab-26-el-gigante.jpg",
   "ancho_origen": 2500,
   "alto_origen": 1875,
-  "huella": "d0aefb00ed7a"
+  "huella": "d0aefb00ed7a",
+  "vista": "e17b7172b1e4e7e4a1f4b7e4f5f4f1e4b0f0b0e0b8c098f0209860d860c46066"
  },
  {
   "nombre": "desayuno-pizarra",
@@ -660,7 +703,8 @@
   "origen": "patricia/2026-11-18-desayuno-pizarra.jpg",
   "ancho_origen": 3000,
   "alto_origen": 2000,
-  "huella": "b5889fa417f0"
+  "huella": "b5889fa417f0",
+  "vista": "01bf003f817f013fe07ec02ec1eee0fee0bee1bec5bec9bc91b9998919ff03ff"
  },
  {
   "nombre": "aparcamiento",
@@ -676,7 +720,8 @@
   "origen": "patricia/2026-11-18-aparcamiento.jpg",
   "ancho_origen": 3024,
   "alto_origen": 3024,
-  "huella": "aa3c6f91e622"
+  "huella": "aa3c6f91e622",
+  "vista": "68b4284f6ac121a11f2943b5a2611e74d27cb1ec3991686fe18eae8fa324c3a4"
  },
  {
   "nombre": "terraza-compartida",
@@ -690,7 +735,8 @@
   "origen": "patricia/2026-11-18-terraza-compartida.jpg",
   "ancho_origen": 1220,
   "alto_origen": 1872,
-  "huella": "95e38bf6c8dd"
+  "huella": "95e38bf6c8dd",
+  "vista": "626086558e34c1cf4eb16526343e221c6b26084e960ca31a61090084060c0667"
  },
  {
   "nombre": "terraza-detalle",
@@ -704,7 +750,8 @@
   "origen": "patricia/2026-11-18-terraza-detalle.jpg",
   "ancho_origen": 1220,
   "alto_origen": 1888,
-  "huella": "f56fcd44d09d"
+  "huella": "f56fcd44d09d",
+  "vista": "34c316f1b465346651e0d0c891e893f053350fec11fecd9ef0cce324e300b800"
  },
  {
   "nombre": "visita-nordes",
@@ -720,7 +767,8 @@
   "origen": "patricia/2026-11-18-visita-nordes.jpg",
   "ancho_origen": 3024,
   "alto_origen": 4032,
-  "huella": "d56ce429aa67"
+  "huella": "d56ce429aa67",
+  "vista": "f33ef336e336c33ef3717f41d9c8de98f91b7909ae48e25671c63a689f31c7c2"
  },
  {
   "nombre": "visita-pepe-albela",
@@ -736,7 +784,8 @@
   "origen": "patricia/2026-11-18-visita-pepe-albela.jpg",
   "ancho_origen": 3024,
   "alto_origen": 4032,
-  "huella": "327090ca242c"
+  "huella": "327090ca242c",
+  "vista": "3bca38626c6433680ff016b11a411c49b96389a1244e304f3003200300030001"
  },
  {
   "nombre": "visita-pepe-albela-alambique",
@@ -752,7 +801,8 @@
   "origen": "patricia/2026-12-10-visita-pepe-albela-alambique.jpg",
   "ancho_origen": 3024,
   "alto_origen": 4032,
-  "huella": "91b5c6e8dee6"
+  "huella": "91b5c6e8dee6",
+  "vista": "0963196e1f6400f9833987218f198c99accc64e5627562656466d2e7c4ed8c0f"
  },
  {
   "nombre": "visita-pepe-albela-mirador",
@@ -768,7 +818,8 @@
   "origen": "patricia/2026-12-10-visita-pepe-albela-mirador.jpg",
   "ancho_origen": 3024,
   "alto_origen": 4032,
-  "huella": "10eaa5550193"
+  "huella": "10eaa5550193",
+  "vista": "3ed29f50e7a1bbdfb6c0a709b18d2a792b384d3a297921c96b83c6593a492e41"
  },
  {
   "nombre": "visita-nordes-botellas",
@@ -784,7 +835,8 @@
   "origen": "patricia/2026-12-10-visita-nordes-botellas.jpg",
   "ancho_origen": 3024,
   "alto_origen": 4032,
-  "huella": "67b67604bff4"
+  "huella": "67b67604bff4",
+  "vista": "869d1e65ce0cf871f82dcce9f029f0ebe83bc00df80b7e08dfc1ff321f0007a2"
  },
  {
   "nombre": "visita-nordes-terraza",
@@ -800,7 +852,8 @@
   "origen": "patricia/2026-12-10-visita-nordes-terraza.jpg",
   "ancho_origen": 3024,
   "alto_origen": 4032,
-  "huella": "50e4a1d5a47b"
+  "huella": "50e4a1d5a47b",
+  "vista": "fe6c1bbd99bdd9afd9bf59b619fa8f3f26c361e8cbac6dcc17e68ff39b7995b7"
  },
  {
   "nombre": "hab-mouros",
@@ -816,7 +869,8 @@
   "origen": "web/Habitacion-casa-rural-Os-mouros-scaled.jpg",
   "ancho_origen": 2560,
   "alto_origen": 1707,
-  "huella": "4ed241fe60b2"
+  "huella": "4ed241fe60b2",
+  "vista": "09cf0d8f36cf363f3e2f3c3c393c3b2e1b2d1e7d3ccd3b2d0d8d08dd001dc30d"
  },
  {
   "nombre": "hab-coruxa",
@@ -832,7 +886,8 @@
   "origen": "patricia/2026-12-10-hab-24-a-coruxa.jpg",
   "ancho_origen": 4032,
   "alto_origen": 3024,
-  "huella": "51bc855f4099"
+  "huella": "51bc855f4099",
+  "vista": "31e4e1e47b2e5e4e6b4a676a27055f49da4c9f5298cba1e1273644cf4dce4906"
  },
  {
   "nombre": "hab-regulo",
@@ -848,7 +903,8 @@
   "origen": "web/Habitacion-doble-el-Regulo.-Servicio-de-habitaciones-Casa-de-Casal.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "ab8ffed9dd2f"
+  "huella": "ab8ffed9dd2f",
+  "vista": "0776075607562772232218e014e100fa03df07710fb11b323633263d4e819b4d"
  },
  {
   "nombre": "hab-encanto",
@@ -864,7 +920,8 @@
   "origen": "patricia/2026-12-10-hab-21-el-encanto.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "752865b516cb"
+  "huella": "752865b516cb",
+  "vista": "a615b04f6932391661979197b097121736376c3360b261b2137a06ce2cc60de6"
  },
  {
   "nombre": "hab-peregrino",
@@ -880,7 +937,8 @@
   "origen": "web/Habitacion-Peregrino-Via-de-la-Plata-scaled.jpg",
   "ancho_origen": 2560,
   "alto_origen": 1707,
-  "huella": "171c068df3cd"
+  "huella": "171c068df3cd",
+  "vista": "06e9042d02d308d3ccb1e7b465bc059807b8073813f80378033c01bcfff00343"
  },
  {
   "nombre": "sorprender",
@@ -896,7 +954,8 @@
   "origen": "web/Detalle-romantico-en-habitacion-A-Coruxa.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "4d1784499485"
+  "huella": "4d1784499485",
+  "vista": "967d4679620140e560c340834243666365e325a2459600fe31b623b327650325"
  },
  {
   "nombre": "bebidas-calientes",
@@ -912,7 +971,8 @@
   "origen": "web/Servicio-gratuito-de-te-e-infusiones-scaled.jpg",
   "ancho_origen": 2560,
   "alto_origen": 1920,
-  "huella": "1e7a434d5085"
+  "huella": "1e7a434d5085",
+  "vista": "e3ffe197e14365612791b59899b4b13c916eb16ee176c4f6c2c67b6c0f7899f2"
  },
  {
   "nombre": "terraza-pico",
@@ -927,7 +987,8 @@
   "origen": "booking/72591739.jpg",
   "ancho_origen": 1280,
   "alto_origen": 720,
-  "huella": "6d01a8f8c03f"
+  "huella": "6d01a8f8c03f",
+  "vista": "12e0c19bc418d87af1f971ed796d90cdd06d707710ff91cfc926992699a691a6"
  },
  {
   "nombre": "camino-casa",
@@ -942,7 +1003,8 @@
   "origen": "web/20180613_163209.jpg",
   "ancho_origen": 1600,
   "alto_origen": 1200,
-  "huella": "ed65cb491735"
+  "huella": "ed65cb491735",
+  "vista": "a67224e608ee89ec8cbe00b74333877bdae9644d62868be202f304fb11811b91"
  },
  {
   "nombre": "aparador",
@@ -956,7 +1018,8 @@
   "origen": "booking/139170138.jpg",
   "ancho_origen": 1197,
   "alto_origen": 900,
-  "huella": "2a6a7f514ecd"
+  "huella": "2a6a7f514ecd",
+  "vista": "30f2436e4f1f07ae87260723478367912693a59390de83fa468e4c1c08dc04ac"
  },
  {
   "nombre": "molinos-vedra",
@@ -971,6 +1034,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "00ae15752f61",
+  "vista": "56ed52b546d766c767c3369fb698721f36b12d216d7574e32cf41f756fe5a587",
   "p28": true
  },
  {
@@ -986,6 +1050,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "4f118bd56415",
+  "vista": "598f1a4b934fa75d8c1ee8762236026dd06d610965494df98b9c951f8c377973",
   "p28": true
  },
  {
@@ -1001,6 +1066,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "2e1dc2028406",
+  "vista": "c4ca66ca645a646c63486aaa2a2164b36ed2e61ea59464ac0cb8bb4ebe4e9e8d",
   "p28": true
  },
  {
@@ -1016,6 +1082,7 @@
   "ancho_origen": 1080,
   "alto_origen": 760,
   "huella": "9ac83c8cb0f0",
+  "vista": "15cb92cb4a77635e6cbe397b19ab8d9f0ddc1d9935973d946d8d6589318d7d8d",
   "p28": true
  },
  {
@@ -1031,6 +1098,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "458c35091d98",
+  "vista": "c266727691f687db0333c1fb607b39311933511bf133a71da87c939f061b216e",
   "p28": true
  },
  {
@@ -1046,6 +1114,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "b353daa509e8",
+  "vista": "c49d81cb625f171617179613cf3f6e4e2cf68c5f436d84d682592ccc58eed04d",
   "p28": true
  },
  {
@@ -1061,6 +1130,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "945a5bb88bbc",
+  "vista": "0202000104031007a10fe02fc19f219e829e160c4ee419fe71dae01dc00f8107",
   "p28": true
  },
  {
@@ -1076,6 +1146,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "4248dc1d547c",
+  "vista": "bb3b3ff7f7bdfb9cfa7adb741b3b5837cc2eda8c8c80a5a8cdb8c21ee00356b0",
   "p28": true
  },
  {
@@ -1091,6 +1162,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "3766815f4921",
+  "vista": "a5a44980b6f1260f6700413099231a1c00f78045608688995cda630f23571b19",
   "p28": true
  },
  {
@@ -1106,6 +1178,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "5321919a6381",
+  "vista": "9eef00fe026d0e7c38f81977d9344e59e7373db78966c268e3d87048c86e6cc9",
   "p28": true
  },
  {
@@ -1121,6 +1194,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "77f4b37b9651",
+  "vista": "464e4c1a98f29473ce69cb65b34d27492d9624a608ce184f9435c198c38e90b7",
   "p28": true
  },
  {
@@ -1136,6 +1210,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "4fc24414a34c",
+  "vista": "e66f161f843686e682c6c1cfc0cfc3f3453061a321d3b8999a180a9d8a919985",
   "p28": true
  },
  {
@@ -1151,6 +1226,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "2c239c2a5802",
+  "vista": "063f031f20cf9b2e330cb95cf94c33cc31d4b5e4f6eb13739b1f9b3a2f98f71b",
   "p28": true
  },
  {
@@ -1166,6 +1242,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "ae2c8f0e22d5",
+  "vista": "7c6579257d216cec6d4c6ccc4cdd66d966d966d964dd64dd255ce4cec2bf03ff",
   "p28": true
  },
  {
@@ -1181,6 +1258,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "e361a6258678",
+  "vista": "76e6d5fd74f53291179c368d64af69a563c53a456c2c6e2c6b872985f2a0fbb0",
   "p28": true
  },
  {
@@ -1197,6 +1275,7 @@
   "ancho_origen": 1614,
   "alto_origen": 1080,
   "huella": "9f51c840a994",
+  "vista": "02dd01d943f841fb09f103f424b821b542c7c6efa7e6a5e667e6b366a5978dc7",
   "p28": true
  },
  {
@@ -1212,6 +1291,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "d7a1134ff596",
+  "vista": "fd7dfff4fdf07ec10f43a36be19ea0669c719ce159e9818b4c3bd91c4c8f19c7",
   "p28": true
  },
  {
@@ -1225,7 +1305,8 @@
   "origen": "web/CasaL-21-640x300.jpg",
   "ancho_origen": 640,
   "alto_origen": 300,
-  "huella": "0b6adef4fb05"
+  "huella": "0b6adef4fb05",
+  "vista": "04021c09660963494c4d0f2c0d9c549f95bd96b4862c85ace5ac13b497f380fb"
  },
  {
   "nombre": "via-mojon",
@@ -1241,6 +1322,7 @@
   "ancho_origen": 1620,
   "alto_origen": 1080,
   "huella": "4f44d0e9d6eb",
+  "vista": "a38fa3aca38d3383a3f743a2d5b00cb1559155b125302f323e663343e2504a52",
   "p28": true
  },
  {
@@ -1257,6 +1339,7 @@
   "ancho_origen": 1620,
   "alto_origen": 1080,
   "huella": "1a49e7c004dc",
+  "vista": "00de28ca31e431f501db437983fd10fe99fa4d79697968f9a4f9c1f161fa03dc",
   "p28": true
  },
  {
@@ -1272,7 +1355,8 @@
   "origen": "booking/468263268.jpg",
   "ancho_origen": 1280,
   "alto_origen": 853,
-  "huella": "34157d4ffbfe"
+  "huella": "34157d4ffbfe",
+  "vista": "fe4e7fbb97ed87fc8f7d13bf58fd52bd12b612d6216f732df699e4997c8b7c69"
  },
  {
   "nombre": "fuente-piedra",
@@ -1286,7 +1370,8 @@
   "origen": "booking/14672918.jpg",
   "ancho_origen": 1200,
   "alto_origen": 900,
-  "huella": "cb1027d16612"
+  "huella": "cb1027d16612",
+  "vista": "03b30b930b9b170f1e4d1d143fb37039f24eee690e4c9cebb439c37470dd6ccd"
  },
  {
   "nombre": "terraza-banco",
@@ -1301,7 +1386,8 @@
   "origen": "booking/139362248.jpg",
   "ancho_origen": 1280,
   "alto_origen": 766,
-  "huella": "4419bd2a86e6"
+  "huella": "4419bd2a86e6",
+  "vista": "82f686f780776586e4d6c166533e46dccce7cec2635a8df4c167c1e7e007f38e"
  },
  {
   "nombre": "comedor-mesas",
@@ -1315,7 +1401,8 @@
   "origen": "web/20211111_112648.jpg",
   "ancho_origen": 1080,
   "alto_origen": 1080,
-  "huella": "6502ab0cacfc"
+  "huella": "6502ab0cacfc",
+  "vista": "647d34fb388f09cecdf16a862ba62eb3299106d848f008e4107d30dda1cda09f"
  },
  {
   "nombre": "desayuno-sala",
@@ -1329,7 +1416,8 @@
   "origen": "booking/154293091.jpg",
   "ancho_origen": 1024,
   "alto_origen": 774,
-  "huella": "f2f8ea7d0cde"
+  "huella": "f2f8ea7d0cde",
+  "vista": "ba609eae8ece87d647b45f32de4e9243b71ae188cee4e7c8b78cb8ceac86aac6"
  },
  {
   "nombre": "cofre",
@@ -1344,7 +1432,8 @@
   "origen": "web/046.jpg",
   "ancho_origen": 1365,
   "alto_origen": 768,
-  "huella": "0cb2188fe886"
+  "huella": "0cb2188fe886",
+  "vista": "461814ec68c749ff07e707e78cff83cf03df0bff0fcf0f671ffd1fdf3ff763ee"
  },
  {
   "nombre": "pequena-cama-lado",
@@ -1358,7 +1447,8 @@
   "origen": "booking/504157261.jpg",
   "ancho_origen": 900,
   "alto_origen": 900,
-  "huella": "58bdb77af485"
+  "huella": "58bdb77af485",
+  "vista": "eb7ae7e37b9b1f22fc1779c230cef34cf34c764df9dc619be058b34b339d461e"
  },
  {
   "nombre": "pequena-barbacoa",
@@ -1372,7 +1462,8 @@
   "origen": "booking/504156805.jpg",
   "ancho_origen": 900,
   "alto_origen": 900,
-  "huella": "ebfdc7231bab"
+  "huella": "ebfdc7231bab",
+  "vista": "3813cf1df865e07cc929da0d7b9cf90efac7edf3ac133b477933311371c79bb6"
  },
  {
   "nombre": "pequena-estar",
@@ -1386,7 +1477,8 @@
   "origen": "booking/504156580.jpg",
   "ancho_origen": 900,
   "alto_origen": 900,
-  "huella": "242b47b99b53"
+  "huella": "242b47b99b53",
+  "vista": "ff30333cb646f09efc276f0729278e26e4ae2d9b1e14197631a55fb4fa387432"
  },
  {
   "nombre": "piscina-vacia",
@@ -1401,7 +1493,8 @@
   "origen": "booking/338282654.jpg",
   "ancho_origen": 1280,
   "alto_origen": 720,
-  "huella": "ac90c6ca6719"
+  "huella": "ac90c6ca6719",
+  "vista": "67327ff33fb7377f9d7ad33302573b8e23fd0e3f39b3b0328e3793b788ef153f"
  },
  {
   "nombre": "piscina-cafe",
@@ -1416,7 +1509,8 @@
   "origen": "booking/468261240.jpg",
   "ancho_origen": 1280,
   "alto_origen": 853,
-  "huella": "f7988b8315e4"
+  "huella": "f7988b8315e4",
+  "vista": "90ad93ac9586fdb0086b1e6744660196158d6bcd1dcf0c8f22cee8ce5e5e133c"
  },
  {
   "nombre": "hab-reserva",
@@ -1430,7 +1524,8 @@
   "origen": "booking/469078053.jpg",
   "ancho_origen": 1078,
   "alto_origen": 900,
-  "huella": "6d0a91eacdd9"
+  "huella": "6d0a91eacdd9",
+  "vista": "63bb606d0db51cb23d802c812c910cb13c3938e138e738e7383d0c390f310fb1"
  },
  {
   "nombre": "te-pastas",
@@ -1446,7 +1541,8 @@
   "origen": "web/024-Large.jpg",
   "ancho_origen": 1920,
   "alto_origen": 1080,
-  "huella": "175a49f41453"
+  "huella": "175a49f41453",
+  "vista": "2707226f306f008d018d0b4d8b4793c693c733833303370b2f910d3159071f07"
  },
  {
   "nombre": "jardin-mesa",
@@ -1461,20 +1557,24 @@
   "origen": "booking/504147857.jpg",
   "ancho_origen": 1280,
   "alto_origen": 853,
-  "huella": "3182ee2b622c"
+  "huella": "3182ee2b622c",
+  "vista": "03db01db03dd05de105e23dd9d3b9c6bf06da8769916b9cee4fdd83fe417e03f"
  },
  {
-  "nombre": "hab-piedra",
+  "nombre": "hab-toallas",
   "anchos": [
    480,
    800,
-   1200
+   1200,
+   1600,
+   1920
   ],
-  "ancho": 1200,
-  "alto": 900,
-  "origen": "booking/703001224.jpg",
-  "ancho_origen": 1200,
-  "alto_origen": 900,
-  "huella": "abbba771e5ae"
+  "ancho": 1920,
+  "alto": 1080,
+  "origen": "web/Detalle-toallas-bordadas-habitacion-El-Encanto.jpg",
+  "ancho_origen": 1920,
+  "alto_origen": 1080,
+  "huella": "79bcf4996f73",
+  "vista": "e33c613fb11190269860986110a0c1c2030a032203e303710d617933e3039183"
  }
 ]

@@ -13,7 +13,9 @@
      original o los anchos. La huella va en fotos.json («huella»); «p28» no
      cuenta (cambiarlo solo reescribe fotos.json). Una entrada de fotos.json sin
      huella (de antes de la 002) se da por buena si están todas sus imágenes.
-     Si cambias la receta de abajo (gradación, calidades), --forzar las rehace todas. */
+     Si cambias la receta de abajo (gradación, calidades), --forzar las rehace todas.
+   - «vista» en fotos.json: la huella visual de cada foto (ver vistaDe); si
+     falta, se calcula sin rehacer las imágenes. */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -42,6 +44,21 @@ const huellaDe = (f, tam) => crypto.createHash('sha1')
 const estanTodas = (nombre, anchos) => Array.isArray(anchos) && anchos.length > 0
   && anchos.every((w) => EXT.every((e) => fs.existsSync(path.join(SALIDA, `${nombre}-${w}.${e}`))));
 
+/* «vista»: dHash de la foto tal como sale (gris, 17×16, cada píxel contra el
+   de su derecha → 256 bits, 64 cifras hex). Dos nombres con la vista casi
+   igual son la misma foto (scripts/lib/fotos-unicas.mjs). */
+async function vistaDe(entrada) {
+  const px = await sharp(entrada).greyscale().resize(17, 16, { fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer();
+  let hex = '';
+  for (let i = 0; i < 256; i += 4) {
+    let n = 0;
+    for (let b = 0; b < 4; b++) { const k = i + b, o = Math.floor(k / 16) * 17 + (k % 16); n = (n << 1) | (px[o] > px[o + 1] ? 1 : 0); }
+    hex += n.toString(16);
+  }
+  return hex;
+}
+const recortada = (f, fuente) => { let b = sharp(fuente).rotate(); if (f.recorte) b = b.extract(f.recorte); return b.toBuffer(); };
+
 const salida = [];
 let rehechas = 0;
 for (const f of FOTOS) {
@@ -52,13 +69,12 @@ for (const f of FOTOS) {
   const marca = f.p28 ? { p28: true } : {};
   const previa = previas.get(f.nombre);
   if (!FORZAR && previa && previa.origen === f.ruta && (previa.huella === huella || previa.huella === undefined) && estanTodas(f.nombre, previa.anchos)) {
-    const { huella: _h, p28: _p, ...resto } = previa;
-    salida.push({ ...resto, huella, ...marca });
+    const { huella: _h, p28: _p, vista: _v, ...resto } = previa;
+    const vista = previa.huella === huella && previa.vista ? previa.vista : await vistaDe(await recortada(f, fuente));
+    salida.push({ ...resto, huella, vista, ...marca });
     continue;
   }
-  let base = sharp(fuente).rotate();
-  if (f.recorte) base = base.extract(f.recorte);
-  const buf = await base.toBuffer();
+  const buf = await recortada(f, fuente);
   const meta = await sharp(buf).metadata();
   const anchos = ANCHOS.filter((w) => w < meta.width - 30);
   anchos.push(meta.width > 2200 ? 2200 : meta.width);
@@ -75,7 +91,7 @@ for (const f of FOTOS) {
     await p.clone().jpeg({ quality: 78, mozjpeg: true }).toFile(dst + '.jpg');
   }
   const alto = Math.round(meta.height * (unicos[unicos.length - 1] / meta.width));
-  salida.push({ nombre: f.nombre, anchos: unicos, ancho: unicos[unicos.length - 1], alto, origen: f.ruta, ancho_origen: meta.width, alto_origen: meta.height, huella, ...marca });
+  salida.push({ nombre: f.nombre, anchos: unicos, ancho: unicos[unicos.length - 1], alto, origen: f.ruta, ancho_origen: meta.width, alto_origen: meta.height, huella, vista: await vistaDe(buf), ...marca });
   rehechas++;
   console.log(f.nombre.padEnd(22), unicos.join(','), `${meta.width}x${meta.height}`);
 }

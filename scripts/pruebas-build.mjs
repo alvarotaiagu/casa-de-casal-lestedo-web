@@ -80,8 +80,19 @@ function copiaTemporal({ conIdiomas = false } = {}) {
 after(() => { for (const d of temporales) fs.rmSync(d, { recursive: true, force: true }); });
 
 /* Página de ejemplo para la copia temporal: usa los parciales comunes y una foto. */
-const FOTO_EJEMPLO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/fotos.json'), 'utf8'))[0].nombre;
-const paginaEjemplo = (menu = 'habitaciones', cuerpo = '') => `<!--pagina {"titulo":"Prueba · Casa de Casal","descripcion":"Página de prueba","menu":"${menu}"}-->
+/* La foto de las páginas de ejemplo: una de fotos.json que no usa ninguna fuente
+   (ninguna foto se repite en la web, D-029: con una que ya sale en otra página,
+   la construcción de ejemplo fallaría). */
+const FOTOS_LIBRES = (() => {
+  const fuentes = ['index.src.html', '404.src.html', 'confirmacion.src.html', 'datos/habitaciones.json']
+    .concat(...['paginas', 'parciales'].map((d) => fs.readdirSync(path.join(RAIZ, d)).map((f) => `${d}/${f}`)))
+    .filter((f) => fs.existsSync(path.join(RAIZ, f))).map((f) => fs.readFileSync(path.join(RAIZ, f), 'utf8')).join('\n');
+  const libres = JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/fotos.json'), 'utf8')).map((f) => f.nombre).filter((n) => !fuentes.includes(`"${n}"`));
+  if (libres.length < 2) throw new Error('las pruebas necesitan dos fotos de fotos.json que no use ninguna página');
+  return libres;
+})();
+const [FOTO_EJEMPLO, FOTO_EJEMPLO_2] = FOTOS_LIBRES;
+const paginaEjemplo = (menu = 'habitaciones', cuerpo = '', foto = FOTO_EJEMPLO) => `<!--pagina {"titulo":"Prueba · Casa de Casal","descripcion":"Página de prueba","menu":"${menu}"}-->
 <!DOCTYPE html>
 <html lang="es" data-raiz="{{raiz}}">
 <head>
@@ -89,7 +100,7 @@ const paginaEjemplo = (menu = 'habitaciones', cuerpo = '') => `<!--pagina {"titu
 </head>
 <body>
 <!-- @incluye cabecera -->
-<main id="principal"><h1>Prueba</h1><img data-foto="${FOTO_EJEMPLO}" alt="">${cuerpo}</main>
+<main id="principal"><h1>Prueba</h1><img data-foto="${foto}" alt="">${cuerpo}</main>
 <!-- @incluye pie -->
 <!-- @incluye cookies -->
 <!-- @incluye scripts -->
@@ -889,7 +900,7 @@ test('§3.1.10 · /tu-habitacion/ usa la plantilla: portadilla, «¿Te quedas?»
   // la description provisional («Tu habitación · Casa de Casal») pasa a la definitiva de la 002 §3.3 (CA-13)
   assert.match(html, /<meta name="description" content="Tenemos la habitación perfecta para ti\. [^"]+">/);
   assert.match(html, /<section class="portadilla oscura"[\s\S]*?<p class="eti">Habitaciones<\/p>\s*<h1 class="tit" id="portadilla-tit" data-partir>Tu <em>habitación<\/em><\/h1>/);
-  assert.match(html, /<figure class="portadilla__foto gable"><picture data-foto="hab-piedra">/);   // ya no hab-mouros, que es la de Os Mouros (D-029)
+  assert.match(html, /<figure class="portadilla__foto gable"><picture data-foto="hab-toallas">/);   // ni hab-mouros (Os Mouros) ni la de A Coruxa (D-029)
   assert.match(html, /<section class="te-quedas clara"[\s\S]*?¿Te <em>quedas<\/em>\?[\s\S]*?href="tel:\+34698148323"[\s\S]*?<a class="btn btn--oro" href="\.\.\/#reserva">Ver disponibilidad<\/a>/);
   for (const nombre of Object.keys(BLOQUES)) assert.equal(bloque(html, nombre, 'tu-habitacion'), bloque(leer('index.html'), nombre, 'index.html'), nombre);
   assert.match(html, /<a href="\.\.\/tu-habitacion\/" aria-current="page">Habitaciones<\/a>/);
@@ -1388,7 +1399,7 @@ const mapaEjemplo = () => {
     const dir = copiaTemporal();
     fs.mkdirSync(path.join(dir, 'paginas'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'paginas', 'prueba.src.html'), paginaEjemplo('habitaciones', '<!--mapa-->'));
-    fs.writeFileSync(path.join(dir, 'paginas', 'pico-sacro-v2.src.html'), paginaEjemplo('pico'));
+    fs.writeFileSync(path.join(dir, 'paginas', 'pico-sacro-v2.src.html'), paginaEjemplo('pico', '', FOTO_EJEMPLO_2));   // otra foto: ninguna se repite (D-029)
     conMapa = { dir, ...construir(dir) };
     assert.ok(conMapa.ok, 'la página con el mapa debería construirse:\n' + conMapa.salida);
     conMapa.html = leer('prueba/index.html', dir);
@@ -3063,3 +3074,57 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
     assert.match(comun, /abrir\.addEventListener\('click', \(\) => \{ retirarMrplan\(\);/, 'comun.js: «Preferencias de cookies» llama a retirarMrplan');
   });
 }
+
+/* ==================================================================
+   D-029 · Ninguna foto se repite en la web (Patricia, 10-12-2026)
+   ==================================================================
+   Ni en una misma página ni entre dos, portada incluida; solo quedan fuera
+   las miniaturas de «Sigue leyendo». La regla está en
+   scripts/lib/fotos-unicas.mjs y la aplica construir.mjs. */
+import { fotosDePagina, fotosRepetidas, EXCEPCIONES, UMBRAL } from './lib/fotos-unicas.mjs';
+
+test('D-029 · ninguna foto sale dos veces en las páginas generadas (el plano incluido, «Sigue leyendo» no)', () => {
+  const fotos = new Map(leerJSON('img/fotos/fotos.json').map((f) => [f.nombre, f]));
+  const paginas = paginasGeneradas().filter((rel) => existe(rel)).map((rel) => ({ pagina: rel, fotos: fotosDePagina(leer(rel)) }));
+  assert.ok(paginas.find((p) => p.pagina === 'index.html').fotos.some((f) => f.donde.startsWith('plano')), 'las fotos del plano cuentan');
+  assert.deepEqual(fotosRepetidas(paginas, fotos), []);
+});
+
+test('D-029 · la lista de excepciones está vacía y cada foto de fotos.json tiene su vista', () => {
+  assert.deepEqual(EXCEPCIONES, []);
+  for (const f of leerJSON('img/fotos/fotos.json')) assert.match(f.vista || '', /^[0-9a-f]{64}$/, `${f.nombre}: «vista» (node scripts/fotos.mjs)`);
+});
+
+test('D-029 · fotosDePagina: cuenta <img data-foto> y el plano, no las miniaturas de «Sigue leyendo»', () => {
+  const html = '<main><img data-foto="a" alt=""><picture data-foto="b"><img src="x"></picture>'
+    + '<nav class="sigue-leyendo"><a><img data-foto="c" alt=""></a></nav>'
+    + '<script type="application/json" id="datos-habitaciones">{"zonas":{"z":{"foto":"d","habitaciones":[{"nombre":"H","foto":"e"},{"nombre":"I","foto":null}]}}}</script></main>';
+  assert.deepEqual(fotosDePagina(html).map((f) => f.foto), ['a', 'b', 'd', 'e']);
+});
+
+test('D-029 · la misma foto con otro nombre cuenta como la misma (vista a UMBRAL bits o menos)', () => {
+  const v = (s) => s.padEnd(64, '0');
+  const fotos = new Map([['a', { vista: v('ffffffff') }], ['b', { vista: v('fffffffe') }], ['c', { vista: v('00000000') }]]);
+  const [error] = fotosRepetidas([{ pagina: 'uno', fotos: [{ foto: 'a', donde: 'html' }] }, { pagina: 'dos', fotos: [{ foto: 'b', donde: 'html' }] }], fotos);
+  assert.match(error, /«a» = «b» sale 2 veces/);
+  assert.deepEqual(fotosRepetidas([{ pagina: 'uno', fotos: [{ foto: 'a', donde: 'html' }, { foto: 'c', donde: 'html' }] }], fotos), [], '32 bits de diferencia: otra foto');
+  assert.ok(UMBRAL < 32 && UMBRAL >= 16, 'el umbral junta recortes y retoques (≤ 14 en las de hoy) y no fotos distintas (≥ 80)');
+  // una excepción vale solo para sus páginas
+  const exc = [{ foto: 'a', paginas: ['uno', 'dos'], motivo: 'prueba' }];
+  const dos = [{ pagina: 'uno', fotos: [{ foto: 'a', donde: 'html' }] }, { pagina: 'dos', fotos: [{ foto: 'a', donde: 'html' }] }];
+  assert.deepEqual(fotosRepetidas(dos, fotos, exc), []);
+  assert.equal(fotosRepetidas([...dos, { pagina: 'tres', fotos: [{ foto: 'a', donde: 'html' }] }], fotos, exc).length, 1);
+});
+
+test('D-029 · una foto que ya sale en otra página, la misma dos veces en una página o la misma foto con otro nombre rompen la construcción', () => {
+  const portada = construirEjemplo(paginaEjemplo('habitaciones', '<img data-foto="portada-casa" alt="">'));
+  assert.equal(portada.ok, false);
+  assert.match(portada.salida, /la foto «portada-casa» sale 2 veces \(portada, prueba\); ninguna foto se repite en la web \(D-029\)/);
+  const dosVeces = construirEjemplo(paginaEjemplo('habitaciones', `<img data-foto="${FOTO_EJEMPLO}" alt="">`));
+  assert.equal(dosVeces.ok, false);
+  assert.match(dosVeces.salida, new RegExp(`la foto «${FOTO_EJEMPLO}» sale 2 veces \\(prueba, prueba\\)`));
+  // camino-casa es la foto de portada-casa con otro recorte
+  const otroNombre = construirEjemplo(paginaEjemplo('habitaciones').replace(`data-foto="${FOTO_EJEMPLO}"`, 'data-foto="camino-casa"'));
+  assert.equal(otroNombre.ok, false);
+  assert.match(otroNombre.salida, /la foto «camino-casa» = «portada-casa» sale 2 veces/);
+});

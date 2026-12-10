@@ -87,6 +87,8 @@
         traducciones/en.json y fr.json que no usa ninguna unidad ni t(), de
         todos los idiomas, activos o no (004 §3.3, punto 11). Son avisos, no
         errores (verificar.mjs falla con las claves que sobran, T10).
+    Antes de escribir nada, falla si una foto sale dos veces en la web, en la
+    misma página o en dos (D-029, scripts/lib/fotos-unicas.mjs).
    Se edita SIEMPRE la fuente o el parcial; el .html generado se sobrescribe. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,6 +108,7 @@ import { ponerEnlaces, hrefsAMano } from './scripts/lib/enlaces.mjs';
 import { cargarSitios, ponerSitios, rellenarMinutos } from './scripts/lib/sitios.mjs';
 import { rellenarValores } from './scripts/lib/valores.mjs';
 import { nombresP28, pendientesDe, lineasPendientes } from './scripts/lib/pendientes.mjs';
+import { fotosDePagina, fotosRepetidas } from './scripts/lib/fotos-unicas.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const FOTOS = new Map(JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/fotos.json'), 'utf8')).map((f) => [f.nombre, f]));
@@ -429,6 +432,8 @@ function construir() {
       }
     }
   }
+  // ninguna foto se repite (D-029): en las páginas en castellano (en y fr llevan las mismas fotos)
+  if (!CLAVES) errores.push(...fotosRepetidas(salidas.filter(({ p }) => p.idioma === 'es').map(({ p, html }) => ({ pagina: p.salida.split(path.sep).join('/').replace(/\/?index\.html$/, '') || 'portada', fotos: fotosDePagina(html) })), FOTOS));
   if (errores.length) {
     console.error('La construcción ha fallado:\n' + errores.map((e) => '  - ' + e).join('\n'));
     process.exit(1);

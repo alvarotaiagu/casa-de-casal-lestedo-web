@@ -28,6 +28,7 @@
  {"nombre":"pequena-cocina-barra","ruta":"web/20211114_155549.jpg","sat":0.9},
  {"nombre":"pequena-sofa","ruta":"web/20211114_155630.jpg","sat":0.9},
  {"nombre":"piscina-abeto","ruta":"patricia/2026-12-10-piscina-abeto.jpg","sat":0.9},
+ {"nombre":"pico-niebla","ruta":"patricia/2026-12-10-pico-niebla.jpg","sat":0.9,"recorte":{"left":0,"top":700,"width":1200,"height":900}},
  {"nombre":"desayuno-bandeja","ruta":"booking/7287200.jpg","sat":0.9},
  {"nombre":"salon-planta-baja","ruta":"web/052-Large.jpg","sat":0.9},
  {"nombre":"ninos-microondas","ruta":"web/002.jpg","sat":0.9},

@@ -439,6 +439,20 @@
   "huella": "9f2928825a1a"
  },
  {
+  "nombre": "pico-niebla",
+  "anchos": [
+   480,
+   800,
+   1200
+  ],
+  "ancho": 1200,
+  "alto": 900,
+  "origen": "patricia/2026-12-10-pico-niebla.jpg",
+  "ancho_origen": 1200,
+  "alto_origen": 900,
+  "huella": "25e9607354ec"
+ },
+ {
   "nombre": "desayuno-bandeja",
   "anchos": [
    480,

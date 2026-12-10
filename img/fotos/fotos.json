@@ -426,6 +426,19 @@
   "huella": "75bb3d792243"
  },
  {
+  "nombre": "piscina-abeto",
+  "anchos": [
+   480,
+   768
+  ],
+  "ancho": 768,
+  "alto": 1376,
+  "origen": "patricia/2026-12-10-piscina-abeto.jpg",
+  "ancho_origen": 768,
+  "alto_origen": 1376,
+  "huella": "9f2928825a1a"
+ },
+ {
   "nombre": "desayuno-bandeja",
   "anchos": [
    480,

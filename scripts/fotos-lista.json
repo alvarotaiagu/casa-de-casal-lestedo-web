@@ -25,6 +25,7 @@
  {"nombre":"pequena-puerta","ruta":"patricia/2026-11-16-casa-pequena-puerta.jpg","sat":0.9,"recorte":{"left":0,"top":240,"width":1530,"height":1530}},
  {"nombre":"pequena-cocina","ruta":"web/20211114_155123.jpg","sat":0.9},
  {"nombre":"pequena-salon","ruta":"web/20211114_155512.jpg","sat":0.9},
+ {"nombre":"pequena-cocina-barra","ruta":"web/20211114_155549.jpg","sat":0.9},
  {"nombre":"desayuno-bandeja","ruta":"booking/7287200.jpg","sat":0.9},
  {"nombre":"manjares-empanada","ruta":"web/Cenas-de-abuela-en-Casa-de-Casal-scaled.jpg","sat":0.92},
  {"nombre":"manjares-yogur","ruta":"web/Postres-fit-en-Casa-rural-de-Casal-scaled.jpg","sat":0.9},

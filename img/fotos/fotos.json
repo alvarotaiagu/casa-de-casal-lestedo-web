@@ -173,12 +173,29 @@
    2200
   ],
   "ancho": 2200,
-  "alto": 1654,
-  "origen": "web/Salon-inferior-con-televisor.jpg",
-  "ancho_origen": 2502,
-  "alto_origen": 1881,
-  "huella": "bfa5670f0db4",
-  "vista": "30f6476e4f1d07be87260723478367912693a59390de83fa460e4c9c48fc04ac"
+  "alto": 1156,
+  "origen": "patricia/2026-12-11-salon-abajo-panorama.jpg",
+  "ancho_origen": 2740,
+  "alto_origen": 1440,
+  "huella": "d8ddfb68a676",
+  "vista": "3025262531b12bad256d2ce9c4658c619cb11ca511a514e51e271b0501f9a4f9"
+ },
+ {
+  "nombre": "salon-arriba",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600,
+   2200
+  ],
+  "ancho": 2200,
+  "alto": 1467,
+  "origen": "patricia/2026-12-11-salon-arriba.jpg",
+  "ancho_origen": 3000,
+  "alto_origen": 2000,
+  "huella": "85fbe00dad51",
+  "vista": "8e9286fa06df10ed9adecce5ac4d84ed4ccd4ecd4a9343b343330759054a054a"
  },
  {
   "nombre": "lectura",
@@ -319,15 +336,16 @@
    480,
    800,
    1200,
-   1280
+   1600,
+   2200
   ],
-  "ancho": 1280,
-  "alto": 853,
-  "origen": "booking/7287258.jpg",
-  "ancho_origen": 1280,
-  "alto_origen": 853,
-  "huella": "e18509ece120",
-  "vista": "21b901da0b3193cbc4db4d9b495b08770b4f095f00fb00ff00bf00db137708ee"
+  "ancho": 2200,
+  "alto": 1467,
+  "origen": "patricia/2026-12-11-jardin-estanque.jpg",
+  "ancho_origen": 3000,
+  "alto_origen": 2000,
+  "huella": "b9b01b95b6fb",
+  "vista": "6194a9322e7263c47288929c1494648f42e5ea646216012553c72fc36d006e31"
  },
  {
   "nombre": "fresas",
@@ -854,6 +872,36 @@
   "alto_origen": 4032,
   "huella": "50e4a1d5a47b",
   "vista": "fe6c1bbd99bdd9afd9bf59b619fa8f3f26c361e8cbac6dcc17e68ff39b7995b7"
+ },
+ {
+  "nombre": "kayak-dron",
+  "anchos": [
+   480,
+   800,
+   1220
+  ],
+  "ancho": 1220,
+  "alto": 1670,
+  "origen": "patricia/2026-12-11-kayak-dron.jpg",
+  "ancho_origen": 1220,
+  "alto_origen": 1670,
+  "huella": "bdd889e6a547",
+  "vista": "3966e1c5c381ce73e8e5f1e7636741e0d9e3d1cd49c9b903db23b8499a046aa4"
+ },
+ {
+  "nombre": "kayak-viaducto",
+  "anchos": [
+   480,
+   800,
+   832
+  ],
+  "ancho": 832,
+  "alto": 1040,
+  "origen": "patricia/2026-12-11-kayak-viaducto.jpg",
+  "ancho_origen": 832,
+  "alto_origen": 1040,
+  "huella": "104284c3aea3",
+  "vista": "00002000980820043c7198f5333fa41f282e845cc43a42b04935ed7664e8e6f3"
  },
  {
   "nombre": "hab-mouros",

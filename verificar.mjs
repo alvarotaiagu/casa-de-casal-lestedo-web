@@ -1309,14 +1309,14 @@ console.log('\n10. Anillo con otra piscina y carrusel de estancias');
     return { i: window.__casal.estancias.actual(), pie: pie.textContent, cap: document.querySelector('.estancias__foto.on figcaption')?.textContent, leibles: document.querySelectorAll('.estancias__foto:not([aria-hidden="true"])').length };
   });
   const base = await page.evaluate(() => ({ n: document.querySelectorAll('#estancias .estancias__foto').length, puntos: document.querySelectorAll('#estancias-puntos button').length, vivo: document.getElementById('estancias-pie').getAttribute('aria-live') }));
-  comprobar(base.n === 5 && base.puntos === 5 && base.vivo === 'polite', 'CA-14 · el carrusel tiene 5 fotos y 5 puntos (sin la galería, D-029), y su pie se anuncia (aria-live)', base);
+  comprobar(base.n === 6 && base.puntos === 6 && base.vivo === 'polite', 'CA-14 · el carrusel tiene 6 fotos y 6 puntos (con el salón de arriba, sin la galería, D-029), y su pie se anuncia (aria-live)', base);
   const pasos = [];
   const anotar = async (como, esperado) => { const e = await est(); pasos.push({ como, ...e, esperado }); };
   await page.focus('#estancias');
   await page.keyboard.press('ArrowRight'); await anotar('→', 1);
-  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await anotar('← ←', 4);
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await anotar('← ←', 5);
   await page.click('.estancias__btn[data-dir="1"]'); await anotar('›', 0);
-  await page.click('.estancias__btn[data-dir="-1"]'); await anotar('‹', 4);
+  await page.click('.estancias__btn[data-dir="-1"]'); await anotar('‹', 5);
   await page.click('#estancias-puntos button[data-ir="3"]'); await anotar('punto 4', 3);
   const malos = pasos.filter((p) => p.i !== p.esperado || p.pie !== p.cap || !p.pie || p.leibles !== 1);
   comprobar(malos.length === 0, 'CA-14 · flechas del teclado, botones y puntos cambian la foto, y el pie dice la que se ve (solo esa la lee el lector)', malos.length ? malos : undefined);
@@ -1523,7 +1523,7 @@ for (const pagina of ['', 'entorno/']) {
       await page.evaluate((k) => document.querySelectorAll('.estancias__foto')[k].scrollIntoView({ block: 'center', inline: 'start' }), i);
       for (let v = 0; v < 40; v++) { if (await page.evaluate((k) => { const im = document.querySelectorAll('.estancias__foto img')[k]; return im.complete && im.naturalWidth > 0; }, i)) { cargadas++; break; } await page.waitForTimeout(100); }
     }
-    comprobar(!fila.js && fila.n === 5 && fila.vis === 5 && fila.desliza && fila.mando === 'none' && cargadas === 5, 'CA-21 · sin JS, las 5 fotos del carrusel se ven en una fila con scroll lateral (sin botones)', { ...fila, cargadas });
+    comprobar(!fila.js && fila.n === 6 && fila.vis === 6 && fila.desliza && fila.mando === 'none' && cargadas === 6, 'CA-21 · sin JS, las 6 fotos del carrusel se ven en una fila con scroll lateral (sin botones)', { ...fila, cargadas });
     comprobar(await page.evaluate(() => !!document.querySelector('#seccion-panel .seccion__ficha #sp-nombre')), 'sin JS, el panel del dibujo enseña la parte que trae el HTML (§9)');
     const lados = await page.evaluate(() => ({ pests: getComputedStyle(document.querySelector('.lados__pests')).display, vistos: [...document.querySelectorAll('.lado')].filter((l) => getComputedStyle(l).display !== 'none' && l.getBoundingClientRect().height > 100).length, nombres: [...document.querySelectorAll('.lado__nombre')].filter((x) => getComputedStyle(x).display !== 'none').length }));
     comprobar(lados.pests === 'none' && lados.vistos === 2 && lados.nombres === 2, '§3.4.4 · sin JS, los dos lados de la casa se ven uno debajo del otro, con su nombre y sin pestañas', lados);
@@ -1567,7 +1567,6 @@ console.log('\n14. Contraste de lo nuevo');
     ['tu-habitacion/', '.cita', 'la cita de /tu-habitacion/'],
     ['pazo-de-ortigueira-v2/', '.cita', 'la cita de /pazo-de-ortigueira-v2/'],
     ['entorno/', '.pie', 'el pie con sus grupos'],
-    ['experiencias/', '[data-pendiente]', 'el bloque pendiente de /experiencias/'],
     ['tus-rincones-favoritos/', '[data-pendiente]', 'el bloque pendiente de /tus-rincones-favoritos/'],
     // el menú del móvil solo se abre en el móvil: sus grupos y la franja del teléfono, abierto
     ['entorno/', '.menu-movil', 'el menú del móvil abierto, con sus grupos y la franja del teléfono', { menu: true }],

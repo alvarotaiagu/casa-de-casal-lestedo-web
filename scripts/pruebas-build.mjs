@@ -1253,7 +1253,7 @@ test('CA-18 · opiniones: título «4,9 en Google», sin .op__notas ni citas de 
 // T13 · carrusel de estancias
 
 // sin el salón con galería: ya sale en el carrusel de arriba (D-029)
-const ESTANCIAS = ['fachada', 'chimenea', 'comedor', 'salon-abajo', 'roca'];
+const ESTANCIAS = ['fachada', 'salon-arriba', 'chimenea', 'comedor', 'salon-abajo', 'roca'];
 const carruselCasa = () => {
   const sec = /<section class="casa clara" id="casa"[\s\S]*?<\/section>/.exec(leer('index.html'))[0];
   const pista = /<div class="estancias__pista">([\s\S]*?)\n\s*<\/div>/.exec(sec);
@@ -1261,17 +1261,17 @@ const carruselCasa = () => {
   return { sec, figuras: [...pista[1].matchAll(/<figure class="estancias__foto[^"]*"[^>]*>([\s\S]*?)<\/figure>/g)].map((m) => m[1]) };
 };
 
-test('CA-14 · el carrusel de estancias tiene 5 <picture>, con pie y puntos en el HTML', () => {
+test('CA-14 · el carrusel de estancias tiene 6 <picture>, con pie y puntos en el HTML', () => {
   const { sec, figuras } = carruselCasa();
   assert.match(sec, /<p class="eti">La casa<\/p>\s*<h2 class="tit" id="casa-tit" data-partir>Así es <em>por dentro<\/em><\/h2>\s*<p class="entrada">Dentro hay un salón con galería/);
-  assert.equal(figuras.length, 5);
-  assert.deepEqual(figuras.map((f) => (/<picture data-foto="([^"]+)"/.exec(f) || [])[1]), ESTANCIAS, 'las cinco, en el orden de §3.4.2');
+  assert.equal(figuras.length, 6);
+  assert.deepEqual(figuras.map((f) => (/<picture data-foto="([^"]+)"/.exec(f) || [])[1]), ESTANCIAS, 'las seis, en el orden de §3.4.2');
   const pies = figuras.map((f) => (/<figcaption>([^<]+)<\/figcaption>/.exec(f) || [])[1]);
   assert.ok(pies.every(Boolean), 'cada foto con su pie');
   for (const f of figuras) assert.match(f, /<img [^>]*alt="[^"]+"/);
   // los puntos (uno por foto, con su nombre) y el pie que se anuncia vienen en el HTML
   const puntos = [.../<ol class="estancias__puntos" id="estancias-puntos"[^>]*>([\s\S]*?)<\/ol>/.exec(sec)[1].matchAll(/<button type="button" data-ir="(\d)" aria-label="([^"]+)"/g)];
-  assert.deepEqual(puntos.map((m) => +m[1]), [0, 1, 2, 3, 4]);
+  assert.deepEqual(puntos.map((m) => +m[1]), [0, 1, 2, 3, 4, 5]);
   assert.deepEqual(puntos.map((m) => m[2]), pies);
   assert.match(sec, new RegExp(`<p class="estancias__pie" id="estancias-pie" aria-live="polite">${pies[0]}</p>`));
   assert.equal((sec.match(/class="estancias__btn" data-dir="-?1"/g) || []).length, 2, 'anterior y siguiente');
@@ -2275,13 +2275,13 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       { que: 'data-pendiente', id: '(sin número)' }, { que: 'p28', foto: 'oca-jardin' },
     ]);
   });
-  test('CA-17 · /experiencias/ y /tus-rincones-favoritos/#terrazas llevan data-pendiente="P-04"; construir.mjs los lista y --publicar pasa con aviso', () => {
-    assert.match(mainDe(htmlDe('experiencias')), /data-pendiente="P-04"/);
+  test('CA-17 · /tus-rincones-favoritos/#terrazas lleva data-pendiente="P-04" (el kayak de /experiencias/ ya tiene sus fotos); construir.mjs lo lista y --publicar pasa con aviso', () => {
+    assert.doesNotMatch(mainDe(htmlDe('experiencias')), /data-pendiente="P-04"/);
     const terrazas = (/<(section|div|article)\b[^>]*\bid="terrazas"[\s\S]*?<\/\1>/.exec(htmlDe('tus-rincones-favoritos')) || [''])[0];
     assert.match(terrazas, /data-pendiente="P-04"/, '#terrazas lleva el bloque P-04');
     const r = construir();
     assert.ok(r.ok, r.salida);
-    for (const s of ['experiencias', 'tus-rincones-favoritos']) assert.match(r.salida, new RegExp(`${s}[\\s\\S]*?P-04|P-04[\\s\\S]*?${s}`), `construir.mjs lista el P-04 de ${s}`);
+    for (const s of ['tus-rincones-favoritos']) assert.match(r.salida, new RegExp(`${s}[\\s\\S]*?P-04|P-04[\\s\\S]*?${s}`), `construir.mjs lista el P-04 de ${s}`);
     const pub = verificarEn(RAIZ, '--publicar', 'HEAD');
     assert.ok(pub.ok, '--publicar pasa:\n' + pub.salida);
     assert.match(pub.salida, /P-04/, '--publicar avisa del P-04');

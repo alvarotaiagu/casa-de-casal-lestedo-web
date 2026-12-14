@@ -777,7 +777,7 @@ console.log('\n4. El Pico');
   comprobar(alba.solAlt > 9 && alba.solAlt < 16 && alba.solVe && alba.estrellas < 0.1, 'el 3 de mayo, a media mañana, el sol asoma sobre el Pico', alba);
   const mediodia = await page.evaluate(() => window.__cielo('2026-10-16T12:30:00Z'));
   comprobar(mediodia.solVe && mediodia.solAlt > 30 && mediodia.estrellas === 0, 'a mediodía el sol está alto, hacia el sur, y es de día', mediodia);
-  comprobar(await page.evaluate(() => /^Ahora, a las \d\d:\d\d, en Lestedo es de día\. Luna/.test(document.getElementById('pico-cielo-txt').textContent)), 'el texto dice la hora, el momento del día y la luna', await page.evaluate(() => document.getElementById('pico-cielo-txt').textContent));
+  comprobar(await page.evaluate(() => /^Ahora, a las \d\d:\d\d, en Lestedo es de día( y asoma la luna[^.]*)?\.$/.test(document.getElementById('pico-cielo-txt').textContent)), 'el texto dice la hora, el momento del día y, si se ve, la luna (sin porcentajes)', await page.evaluate(() => document.getElementById('pico-cielo-txt').textContent));
   // el 3D (IGN) no se prueba con Playwright (CA-24, ../CLAUDE.md): Three.js no se descarga
   // (nueva() lo corta) y del 3D solo se mira que su contenedor existe; lo demás, a mano (T01, «A mano» 1)
   comprobar(await page.evaluate(() => !!document.getElementById('pico-vista') && !document.querySelector('#pico-vista canvas') && getComputedStyle(document.getElementById('pico-dibujo')).display !== 'none' && document.getElementById('pico-mando3d').hidden), 'el Pico: el contenedor del 3D existe y, sin Three.js, se queda el dibujo del cielo');

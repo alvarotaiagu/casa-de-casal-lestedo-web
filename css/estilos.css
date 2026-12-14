@@ -513,10 +513,10 @@ html.densidad-sobria #sp-foto { clip-path: none; }
 .pico__dibujo { width: 100%; height: auto; display: block; }
 .pico__lado { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .pico__refran { font: italic 400 clamp(1.7rem, 2.8vw, 2.4rem)/1.15 var(--letra-tit); text-wrap: balance; }
-.pico__dato { font-size: .95rem; color: #4e5b54; }
-.pico__sol { border-top: 1px solid rgba(28, 51, 39, .18); padding-top: 14px; display: grid; gap: 4px; font-size: .98rem; }
-.pico__sol b { font: 400 2.2rem/1 var(--letra-tit); }
-.pico__ahora { font-weight: 600; color: var(--pino); margin-bottom: 6px; }
+.pico__dato { color: #4e5b54; }
+/* el dato de la cumbre y las dos frases del sol y la luna: un solo tamaño (Patricia, 2026-12-14) */
+.pico__dato, .pico__sol { font-size: 1rem; line-height: 1.6; }
+.pico__sol { border-top: 1px solid rgba(28, 51, 39, .18); padding-top: 14px; display: grid; gap: 10px; }
 #pico-estrellas { transition: opacity 1.2s; }
 #pico-nubes, #pico-lluvia { transition: opacity .6s var(--ease); }
 /* el Pico en 3D: sustituye al dibujo cuando carga */

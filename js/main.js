@@ -206,7 +206,6 @@
       return `M0 ${-r} A${r} ${r} 0 0 ${s1} 0 ${r} A${rx} ${r} 0 0 ${s2} 0 ${-r} Z`;
     };
     const nombreFase = (luz, fase) => (luz < 0.03 ? t('luna nueva') : luz > 0.97 ? t('luna llena') : fase < 0.5 ? (luz < 0.5 ? t('luna creciente') : t('luna creciente, casi llena')) : (luz < 0.5 ? t('luna menguante') : t('luna menguante, recién pasada la llena')));
-    const rumboTxt = (a) => [t('norte'), t('noreste'), t('este'), t('sureste'), t('sur'), t('suroeste'), t('oeste'), t('noroeste')][Math.round(a / 45) % 8];
     function pintarCielo(ahora) {
       const sol = S.solAhora(ahora), luna = S.lunaAhora(ahora);
       const [c0, c1, c2] = tramo(CIELO, sol.alt);
@@ -224,11 +223,11 @@
       if (lunaVe) { lunaG.setAttribute('transform', `translate(${f(lx)} ${f(ly)})`); $('#luna-luz').setAttribute('d', lunaPath(11, luna.luz, luna.fase)); $('#luna-disco').setAttribute('opacity', f(0.25 + 0.6 * noche)); }
       const manana = sol.az < 180;
       const momento = sol.alt > 6 ? t('es de día') : sol.alt > 0 ? (manana ? t('acaba de amanecer') : t('atardece')) : sol.alt > -6 ? (manana ? t('está amaneciendo') : t('anochece')) : t('es de noche');
-      const fase = nombreFase(luna.luz, luna.fase), pct = Math.round(luna.luz * 100);
-      const lunaTxt = luna.alt > 0
-        ? t('{fase} ({pct} % iluminada), sobre el horizonte, hacia el {rumbo}', { fase, pct, rumbo: rumboTxt(luna.az) })
-        : t('{fase} ({pct} % iluminada), bajo el horizonte', { fase, pct });
-      $('#pico-cielo-txt').textContent = t('Ahora, a las {hora}, en Lestedo {momento}. {luna}.', { hora: hora.format(ahora), momento, luna: mayus(lunaTxt) });
+      // la luna solo se nombra si está sobre el horizonte y se ve (sin porcentajes ni rumbos: Patricia, 2026-12-14)
+      const cielo = { hora: hora.format(ahora), momento, fase: nombreFase(luna.luz, luna.fase) };
+      $('#pico-cielo-txt').textContent = luna.alt > 0 && luna.luz > 0.03
+        ? t('Ahora, a las {hora}, en Lestedo {momento} y asoma la {fase}.', cielo)
+        : t('Ahora, a las {hora}, en Lestedo {momento}.', cielo);
       if (tres) tres.actualizar(ahora);
       return { solAlt: sol.alt, solVe, lunaVe, luz: luna.luz, fase: luna.fase, cielo: c0, estrellas: +estrellas.style.opacity };
     }
@@ -242,10 +241,9 @@
     }).observe(svg);
     $('#pico-hora').textContent = hora.format(S.salida(dHoy));
     const dif = az - S.PICO;
-    const grados = Math.round(az);
-    $('#pico-rumbo').textContent = Math.abs(dif) < S.ANCHO ? t('justo por detrás del Pico.') : dif > 0 ? t('a la derecha del Pico (rumbo {grados}°).', { grados }) : t('a la izquierda del Pico (rumbo {grados}°).', { grados });
+    $('#pico-rumbo').textContent = Math.abs(dif) < S.ANCHO ? t('justo por detrás del Pico') : dif > 0 ? t('a la derecha del Pico') : t('a la izquierda del Pico');
     const tr = S.tramos(hoy.getFullYear()).map(([a, b]) => t('del {desde} al {hasta}', { desde: fecha.format(a), hasta: fecha.format(b) }));
-    $('#pico-tramos').textContent = t('Por detrás del Pico, {tramos}.', { tramos: new Intl.ListFormat(idioma, { type: 'conjunction' }).format(tr) });
+    $('#pico-tramos').textContent = t(', y {tramos} sale justo por detrás de su cumbre.', { tramos: new Intl.ListFormat(idioma, { type: 'conjunction' }).format(tr) });
 
     // el tiempo de ahora en la cumbre (Open-Meteo), al llegar a la sección. Solo dato real: si no llega, una frase neutra
     const fuente = $('#pico-fuente'), dato = $('#pico-dato'), nubes = $('#pico-nubes'), lluvia = $('#pico-lluvia');

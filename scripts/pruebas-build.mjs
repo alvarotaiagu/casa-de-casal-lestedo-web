@@ -2275,17 +2275,16 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       { que: 'data-pendiente', id: '(sin número)' }, { que: 'p28', foto: 'oca-jardin' },
     ]);
   });
-  test('CA-17 · /tus-rincones-favoritos/#terrazas lleva data-pendiente="P-04" (el kayak de /experiencias/ ya tiene sus fotos); construir.mjs lo lista y --publicar pasa con aviso', () => {
+  test('CA-17 · ni /experiencias/ ni /tus-rincones-favoritos/ llevan data-pendiente="P-04" (kayak y terrazas resueltos); construir.mjs no lo lista y --publicar pasa', () => {
     assert.doesNotMatch(mainDe(htmlDe('experiencias')), /data-pendiente="P-04"/);
     const terrazas = (/<(section|div|article)\b[^>]*\bid="terrazas"[\s\S]*?<\/\1>/.exec(htmlDe('tus-rincones-favoritos')) || [''])[0];
-    assert.match(terrazas, /data-pendiente="P-04"/, '#terrazas lleva el bloque P-04');
+    assert.ok(terrazas, 'existe #terrazas');
+    assert.doesNotMatch(terrazas, /data-pendiente/, '#terrazas ya no lleva pendientes (Patricia, 2026-12-13: quitar el recuadro)');
     const r = construir();
     assert.ok(r.ok, r.salida);
-    for (const s of ['tus-rincones-favoritos']) assert.match(r.salida, new RegExp(`${s}[\\s\\S]*?P-04|P-04[\\s\\S]*?${s}`), `construir.mjs lista el P-04 de ${s}`);
+    assert.doesNotMatch(r.salida, /P-04/, 'construir.mjs ya no lista ningún P-04');
     const pub = verificarEn(RAIZ, '--publicar', 'HEAD');
     assert.ok(pub.ok, '--publicar pasa:\n' + pub.salida);
-    assert.match(pub.salida, /P-04/, '--publicar avisa del P-04');
-    assert.equal(verificarEn(RAIZ, '--dominio').ok, false, '--dominio falla mientras esté P-04');
   });
 
   // T09 · CA-14 y CA-15 (construcción)

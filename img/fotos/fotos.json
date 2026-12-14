@@ -757,6 +757,21 @@
   "vista": "626086558e34c1cf4eb16526343e221c6b26084e960ca31a61090084060c0667"
  },
  {
+  "nombre": "terraza-comun",
+  "anchos": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "ancho": 1600,
+  "alto": 1200,
+  "origen": "patricia/2026-12-13-terraza-comun-horizontal.jpg",
+  "ancho_origen": 1600,
+  "alto_origen": 1200,
+  "huella": "88f1dfbb6098"
+ },
+ {
   "nombre": "terraza-detalle",
   "anchos": [
    480,

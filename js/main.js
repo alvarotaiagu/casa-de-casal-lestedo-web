@@ -327,9 +327,15 @@
     // los doce meses en el idioma de la página, con mayúscula («Enero»); las tres primeras letras, en los botones
     const fMes = new Intl.DateTimeFormat(idioma, { month: 'long', timeZone: 'UTC' });
     const MESES = Array.from({ length: 12 }, (x, m) => mayus(fMes.format(Date.UTC(2001, m, 15))));
+    // el aviso de «ese mes aún no se reserva» va justo debajo de los botones: es donde mira quien los pulsa
+    const aviso = document.createElement('p');
+    aviso.className = 'anyo__aviso'; aviso.id = 'anyo-aviso'; aviso.hidden = true; aviso.setAttribute('aria-live', 'polite');
+    botones.after(aviso);
     const elegir = (m, desdeUsuario) => {
       $$('button', botones).forEach((b, i) => b.setAttribute('aria-pressed', String(i === m)));
-      if (desdeUsuario && window.CASALmotor) window.CASALmotor.irMes(m);
+      if (!desdeUsuario) return;
+      const txt = window.CASALmotor ? window.CASALmotor.irMes(m) : '';
+      aviso.textContent = txt || ''; aviso.hidden = !txt;
     };
     MESES.forEach((n, m) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = n.slice(0, 3); b.setAttribute('aria-label', n);

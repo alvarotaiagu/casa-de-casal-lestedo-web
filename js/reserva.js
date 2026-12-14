@@ -261,15 +261,18 @@
     st.tipo = id; st.msg = '';
     pintar();
   }
-  // los botones de los meses de «Dos casas en una»: llevan el calendario a ese mes (0-11), el próximo que venga
+  // los botones de los meses de «Dos casas en una»: llevan el calendario a ese mes (0-11), el próximo que venga.
+  // Devuelve el aviso si ese mes aún no se reserva ('' si se pudo ir): lo pinta main.js debajo de los botones,
+  // porque el calendario queda más abajo y a veces fuera de la pantalla (antes el aviso salía solo allí y parecía que el botón no hacía nada)
   function irMes(m) {
     let y = Number(hoy.slice(0, 4));
     if (y * 12 + m < minMes) y++;
     const destino = y * 12 + m;
-    if (destino > ultimoAbierto) { st.msg = t('Ese mes aún no está abierto a reservas.'); el.msg.textContent = st.msg; return; }
+    if (destino > ultimoAbierto) { st.msg = ''; el.msg.textContent = ''; return RESERVAS.solo_anyo_en_curso ? avisoAnyo() : t('Ese mes aún no está abierto a reservas.'); }
     const a = Math.min(destino, maxNav());
     st.y = Math.floor(a / 12); st.m = a % 12; st.msg = '';
     pintar();
+    return '';
   }
 
   // «Ver fechas» de /tu-habitacion/ llega con ?tipo=torre#reserva: solo se lee el tipo, validado por

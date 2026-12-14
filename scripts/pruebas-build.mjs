@@ -834,7 +834,7 @@ test('CA-20 · t(): con el castellano devuelve el mismo texto, rellena los hueco
   assert.equal(en('Otra frase'), 'Otra frase', 'lo que no está en el diccionario sale como la clave');
 });
 
-test('§3.1.11 · fechas con Intl en el idioma de la página: sin meses escritos a mano ni «es-ES» fijo; el anillo sigue en Ene…Dic', () => {
+test('§3.1.11 · fechas con Intl en el idioma de la página: sin meses escritos a mano ni «es-ES» fijo; los botones de los meses siguen en Ene…Dic', () => {
   for (const f of ['js/comun.js', 'js/main.js', 'js/reserva.js']) {
     const js = leer(f);
     assert.doesNotMatch(js, /'es-ES'/, `${f}: el idioma sale de <html lang>`);
@@ -1151,7 +1151,8 @@ test('§3.4.7 y §3.4.8 · la finca y el desayuno: sin glicinias, cenas caseras 
   assert.doesNotMatch(finca, /Molino de agua|Hórreo y lagar/);
   assert.match(finca, /«Desayuno excepcional», dicen los huéspedes\./);
   assert.match(finca, /<p class="suave">Para cenar, alrededor hay buenos restaurantes, de menú del día a O Balado, con estrella verde Michelin\. En O Balado hay que reservar con al menos dos meses de antelación\.<\/p>/);
-  // el anillo: sin la fila de las glicinias y con la nota nueva
+  // los meses de «Dos casas en una»: sin el anillo (2026-12-10), con la nota de las épocas
+  assert.doesNotMatch(html, /id="anyo-(rueda|mes|modo|finca)"/, 'sin el anillo del año');
   assert.match(html, /<p class="anyo__nota">Camelias y hortensias, según su web; las épocas de los frutales son las habituales en Galicia\.<\/p>/);
 });
 
@@ -2702,7 +2703,7 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
   // T05 · CA-30 (entradilla)
   test('003 CA-30 · la entradilla de «Dos casas en una» dice los meses de temporadas y las plazas, sin meses escritos a mano en la fuente; con un casa.json de prueba, cambia', () => {
     const entradilla = (html) => plano((/<section\b[^>]*\bid="reserva"[\s\S]*?<header class="sec-cab">([\s\S]*?)<\/header>/.exec(html) || ['', ''])[1]);
-    const FRASE = 'Habitaciones con desayuno, de abril a octubre. La casa grande entera para grupos de hasta 22, bajo petición, de noviembre a marzo, y la Casa Pequena si está libre. Elige un mes en el anillo y el calendario te lleva a él.';
+    const FRASE = 'Habitaciones con desayuno, de abril a octubre. Y de noviembre a marzo, la casa entera para grupos de hasta 22 (se pide por teléfono o WhatsApp) o la Casa Pequena. Elige un mes y el calendario te lleva a él.';
     assert.deepEqual(faltan(entradilla(leer('index.html')), [FRASE]), []);
     const src = (/id="reserva"[\s\S]*?<header class="sec-cab">([\s\S]*?)<\/header>/.exec(leer('index.src.html')) || ['', ''])[1];
     for (const h of ['{{casa.temporadas.habitaciones.larga}}', '{{casa.temporadas.entera.larga}}', '{{casa.entera.plazas}}']) assert.ok(src.includes(h), `index.src.html: la entradilla con ${h}`);
@@ -2770,7 +2771,7 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
   });
 
   // T06 · CA-36 (build)
-  test('003 CA-36 · el panel sin JS enseña un «Ver fechas de {nombre}» por tipo de la zona, sin precio; main.js tiene los rótulos del anillo «bajo petición»', () => {
+  test('003 CA-36 · el panel sin JS enseña un «Ver fechas de {nombre}» por tipo de la zona, sin precio; el rótulo «bajo petición» de la casa entera está en el calendario (reserva.js)', () => {
     const tipos = leerJSON('datos/habitaciones.json').tipos;
     const [, k, ficha] = fichaDe(leer('index.html'));
     assert.equal(k, 'arriba-camino');
@@ -2781,10 +2782,10 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
     const [, , dos] = fichaDe(leer('index.html', r.dir));
     for (const tp of ['confort', 'torre', 'clasica']) assert.match(dos, new RegExp(`data-tipo="${tp}">Ver fechas de ${escRe(tipos[tp].nombre)}</button>`), `un «Ver fechas» de ${tp}`);
     assert.doesNotMatch(dos, /seccion__precio|€/);
-    // T06: los rótulos del anillo, por t() en main.js (los pinta el JS)
+    // T06: el anillo y sus rótulos se quitaron (2026-12-10); la casa entera «bajo petición» la dice el rótulo del calendario, por t()
     const main = leer('js/main.js');
-    assert.ok(main.includes("t('La casa entera, bajo petición')"), 'arco: «La casa entera, bajo petición»');
-    assert.ok(main.includes("t('La casa grande entera, hasta {plazas} personas, bajo petición'"), 'anyo__modo: «La casa grande entera, hasta {plazas} personas, bajo petición»');
+    assert.ok(!/anyo-rueda|anyo-modo/.test(main), 'main.js sin el anillo');
+    assert.ok(leer('js/reserva.js').includes("t('Casa entera, bajo petición · {meses}'"), 'reserva.js: «Casa entera, bajo petición · {meses}»');
     assert.ok(!main.includes('CASA.precios'), 'main.js no lee precios');
   });
 

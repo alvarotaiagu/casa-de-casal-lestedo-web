@@ -12,7 +12,7 @@
    - En el navegador solo se guarda, al pulsar el botón con fechas, la marca
      de la sesión de §3.2 («ha aceptado cargar Mr Plan»), dentro de try.
      Lo que se elija en el aviso de cookies no cambia nada aquí.
-   - window.CASALmotor (irMes, elegirTipo) lo usa main.js (el anillo y el
+   - window.CASALmotor (irMes, elegirTipo) lo usa main.js (los meses y el
      panel del dibujo); window.__motor es solo el gancho de las pruebas.
    Va después de comun.js y de fechas.js.
    ------------------------------------------------------------------ */
@@ -254,14 +254,14 @@
     if (st.y * 12 + st.m > tope) { st.y = Math.floor(tope / 12); st.m = tope % 12; pintar(); } else navs();
   }, { passive: true });
 
-  /* ---------- desde fuera: «Ver fechas» de un tipo y los meses del anillo ---------- */
+  /* ---------- desde fuera: «Ver fechas» de un tipo y los botones de los meses ---------- */
   // el panel del dibujo de la portada: el mismo «Has elegido…» que con ?tipo= (§3.8)
   function elegirTipo(id) {
     if (!tipoValido(id)) return;
     st.tipo = id; st.msg = '';
     pintar();
   }
-  // el anillo: lleva el calendario a ese mes (0-11), el próximo que venga
+  // los botones de los meses de «Dos casas en una»: llevan el calendario a ese mes (0-11), el próximo que venga
   function irMes(m) {
     let y = Number(hoy.slice(0, 4));
     if (y * 12 + m < minMes) y++;

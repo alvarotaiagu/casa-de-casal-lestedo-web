@@ -808,9 +808,10 @@ const MOTOR = (page) => page.evaluate(() => {
 const DIAS = (page) => page.$$eval('#motor .dia[data-k]', (bs) => bs.map((b) => ({ k: b.dataset.k, off: b.getAttribute('aria-disabled') === 'true', tab: b.getAttribute('tabindex'), et: b.getAttribute('aria-label') })));
 const pulsar = async (page, ...ks) => { for (const k of ks) await page.click(`#motor [data-k="${k}"]`); };
 const irMes = (page, m) => page.evaluate((x) => window.CASALmotor.irMes(x), m);
-const anillo = async (page, m) => { await page.click(`#anyo-meses button:nth-child(${m + 1})`); return MOTOR(page); };
-const ladoAnillo = (page) => page.evaluate(() => document.getElementById('anyo-modo').textContent);
-const aLaPortada = async (page, buscar = '') => { await page.goto(BASE + buscar); await esperarCortina(page, 200); await page.waitForSelector('#motor-ver'); await bajarA(page, '#motor', 80); };
+// los botones de los meses de «Dos casas en una» (Ene…Dic), encima del calendario
+const botonMes = async (page, m) => { await page.click(`#anyo-meses button:nth-child(${m + 1})`); return MOTOR(page); };
+// `ruta`: la portada de otro idioma ('en/', 'fr/'; spec 004)
+const aLaPortada = async (page, buscar = '', ruta = '') => { await page.goto(BASE + ruta + buscar); await esperarCortina(page, 200); await page.waitForSelector('#motor-ver'); await bajarA(page, '#motor', 80); };
 // no navega: la dirección sigue siendo la misma un rato después de pulsar
 const quieta = async (page, sel) => { const antes = page.url(); await page.click(sel, { force: true }); await page.waitForTimeout(300); return page.url() === antes; };
 /* El datos-casa de la portada (o de la página de `ruta`) cambiado por `cambiar`
@@ -835,23 +836,43 @@ async function calendario(dia, { buscar = '', casa = null, op = {}, script = sin
   return { ctx, page, cambiado };
 }
 
-/* ================= 5. dos casas en una: el anillo y el calendario (spec 003 §3.2) ================= */
+/* ================= 5. dos casas en una: los meses y el calendario (spec 003 §3.2) ================= */
 if (toca(5)) {
-console.log('\n5. Anillo y calendario de reservas');
+console.log('\n5. Meses y calendario de reservas');
 /* El calendario de la 003: sin ocupación, precios, personas ni pasos. Con la
    003 (PD-11) se borraron las pruebas del motor viejo que probaban lo que la
    spec quita: los precios (casa entera 1 y 2 noches, una clásica, el
    anticipo), los pasos «Tus datos», «Anticipo» y «Confirmación» (con su
    localizador CDC-… y su «demostración»), el «próximo fin de semana libre» de
-   ejemplo y el aviso «cruza el cambio de temporada». El anillo que lleva al
-   mes y la Navidad cerrada siguen, en CA-8 y CA-3.
+   ejemplo y el aviso «cruza el cambio de temporada». Los botones de los
+   meses que llevan al mes y la Navidad cerrada siguen, en CA-8 y CA-3. El
+   anillo del año se quitó a petición de Patricia (2026-12-10): con él, sus
+   pruebas del lado (anyo__modo), del arco de la casa entera y del aro de la
+   piscina.
    Cada criterio con fecha fija el reloj del navegador con page.clock.install
    antes del goto (PD-8); los que piden otro casa.json cambian el datos-casa
    de la portada con un route (PD-9). */
 {
-  // reloj a 18-11-2026: la ventana (CA-2), el anillo (CA-8, CA-36) y ?tipo= sin estancia (CA-7)
+  // reloj a 18-11-2026: la ventana (CA-2), los meses (CA-8), las flechas y ?tipo= sin estancia (CA-7)
   const { ctx, page } = await calendario('2026-11-18');
   const ini = await MOTOR(page);
+  // la sección ya no tiene el anillo: solo los doce botones de los meses (el de este mes, pulsado) y la nota
+  const sec = await page.evaluate(() => ({
+    anillo: ['anyo-rueda', 'anyo-mes', 'anyo-modo', 'anyo-finca'].filter((id) => document.getElementById(id)),
+    botones: [...document.querySelectorAll('#anyo-meses button')].map((b) => b.textContent),
+    pulsado: document.querySelector('#anyo-meses button[aria-pressed="true"]')?.getAttribute('aria-label'),
+    nota: !!document.querySelector('#reserva .anyo__nota'),
+  }));
+  comprobar(sec.anillo.length === 0 && sec.botones.join() === 'Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic' && sec.pulsado === 'Noviembre' && sec.nota,
+    '«Dos casas en una» sin el anillo: los doce botones de los meses (noviembre pulsado) y la nota de las épocas', sec);
+  // las flechas: «Mes anterior» apagada en el primer mes; «Mes siguiente» avanza y «Mes anterior» vuelve
+  const flechas0 = await page.evaluate(() => ({ prev: document.getElementById('motor-prev').disabled, next: document.getElementById('motor-next').disabled }));
+  await page.click('#motor-next');
+  const tras = await MOTOR(page);
+  await page.click('#motor-prev');
+  const vuelta = await MOTOR(page);
+  comprobar(flechas0.prev && !flechas0.next && tras.tit[0] === 'Diciembre de 2026' && vuelta.tit[0] === 'Noviembre de 2026' && tras.modo === 'Casa entera, bajo petición · nov–mar',
+    '003 · las flechas: en noviembre «Mes anterior» está apagada; «Mes siguiente» lleva a diciembre y «Mes anterior» vuelve a noviembre', { flechas0, tras: tras.tit, vuelta: vuelta.tit });
   comprobar(ini.tit.join(' · ') === 'Noviembre de 2026 · Diciembre de 2026' && !ini.ini && !ini.fin && ini.ver === 'true' && /Elige el día de llegada en el calendario\./.test(ini.avisos),
     '003 CA-2 · reloj a 18-11-2026: el calendario arranca en noviembre, con dos meses y sin fechas elegidas', ini);
   const d = await DIAS(page);
@@ -861,11 +882,11 @@ console.log('\n5. Anillo y calendario de reservas');
   comprobar(pasados.length === 17 && pasados.every((x) => x.off && x.tab === '-1'), '003 CA-2 · los 17 días antes del 18 de noviembre, apagados y fuera del tabulador', pasados.filter((x) => !x.off || x.tab !== '-1'));
   comprobar(abiertos.length === 13 + 28 && abiertos.every((x) => !x.off), '003 CA-2 · del 18 de noviembre al 30 de diciembre se puede elegir cada día, salvo el 24, el 25 y el 31', abiertos.filter((x) => x.off).map((x) => x.k));
   comprobar(cerrados.length === 3 && cerrados.every((x) => x.off && x.tab === '-1' && /cerrada/.test(x.et)), '003 CA-2 · el 24, el 25 y el 31 de diciembre, apagados y con «cerrada» en su etiqueta', cerrados);
-  // CA-8: el anillo lleva el calendario a diciembre, en modo casa entera
-  const dic = await anillo(page, 11);
-  const ladoDic = await ladoAnillo(page);
-  comprobar(dic.tit[0] === 'Diciembre de 2026' && dic.modo === 'Casa entera, bajo petición · nov–mar' && !dic.msg && ladoDic === `La casa grande entera, hasta ${PLAZAS} personas, bajo petición`,
-    '003 CA-8 · diciembre en el anillo lleva el calendario a diciembre, con el rótulo «Casa entera, bajo petición · nov–mar» (con la 003)', { ...dic, lado: ladoDic });
+  // CA-8: el botón de diciembre lleva el calendario a diciembre, en modo casa entera
+  const dic = await botonMes(page, 11);
+  const pulsadoDic = await page.evaluate(() => document.querySelector('#anyo-meses button[aria-pressed="true"]')?.getAttribute('aria-label'));
+  comprobar(dic.tit[0] === 'Diciembre de 2026' && dic.modo === 'Casa entera, bajo petición · nov–mar' && !dic.msg && pulsadoDic === 'Diciembre',
+    '003 CA-8 · el botón «Dic» lleva el calendario a diciembre, con el rótulo «Casa entera, bajo petición · nov–mar», y queda pulsado', { ...dic, pulsadoDic });
   // enero de 2027, el mes de después del año en curso: se ve apagado, con su aviso, y no se pasa de ahí
   const ene = await MOTOR(page);
   const dEne = (await DIAS(page)).filter((x) => x.k.startsWith('2027-01-'));
@@ -873,18 +894,9 @@ console.log('\n5. Anillo y calendario de reservas');
   const tope = await page.evaluate(() => document.getElementById('motor-next').disabled);
   comprobar(ene.tit[1] === 'Enero de 2027' && dEne.length === 31 && dEne.every((x) => x.off) && aviso.length === 1 && aviso[0] === 'Las fechas de 2027 se abren a reserva el 1 de enero. Mientras, llama o escribe por WhatsApp al 698 148 323.' && tope,
     '003 CA-2 · enero de 2027 sale apagado con «Las fechas de 2027 se abren a reserva el 1 de enero…» y la flecha no pasa de ahí', { tit: ene.tit, apagados: dEne.filter((x) => x.off).length, aviso, tope });
-  // CA-8: un mes fuera de la ventana (julio ya es de 2027) lo dice y el calendario no se mueve; CA-36: el lado del anillo
-  const jul = await anillo(page, 6);
-  const ladoJul = await ladoAnillo(page);
-  comprobar(jul.msg === 'Ese mes aún no está abierto a reservas.' && jul.tit[0] === 'Diciembre de 2026', '003 CA-8 · julio (de 2027, fuera de la ventana) enseña «Ese mes aún no está abierto a reservas.» y el calendario se queda en diciembre', jul);
-  await anillo(page, 0);
-  const ladoEne = await ladoAnillo(page);
-  comprobar(ladoJul === 'Habitaciones con desayuno' && ladoEne === `La casa grande entera, hasta ${PLAZAS} personas, bajo petición`,
-    `003 CA-36 · el lado del anillo (anyo__modo) dice «Habitaciones con desayuno» en julio y «La casa grande entera, hasta ${PLAZAS} personas, bajo petición» en enero`, { ladoJul, ladoEne });
-  // CA-36: el arco de la casa entera. Su nombre no se pinta en la página (los arcos de la casa no van en la lista de la finca): se mira en main.js
-  const arcoEntera = await page.evaluate(() => [...document.querySelectorAll('#anyo-rueda path')].some((p) => p.getAttribute('stroke') === '#f3eee4' && /^M/.test(p.getAttribute('d') || '')));
-  comprobar(arcoEntera && /\[t\('La casa entera, bajo petición'\), \.\.\.tramo\(T\.entera\), '#f3eee4'/.test(fs.readFileSync(path.join(RAIZ, 'js', 'main.js'), 'utf8')),
-    '003 CA-36 · el arco de la casa entera se pinta y se llama «La casa entera, bajo petición» (main.js)');
+  // CA-8: un mes fuera de la ventana (julio ya es de 2027) lo dice y el calendario no se mueve
+  const jul = await botonMes(page, 6);
+  comprobar(jul.msg === 'Ese mes aún no está abierto a reservas.' && jul.tit[0] === 'Diciembre de 2026', '003 CA-8 · «Jul» (de 2027, fuera de la ventana) enseña «Ese mes aún no está abierto a reservas.» y el calendario se queda en diciembre', jul);
   await pulsar(page, '2026-12-10');
   comprobar((await MOTOR(page)).ini === '2026-12-10', '003 CA-2 · un día de diciembre de 2026 se elige como llegada');
   comprobar(page._errores.length === 0, '003 · reloj a 18-11-2026: sin errores', page._errores);
@@ -965,7 +977,7 @@ console.log('\n5. Anillo y calendario de reservas');
   // CA-30: la entradilla (la construcción) y el JS dicen los mismos meses, los de casa.json
   const entradilla = await page.evaluate(() => document.querySelector('#reserva .sec-cab .suave').textContent.replace(/\s+/g, ' '));
   const modoMar = (await MOTOR(page)).modo;
-  comprobar(entradilla.includes('con desayuno, de abril a octubre.') && entradilla.includes(`hasta ${PLAZAS}, bajo petición, de noviembre a marzo,`) && ent.txt.toLowerCase().startsWith('de noviembre a marzo,') && modoMar === 'Casa entera, bajo petición · nov–mar',
+  comprobar(entradilla.includes('Habitaciones con desayuno, de abril a octubre.') && entradilla.includes(`Y de noviembre a marzo, la casa entera para grupos de hasta ${PLAZAS} `) && ent.txt.toLowerCase().startsWith('de noviembre a marzo,') && modoMar === 'Casa entera, bajo petición · nov–mar',
     '003 CA-30 · la entradilla y el JS (el rótulo y el mensaje de la casa entera) dicen los meses de las temporadas de casa.json', { entradilla, modoMar });
   // CA-4: con solo la llegada, el botón sigue sin navegar
   await pulsar(page, '2027-03-30');
@@ -1012,9 +1024,9 @@ console.log('\n5. Anillo y calendario de reservas');
   await aLaPortada(page, '?tipo=clasica#reserva');
   const clasica = await MOTOR(page);
   comprobar(clasica.avisos.includes('Has elegido Clásica: al ver la disponibilidad, búscalo en la lista.'), '003 CA-7 · ?tipo=clasica dice «Clásica», en singular', clasica.avisos);
-  // CA-8: el anillo lleva a un mes abierto
-  const jul = await anillo(page, 6);
-  comprobar(jul.tit[0] === 'Julio de 2027' && !jul.msg, '003 CA-8 · reloj a 01-03-2027: julio en el anillo lleva el calendario a julio de 2027', jul);
+  // CA-8: el botón de un mes abierto lleva a él
+  const jul = await botonMes(page, 6);
+  comprobar(jul.tit[0] === 'Julio de 2027' && !jul.msg, '003 CA-8 · reloj a 01-03-2027: el botón «Jul» lleva el calendario a julio de 2027', jul);
   comprobar(page._errores.length === 0, '003 CA-7 · ?tipo= válido: sin errores', page._errores);
   const malos = {};
   for (const tipo of ['zzq7x', '%3Cscript%3E']) {
@@ -1046,19 +1058,16 @@ console.log('\n5. Anillo y calendario de reservas');
   const mar = await MOTOR(page);
   await irMes(page, 4);
   const may = await MOTOR(page);
-  // el anillo: abril pasa a ser de la casa entera y el arco de las habitaciones empieza en mayo
-  const abr = await anillo(page, 3);
-  const lado = await ladoAnillo(page);
-  const pol = (r, mes) => { const a = (mes / 12) * 2 * Math.PI - Math.PI / 2, f = (n) => Math.round(n * 100) / 100; return `${f(220 + r * Math.cos(a))} ${f(220 + r * Math.sin(a))}`; };
-  const arco = await page.evaluate(() => [...document.querySelectorAll('#anyo-rueda path')].find((p) => p.getAttribute('stroke') === '#cfa865')?.getAttribute('d') || '');
+  // el botón de abril: abril pasa a ser de la casa entera
+  const abr = await botonMes(page, 3);
   await pulsar(page, '2027-04-10', '2027-04-12');
   const estancia = await MOTOR(page);
   comprobar(cambiado() && mar.modo === 'Casa entera, bajo petición · nov–abr' && may.modo === 'Habitaciones · may–oct' && abr.tit[0] === 'Abril de 2027',
     '003 CA-30 · con habitaciones desde 05-01 y entera hasta 04-30 (datos-casa cambiado), el rótulo dice «Casa entera, bajo petición · nov–abr» y «Habitaciones · may–oct»', { cambiado: cambiado(), mar: mar.modo, may: may.modo, abr: abr.tit });
   comprobar(estancia.avisos.includes('De noviembre a abril, online solo la Casa Pequena.') && estancia.avisos.includes('La Torre se reserva de mayo a octubre.') && !/Mientras, por teléfono/.test(estancia.avisos),
     '003 CA-30 · y los mensajes de temporada de una estancia de abril: «De noviembre a abril, online solo la Casa Pequena…» y «La Torre se reserva de mayo a octubre.»', estancia.avisos);
-  comprobar(lado === `La casa grande entera, hasta ${PLAZAS} personas, bajo petición` && arco.startsWith('M' + pol(180, 4) + ' '),
-    '003 CA-30 · y el anillo: abril es de la casa entera y el arco de las habitaciones empieza en mayo', { lado, arco, esperado: 'M' + pol(180, 4) });
+  comprobar(abr.modo === 'Casa entera, bajo petición · nov–abr',
+    '003 CA-30 · y con el botón «Abr», el rótulo del calendario dice que abril es de la casa entera', abr.modo);
   comprobar(page._errores.length === 0, '003 CA-30 · sin errores', page._errores);
   await ctx.close();
 }
@@ -1270,34 +1279,12 @@ for (const [nombre, pre] of PASADAS) {
 
 }
 
-/* ================= 10. el anillo con otra piscina y el carrusel de estancias ================= */
+/* ================= 10. el carrusel de estancias ================= */
+/* La prueba del aro de la piscina del anillo (CA-12, la parte del navegador)
+   se fue con el anillo (2026-12-10). La de construcción (el pie de foto y la
+   lista con hasta=09-30) sigue en pruebas-build.mjs. */
 if (toca(10)) {
-console.log('\n10. Anillo con otra piscina y carrusel de estancias');
-{
-  /* CA-12: con hasta=09-30 en una copia de casa.json, el anillo cambia. La
-     portada se pide con la copia: pruebas-build.mjs ya prueba que construir
-     con ella solo cambia el JSON de datos-casa y los dos textos de la piscina,
-     así que aquí basta con servir la portada de siempre con ese JSON cambiado. */
-  const f2 = (n) => Math.round(n * 100) / 100;
-  const pol = (r, mes) => { const a = (mes / 12) * 2 * Math.PI - Math.PI / 2; return `${f2(220 + r * Math.cos(a))} ${f2(220 + r * Math.sin(a))}`; };
-  const fin = (mmdd) => { const [m, d] = mmdd.split('-').map(Number); return Math.round((m - 1 + d / new Date(2001, m, 0).getDate()) * 20) / 20; };
-  const arco = (page) => page.evaluate(() => { const p = [...document.querySelectorAll('#anyo-rueda path')].find((x) => x.getAttribute('stroke') === '#7fb0a5'); return p ? p.getAttribute('d') : null; });
-  const { ctx, page } = await nueva({}, { script: sinCookies });
-  await page.goto(BASE);
-  const hoy = await arco(page);
-  let cambiado = false;
-  await ctx.route((u) => u.origin === ORIGEN && u.pathname === '/', async (r) => {
-    const res = await r.fetch();
-    const html = (await res.text()).replace(/("piscina":\{"desde":"\d\d-\d\d","hasta":)"09-20"/, (m, a) => { cambiado = true; return a + '"09-30"'; });
-    await r.fulfill({ response: res, body: html });
-  });
-  await page.goto(BASE);
-  const copia = await arco(page);
-  // la piscina es el tercer aro (radio 152): acaba al final del 20 de septiembre (8,65) o del 30 (9,0)
-  comprobar(cambiado && hoy && hoy.endsWith(pol(152, fin('09-20'))) && copia && copia.endsWith(pol(152, fin('09-30'))), 'CA-12 · con hasta=09-30 en una copia de casa.json, el aro de la piscina del anillo acaba a fin de septiembre (9,0 y no 8,65)', { cambiado, hoy, copia });
-  comprobar(page._errores.length === 0, 'CA-12 · sin errores', page._errores);
-  await ctx.close();
-}
+console.log('\n10. Carrusel de estancias');
 {
   // CA-14: 6 fotos; flechas, botones y puntos; el pie dice la foto que se ve y se anuncia (aria-live)
   const { ctx, page } = await nueva({}, { script: sinCookies });

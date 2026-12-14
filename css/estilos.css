@@ -570,22 +570,11 @@ html:not(.js) .leyendas__hoja { min-height: 0; }
 
 /* ============ 6. dos casas en una + reserva ============ */
 .reserva { padding: clamp(80px, 10vw, 150px) 0; }
-.anyo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: center; margin-bottom: clamp(50px, 7vw, 90px); }
-.anyo__rueda { width: 100%; max-width: 480px; height: auto; justify-self: center; display: block; }
-.anyo__rueda .sector { fill: transparent; cursor: pointer; }
-.anyo__rueda .sector:hover { fill: rgba(243, 238, 228, .06); }
-.anyo__lado { display: grid; gap: 12px; align-content: start; min-width: 0; }
-.anyo__mes { font: 400 clamp(3rem, 6vw, 4.6rem)/.95 var(--letra-tit); }
-.anyo__modo { font-size: 1.15rem; color: var(--oro-claro); }
-.anyo__lado h3.eti { margin-top: 10px; }
-.anyo__lista { display: grid; gap: 6px; }
-.anyo__lista li { display: flex; gap: 10px; align-items: center; color: var(--cal-3); }
-.anyo__lista i { width: 12px; height: 12px; flex: none; background: var(--c); }
-.anyo__meses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.anyo { display: grid; gap: 12px; margin-bottom: clamp(32px, 5vw, 56px); }
+.anyo__meses { display: flex; flex-wrap: wrap; gap: 6px; }
 .anyo__meses button { min-width: 48px; min-height: 36px; padding: 0 10px; border: 1px solid var(--linea-clara); border-radius: 99px; font-size: .85rem; }
 .anyo__meses button[aria-pressed="true"] { background: var(--cal); color: var(--noche); border-color: var(--cal); }
 .anyo__nota { font-size: .8rem; color: var(--cal-3); opacity: .85; }
-@media (max-width: 899px) { .anyo { grid-template-columns: 1fr; } }
 
 /* el calendario de fechas (spec 003 §3.2): lo pinta js/reserva.js. Sin ocupación, precios ni personas */
 .motor { --papel: #fbf8f2; --foco: var(--oro-texto); container-type: inline-size; background: var(--papel); color: var(--tinta); overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7); }

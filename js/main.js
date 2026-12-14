@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------
    Casa de Casal · Lestedo · «Bajo el tejado de la C»
    Solo la portada (spec 001 §3.1.4 bis): cortina, gablete, dibujo de la
-   casa, el Pico, el anillo del año, el mapa de Google, el mando de
+   casa, el Pico, los meses de «Dos casas en una», el mapa de Google, el mando de
    maqueta y el resize. Lo común (cabecera, menú, cookies, carrusel,
    leyendas, regla…) está en comun.js, que se carga antes.
    ------------------------------------------------------------------ */
@@ -12,8 +12,6 @@
   if (!C) return;
   const { t, mayus, $, $$, f, limitar, svgEl, hayGSAP, fino, motion, irA, R, idioma } = C;   // t(): todo texto que pinta (spec 001 §3.1.11)
   const raiz = document.documentElement;
-  // datos de temporada (datos/casa.json): la construcción los pone en la página (spec 001 §3.3, PD-8)
-  const CASA = (() => { try { return JSON.parse($('#datos-casa').textContent); } catch (e) { return null; } })();
 
   // el resize de la barra del móvil (mismo ancho, poca altura) no rehace NADA
   let anchoVista = innerWidth, altoVista = innerHeight;
@@ -322,72 +320,18 @@
     // las leyendas del Pico están en /pico-sacro-v2/ (el panel de comun.js)
   })();
 
-  /* ============ 4. dos casas en una: el anillo del año ============ */
+  /* ============ 4. dos casas en una: los meses que llevan el calendario ============ */
   (function anyo() {
-    const svg = $('#anyo-rueda');
-    if (!svg) return;
-    if (!CASA) return;
-    // los doce meses en el idioma de la página, con mayúscula («Enero»); las tres primeras letras, en el anillo y los botones
+    const botones = $('#anyo-meses');
+    if (!botones) return;
+    // los doce meses en el idioma de la página, con mayúscula («Enero»); las tres primeras letras, en los botones
     const fMes = new Intl.DateTimeFormat(idioma, { month: 'long', timeZone: 'UTC' });
     const MESES = Array.from({ length: 12 }, (x, m) => mayus(fMes.format(Date.UTC(2001, m, 15))));
-    // «MM-DD» → mes 0-11 con decimales, redondeado a 0,05: el principio de un día
-    // (06-01 → 5) o, con `fin`, su final (09-20 → 8,65; 10-31 → 10)
-    const mesDecimal = (mmdd, fin) => {
-      const [m, d] = mmdd.split('-').map(Number);
-      const dias = new Date(2001, m, 0).getDate();
-      return Math.round((m - 1 + (fin ? d : d - 1) / dias) * 20) / 20;
-    };
-    // [desde, hasta (exclusivo)]; si cruza el año, hasta pasa de 12
-    const tramo = ({ desde, hasta }) => { const a = mesDecimal(desde), b = mesDecimal(hasta, true); return [a, b <= a ? b + 12 : b]; };
-    const T = CASA.temporadas;
-    // [nombre, desde (mes 0-11, con decimales), hasta (exclusivo), color, grupo]
-    const V = [
-      [t('Habitaciones con desayuno'), ...tramo(T.habitaciones), '#cfa865', 'casa'],
-      // sin precios: la casa entera se pide (spec 003 §3.7)
-      [t('La casa entera, bajo petición'), ...tramo(T.entera), '#f3eee4', 'casa'],
-      [t('Piscina de agua salada'), ...tramo(CASA.piscina), '#7fb0a5', 'finca'],
-      [t('Camelias'), 11, 16, '#c23b55', 'finca'],
-      [t('Hortensias'), 5, 9, '#7d9ad6', 'finca'],
-      [t('Tomates y maracuyá'), 5, 9, '#e0794a', 'finca'],
-      [t('Higos y manzanas'), 7, 10, '#b4c46a', 'finca'],
-      [t('Kiwis y naranjas'), 10, 14, '#d6a24a', 'finca'],
-    ];
-    const activo = (v, m) => { const c = m + 0.5; return (c >= v[1] && c < v[2]) || (c + 12 >= v[1] && c + 12 < v[2]); };
-    const cx = 220, cy = 220;
-    const pol = (r, mes) => { const a = (mes / 12) * 2 * Math.PI - Math.PI / 2; return [f(cx + r * Math.cos(a)), f(cy + r * Math.sin(a))]; };
-    const arco = (r, a0, a1) => { const [x0, y0] = pol(r, a0), [x1, y1] = pol(r, a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 6 ? 1 : 0} 1 ${x1} ${y1}`; };
-    const cuna = (r0, r1, m) => { const a = pol(r1, m), b = pol(r1, m + 1), c = pol(r0, m + 1), d = pol(r0, m); return `M${a} A${r1} ${r1} 0 0 1 ${b} L${c} A${r0} ${r0} 0 0 0 ${d} Z`; };
-    const realce = svgEl(svg, 'path', { fill: 'rgba(243,238,228,.1)' });
-    V.forEach((v, i) => {
-      const r = 180 - i * 14;
-      svgEl(svg, 'circle', { cx, cy, r, fill: 'none', stroke: 'rgba(243,238,228,.07)', 'stroke-width': 9 });
-      svgEl(svg, 'path', { d: arco(r, v[1], v[2]), fill: 'none', stroke: v[3], 'stroke-width': 9, 'stroke-linecap': 'round' });
-    });
-    MESES.forEach((m, i) => { const [x, y] = pol(204, i + 0.5); svgEl(svg, 'text', { x, y: f(+y + 4), 'text-anchor': 'middle', 'font-size': 12, 'font-family': 'Hanken Grotesk, sans-serif', 'font-weight': 600, fill: '#c9c2b4', 'letter-spacing': '.08em' }, m.slice(0, 3).toLocaleUpperCase(idioma)); });
-    const centro = svgEl(svg, 'text', { x: cx, y: cy + 2, 'text-anchor': 'middle', 'font-size': 30, 'font-family': 'Instrument Serif, Georgia, serif', fill: '#f3eee4' });
-    const sub = svgEl(svg, 'text', { x: cx, y: cy + 24, 'text-anchor': 'middle', 'font-size': 12, 'font-family': 'Hanken Grotesk, sans-serif', fill: '#c9c2b4' });
-    const botones = $('#anyo-meses');
     const elegir = (m, desdeUsuario) => {
-      realce.setAttribute('d', cuna(48, 192, m));
-      centro.textContent = MESES[m];
-      const habs = activo(V[0], m);
-      sub.textContent = habs ? t('Habitaciones') : t('Casa entera');
-      $('#anyo-mes').textContent = MESES[m];
-      $('#anyo-modo').textContent = habs
-        ? t('Habitaciones con desayuno')
-        : t('La casa grande entera, hasta {plazas} personas, bajo petición', { plazas: T.entera.plazas });
-      const ul = $('#anyo-finca'); ul.textContent = '';
-      V.filter((v) => v[4] === 'finca' && activo(v, m)).forEach((v) => {
-        const li = document.createElement('li'); const i = document.createElement('i'); i.style.setProperty('--c', v[3]);
-        li.append(i, v[0]); ul.appendChild(li);
-      });
-      if (!ul.children.length) { const li = document.createElement('li'); li.textContent = t('El jardín descansa: estanque, cascadas y huerta.'); ul.appendChild(li); }
       $$('button', botones).forEach((b, i) => b.setAttribute('aria-pressed', String(i === m)));
       if (desdeUsuario && window.CASALmotor) window.CASALmotor.irMes(m);
     };
     MESES.forEach((n, m) => {
-      const s = svgEl(svg, 'path', { d: cuna(48, 192, m), class: 'sector', 'aria-hidden': 'true' });
-      s.addEventListener('click', () => elegir(m, true));
       const b = document.createElement('button'); b.type = 'button'; b.textContent = n.slice(0, 3); b.setAttribute('aria-label', n);
       b.addEventListener('click', () => elegir(m, true)); botones.appendChild(b);
     });

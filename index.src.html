@@ -502,18 +502,11 @@
     <header class="sec-cab">
       <p class="eti">Reservar</p>
       <h2 class="tit" id="reserva-tit" data-partir>Dos casas <em>en una</em></h2>
-      <p class="suave">Habitaciones con desayuno, {{casa.temporadas.habitaciones.larga}}. La casa grande entera para grupos de hasta {{casa.entera.plazas}}, bajo petición, {{casa.temporadas.entera.larga}}, y la Casa Pequena si está libre. Elige un mes en el anillo y el calendario te lleva a él.</p>
+      <p class="suave">Habitaciones con desayuno, {{casa.temporadas.habitaciones.larga}}. Y {{casa.temporadas.entera.larga}}, la casa entera para grupos de hasta {{casa.entera.plazas}} (se pide por teléfono o WhatsApp) o la Casa Pequena. Elige un mes y el calendario te lleva a él.</p>
     </header>
     <div class="anyo">
-      <svg class="anyo__rueda" id="anyo-rueda" viewBox="0 0 440 440" role="group" aria-label="Los doce meses en la casa y en la finca"></svg>
-      <div class="anyo__lado" aria-live="polite">
-        <p class="anyo__mes" id="anyo-mes">Octubre</p>
-        <p class="anyo__modo" id="anyo-modo">Habitaciones con desayuno</p>
-        <h3 class="eti">En la finca</h3>
-        <ul class="anyo__lista" id="anyo-finca"></ul>
-        <div class="anyo__meses" id="anyo-meses" aria-label="Meses"></div>
-        <p class="anyo__nota">Camelias y hortensias, según su web; las épocas de los frutales son las habituales en Galicia.</p>
-      </div>
+      <div class="anyo__meses" id="anyo-meses" role="group" aria-label="Meses"></div>
+      <p class="anyo__nota">Camelias y hortensias, según su web; las épocas de los frutales son las habituales en Galicia.</p>
     </div>
     <!-- el calendario de fechas (spec 003 §3.2): lo pinta js/reserva.js; «Has elegido…» lee datos-tipos -->
     <div class="motor" id="motor"></div>

@@ -908,15 +908,15 @@
   "anchos": [
    480,
    800,
-   832
+   1220
   ],
-  "ancho": 832,
-  "alto": 1040,
+  "ancho": 1220,
+  "alto": 1525,
   "origen": "patricia/2026-12-11-kayak-viaducto.jpg",
-  "ancho_origen": 832,
-  "alto_origen": 1040,
-  "huella": "104284c3aea3",
-  "vista": "00002000980820043c7198f5333fa41f282e845cc43a42b04935ed7664e8e6f3"
+  "ancho_origen": 1220,
+  "alto_origen": 1525,
+  "huella": "858f4b27aaed",
+  "vista": "4400b01248010ce5a97ec23982b0d170a468d6e25ac65e6c4c7618d691e6b072"
  },
  {
   "nombre": "hab-mouros",

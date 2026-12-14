@@ -55,7 +55,7 @@
  {"nombre":"visita-nordes-botellas","ruta":"patricia/2026-12-10-visita-nordes-botellas.jpg","sat":0.9},
  {"nombre":"visita-nordes-terraza","ruta":"patricia/2026-12-10-visita-nordes-terraza.jpg","sat":0.9},
  {"nombre":"kayak-dron","ruta":"patricia/2026-12-11-kayak-dron.jpg","sat":0.9},
- {"nombre":"kayak-viaducto","ruta":"patricia/2026-12-11-kayak-viaducto.jpg","sat":0.9,"recorte":{"left":197,"top":0,"width":832,"height":1040}},
+ {"nombre":"kayak-viaducto","ruta":"patricia/2026-12-11-kayak-viaducto.jpg","sat":0.9,"recorte":{"left":0,"top":0,"width":1220,"height":1525}},
  {"nombre":"hab-mouros","ruta":"web/Habitacion-casa-rural-Os-mouros-scaled.jpg","sat":0.9},
  {"nombre":"hab-coruxa","ruta":"patricia/2026-12-10-hab-24-a-coruxa.jpg","sat":0.9},
  {"nombre":"hab-regulo","ruta":"web/Habitacion-doble-el-Regulo.-Servicio-de-habitaciones-Casa-de-Casal.jpg","sat":0.9},

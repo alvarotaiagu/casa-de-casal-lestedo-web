@@ -889,9 +889,11 @@ test('CA-13 · /tu-habitacion/ tiene las cinco fichas, sin precio, y cada «Ver 
   assert.match(html, /<h2>Cada habitación, una leyenda<\/h2>/);
   const nombres = (/<ul class="nombres__lista">([\s\S]*?)<\/ul>/.exec(html) || ['', ''])[1];
   assert.equal(nombres.match(/<li\b/g).length, 9, 'los nueve nombres (Patricia, 2026-11-18)');
-  // Pico Sacro, sin foto hasta que llegue otra: la de su tarjeta ya sale arriba (D-029)
-  assert.equal(nombres.match(/<picture /g).length, 8);
-  assert.deepEqual([...nombres.matchAll(/<li class="sin-foto"><span>([^<]+)<\/span><\/li>/g)].map((m) => m[1]), ['Pico Sacro']);
+  // las nueve con foto: Pico Sacro y Reina Lupa repiten la de su tarjeta, con excepción de Álvaro (2026-12-15, D-029)
+  assert.equal(nombres.match(/<picture /g).length, 9);
+  assert.doesNotMatch(nombres, /sin-foto/);
+  assert.match(nombres, /<picture data-foto="hab-familiar">[\s\S]*?<span>Pico Sacro<\/span>/);
+  assert.match(nombres, /<picture data-foto="hab-clasica">[\s\S]*?<span>Reina Lupa<\/span>/);
 });
 
 test('§3.1.10 · /tu-habitacion/ usa la plantilla: portadilla, «¿Te quedas?», cabecera, pie y cookies comunes (con la 002: description definitiva; con la 004: <html> con data-raiz-idioma y data-ruta-*)', () => {
@@ -3089,8 +3091,8 @@ test('D-029 · ninguna foto sale dos veces en las páginas generadas (el plano i
   assert.deepEqual(fotosRepetidas(paginas, fotos), []);
 });
 
-test('D-029 · la lista de excepciones está vacía y cada foto de fotos.json tiene su vista', () => {
-  assert.deepEqual(EXCEPCIONES, []);
+test('D-029 · las únicas excepciones son las dos fotos de la rejilla de nombres de /tu-habitacion/ y cada foto de fotos.json tiene su vista', () => {
+  assert.deepEqual(EXCEPCIONES.map((e) => e.foto).sort(), ['hab-clasica', 'hab-familiar']);
   for (const f of leerJSON('img/fotos/fotos.json')) assert.match(f.vista || '', /^[0-9a-f]{64}$/, `${f.nombre}: «vista» (node scripts/fotos.mjs)`);
 });
 

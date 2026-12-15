@@ -13,11 +13,15 @@
    construir.mjs falla con cada repetición; node scripts/fotos-repetidas.mjs da
    el inventario entero (foto → páginas). */
 
-/* Excepciones: repeticiones que Álvaro haya aceptado a propósito. Vacía.
+/* Excepciones: repeticiones que Álvaro haya aceptado a propósito.
    Cada una: { foto: 'nombre de fotos.json', paginas: ['portada', 'tu-habitacion', …],
    motivo: 'por qué, con la D-xxx o la P-xx' }. Una excepción vale solo para
    esas páginas; si la foto sale en otra, vuelve a fallar. */
 export const EXCEPCIONES = [
+  { foto: 'hab-familiar', paginas: ['tu-habitacion', 'tu-habitacion/index.html'],
+    motivo: 'Álvaro, 2026-12-15: la rejilla «Cada habitación, una leyenda» repite la foto de la tarjeta de su tipo; Pico Sacro es la única habitación de su tipo y Patricia pidió verla en la rejilla.' },
+  { foto: 'hab-clasica', paginas: ['tu-habitacion', 'tu-habitacion/index.html'],
+    motivo: 'Álvaro, 2026-12-15: es la foto de Reina Lupa (Patricia lo confirmó); sale en la tarjeta «Clásicas» y en la rejilla de nombres.' },
 ];
 
 export const UMBRAL = 24;

@@ -8,7 +8,6 @@ window.CASAL_T = {
   "Mapa con Casa de Casal en Lestedo": "Map with Casa de Casal in Lestedo",
   "de {desde} a {hasta}": "from {desde} to {hasta}",
   "Pronto, con sus fotos": "Photos coming soon",
-  "Ver fechas de {nombre}": "See dates for {nombre}",
   "Pico Sacro · 533 m": "Pico Sacro · 533 m",
   "sale {hora}": "sunrise {hora}",
   "se pone {hora}": "sunset {hora}",

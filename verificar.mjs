@@ -1369,8 +1369,8 @@ console.log('\n11. Dibujo de la casa y «Ver fechas»');
         verFechas: [...document.querySelectorAll('#seccion-panel .seccion__acc button[data-tipo]')].map((b) => b.textContent), precio: !!document.querySelector('#seccion-panel .seccion__precio') };
     }, k);
     const z = H.zonas[k];
-    // 003 CA-36: un «Ver fechas de {nombre}» por cada tipo de la zona que esté en habitaciones.json, y ningún precio
-    const verFechas = z ? [...new Set(z.habitaciones.map((x) => x.tipo))].filter((tp) => H.tipos[tp]).map((tp) => `Ver fechas de ${H.tipos[tp].nombre}`) : [];
+    // 003 CA-36 (cambiada 2026-12-15): ningún «Ver fechas de {nombre}» en el panel, y ningún precio
+    const verFechas = [];
     if (p.verFechas.join('|') !== verFechas.join('|') || p.precio) sinVerFechas.push({ k, visto: p.verFechas, esperado: verFechas, precio: p.precio });
     const bien = z && p.zona === k && p.activas && p.otras === 0 && p.nombre === z.titulo && p.foto === !!z.foto
       && (z.habitaciones.length ? p.habs.length === z.habitaciones.length && z.habitaciones.every((h, i) => h.nombre === p.habs[i]) && p.fotosHabs === z.habitaciones.filter((h) => h.foto).length
@@ -1379,13 +1379,7 @@ console.log('\n11. Dibujo de la casa y «Ver fechas»');
   }
   const ks = [...new Set(partes.map((x) => x.k))];
   comprobar(ks.length === Object.keys(H.zonas).length && malas.length === 0, `CA-15 · las ${partes.length} partes del plano y de los dos lados abren su panel con lo de habitaciones.json (clic e Intro; la terraza común, en las dos)`, malas.length ? malas : ks);
-  comprobar(sinVerFechas.length === 0, `003 CA-36 · el panel de cada parte enseña un «Ver fechas de {nombre}» por cada tipo de la zona, sin precio`, sinVerFechas);
-  // y «Ver fechas de La Torre» lleva el calendario a ese tipo, con la misma línea que ?tipo=torre (spec 003 §3.8)
-  const zTorre = partes.find((x) => H.zonas[x.k]?.habitaciones.some((h) => h.tipo === 'torre'));
-  if (zTorre) { await abrirSuLado(zTorre.lado); await page.locator(`.seccion .zona[data-k="${zTorre.k}"] .luz`).first().click(); }
-  const clic = zTorre ? await page.click('#seccion-panel .seccion__acc button[data-tipo="torre"]').then(() => null, (e) => e.message.split('\n')[0]) : 'ninguna zona con La Torre';
-  const linea = await page.evaluate(() => document.getElementById('motor-avisos')?.textContent || '');
-  comprobar(!clic && linea.includes('Has elegido La Torre: al ver la disponibilidad, búscalo en la lista.'), '003 CA-36 · «Ver fechas de La Torre» del panel lleva el calendario a ese tipo, con «Has elegido La Torre…» (reloj a 01-03-2027)', { clic, linea });
+  comprobar(sinVerFechas.length === 0, `003 CA-36 · el panel de cada parte NO enseña «Ver fechas de {nombre}» (un solo motor) y va sin precio`, sinVerFechas);
   comprobar(page._errores.length === 0, 'CA-15 · sin errores', page._errores);
   await ctx.close();
 }

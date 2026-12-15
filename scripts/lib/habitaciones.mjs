@@ -121,16 +121,9 @@ export function panelHTML(h, k, fotos) {
       + (x.numero ? `<span class="seccion__n">${hueco(x.numero)}</span>` : '') + `<b>${escapar(x.nombre)}</b>`
       + (x.cama ? `<span>${escapar(x.cama)}</span>` : '') + (x.frase ? `<span>${escapar(x.frase)}</span>` : '') + '</li>').join('') + '</ul>';
   }
-  // un «Ver fechas de {nombre}» por cada tipo de la zona, sin precio (spec 003 §3.7)
-  const tipos = [...new Set(z.habitaciones.map((x) => x.tipo))];
-  if (tipos.length || z.boton) {
-    s += '<div class="seccion__acc">';
-    for (const t of tipos) {
-      s += `<button type="button" class="btn btn--oro" data-tipo="${t}">Ver fechas de ${escapar(h.tipos[t].nombre)}</button>`;
-    }
-    if (z.boton) s += `<button type="button" class="btn btn--oro" data-ir="${z.boton.ir}">${escapar(z.boton.texto)}</button>`;
-    s += '</div>';
-  }
+  // sin «Ver fechas de {nombre}» (Patricia, 2026-12-15): Ruralgest no enlaza cada habitación, solo hay un motor con todas;
+  // el «Ver las habitaciones» de más abajo ya lleva a él. Solo queda el botón propio de la zona, si lo tiene.
+  if (z.boton) s += `<div class="seccion__acc"><button type="button" class="btn btn--oro" data-ir="${z.boton.ir}">${escapar(z.boton.texto)}</button></div>`;
   return s + '</div>';
 }
 

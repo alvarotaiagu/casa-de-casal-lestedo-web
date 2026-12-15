@@ -673,7 +673,7 @@ test('§3.3 · las notas del HTML salen de casa.json; las fichas y el panel, sin
   for (const tipo of ['clasica', 'confort', 'torre', 'terraza', 'familiar']) {
     assert.match(habs, new RegExp(`</h3><p>[^<]+</p><a class="enlace" href="\\.\\./\\?tipo=${tipo}#reserva">`), tipo);
   }
-  assert.match(html, /<div class="seccion__acc"><button type="button" class="btn btn--oro" data-tipo="confort">/, 'el panel: «Ver fechas» sin precio delante');
+  assert.doesNotMatch(html, /data-tipo="confort"/, 'el panel: sin «Ver fechas» por tipo (Patricia, 2026-12-15)');
   const r = construirConCasa((c) => { c.notas.google.nota = 4.8; c.notas.google.recuento = 320; });
   assert.ok(r.ok, r.salida);
   const otro = leer('index.html', r.dir);
@@ -988,7 +988,7 @@ test('CA-15 · cada data-k del plano y de los dos lados tiene su zona en habitac
   assert.equal(datosHabs(leer('tu-habitacion/index.html')), null, 'solo en la página que lleva el panel');
 });
 
-test('§3.4.4 · sin JavaScript la portada trae pintado el panel de las cuatro habitaciones del lado A, con su número (sin foto, D-029) y un «Ver fechas» por tipo, sin precio (con la 003)', () => {
+test('§3.4.4 · sin JavaScript la portada trae pintado el panel de las cuatro habitaciones del lado A, con su número (sin foto, D-029) y sin «Ver fechas» por tipo ni precio (Patricia, 2026-12-15)', () => {
   const [, k, ficha] = fichaDe(leer('index.html'));
   assert.equal(k, 'arriba-camino');
   assert.doesNotMatch(ficha, /id="sp-foto"/, 'la zona no lleva foto');
@@ -996,7 +996,7 @@ test('§3.4.4 · sin JavaScript la portada trae pintado el panel de las cuatro h
   assert.match(ficha, /<h3 id="sp-nombre">Cuatro habitaciones<\/h3>/);
   assert.match(ficha, /<ul class="seccion__habs"><li><span class="seccion__n">21<\/span><b>El Encanto<\/b><\/li>/, 'cada habitación: número y nombre');
   assert.equal((ficha.match(/<li>/g) || []).length, 4);
-  assert.match(ficha, /<div class="seccion__acc"><button type="button" class="btn btn--oro" data-tipo="confort">Ver fechas de Confort<\/button><button type="button" class="btn btn--oro" data-tipo="torre">Ver fechas de La Torre<\/button>$/);
+  assert.doesNotMatch(ficha, /Ver fechas|data-tipo|seccion__acc/, 'sin «Ver fechas» por tipo (Patricia, 2026-12-15: un solo motor)');
   assert.doesNotMatch(ficha, /seccion__precio|€/, 'sin precio (003 §3.7)');
   // y main.js ya no lleva los textos: los lee del JSON
   const main = leer('js/main.js');
@@ -1004,13 +1004,13 @@ test('§3.4.4 · sin JavaScript la portada trae pintado el panel de las cuatro h
   assert.match(main, /#datos-habitaciones/);
 });
 
-test('§3.4.4 · una zona con dos tipos saca un «Ver fechas» por tipo, sin precio; una parte del dibujo sin zona, un tipo que no está en «tipos» o una foto que no está en fotos.json rompen la construcción (con la 003)', () => {
+test('§3.4.4 · una zona con dos tipos no saca «Ver fechas» (Patricia, 2026-12-15), ni precio; una parte del dibujo sin zona, un tipo que no está en «tipos» o una foto que no está en fotos.json rompen la construcción (con la 003)', () => {
   const r = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones.push({ numero: 13, nombre: 'Os Mouros', tipo: 'clasica', foto: null, cama: 'Cama de 1,50', frase: '' }); });
   assert.ok(r.ok, r.salida);
   const [, , ficha] = fichaDe(leer('index.html', r.dir));
   assert.equal((ficha.match(/<li>/g) || []).length, 5);
   assert.match(ficha, /<b>Os Mouros<\/b><span>Cama de 1,50<\/span><\/li>/);
-  assert.match(ficha, /data-tipo="confort">Ver fechas de Confort<\/button><button type="button" class="btn btn--oro" data-tipo="torre">Ver fechas de La Torre<\/button><button type="button" class="btn btn--oro" data-tipo="clasica">Ver fechas de Clásicas</);
+  assert.doesNotMatch(ficha, /Ver fechas|data-tipo/, 'ni con dos tipos en la zona sale un «Ver fechas»');
   const sin = construirConHabs((h) => { delete h.zonas.horreo; });
   assert.equal(sin.ok, false);
   assert.match(sin.salida, /data-k="horreo".*no tienen zona/);
@@ -2771,16 +2771,15 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
   });
 
   // T06 · CA-36 (build)
-  test('003 CA-36 · el panel sin JS enseña un «Ver fechas de {nombre}» por tipo de la zona, sin precio; el rótulo «bajo petición» de la casa entera está en el calendario (reserva.js)', () => {
-    const tipos = leerJSON('datos/habitaciones.json').tipos;
+  test('003 CA-36 (cambiada 2026-12-15) · el panel sin JS ya NO enseña «Ver fechas de {nombre}» (Ruralgest no enlaza cada habitación) ni precio; el rótulo «bajo petición» de la casa entera está en el calendario (reserva.js)', () => {
     const [, k, ficha] = fichaDe(leer('index.html'));
     assert.equal(k, 'arriba-camino');
     assert.doesNotMatch(ficha, /seccion__precio|€/, 'el panel sin precio');
-    for (const tp of ['confort', 'torre']) assert.match(ficha, new RegExp(`<button type="button" class="btn btn--oro" data-tipo="${tp}">Ver fechas de ${escRe(tipos[tp].nombre)}</button>`));
+    assert.doesNotMatch(ficha, /Ver fechas|data-tipo/, 'sin «Ver fechas» por tipo');
     const r = construirConHabs((h) => { h.zonas['arriba-camino'].habitaciones.push({ numero: 13, nombre: 'Os Mouros', tipo: 'clasica', foto: null, cama: 'Cama de 1,50', frase: '' }); });
     assert.ok(r.ok, r.salida);
     const [, , dos] = fichaDe(leer('index.html', r.dir));
-    for (const tp of ['confort', 'torre', 'clasica']) assert.match(dos, new RegExp(`data-tipo="${tp}">Ver fechas de ${escRe(tipos[tp].nombre)}</button>`), `un «Ver fechas» de ${tp}`);
+    assert.doesNotMatch(dos, /Ver fechas|data-tipo/, 'ni con tres tipos');
     assert.doesNotMatch(dos, /seccion__precio|€/);
     // T06: el anillo y sus rótulos se quitaron (2026-12-10); la casa entera «bajo petición» la dice el rótulo del calendario, por t()
     const main = leer('js/main.js');

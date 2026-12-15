@@ -97,12 +97,8 @@
           return `<li>${foto}${x.numero ? `<span class="seccion__n">${x.numero}</span>` : ''}<b>${esc(x.nombre)}</b>${x.cama ? `<span>${esc(x.cama)}</span>` : ''}${x.frase ? `<span>${esc(x.frase)}</span>` : ''}</li>`;
         }).join('')}</ul>`;
       }
-      // un «Ver fechas de {nombre}» por cada tipo de la zona que esté en habitaciones.json, sin precio (spec 003 §3.7)
-      const tipos = [...new Set(z.habitaciones.map((x) => x.tipo))].filter((tp) => H.tipos && H.tipos[tp]);
-      if (tipos.length || z.boton) {
-        s += `<div class="seccion__acc">${tipos.map((tp) => `<button type="button" class="btn btn--oro" data-tipo="${esc(tp)}">${t('Ver fechas de {nombre}', { nombre: esc(H.tipos[tp].nombre) })}</button>`).join('')}`
-          + `${z.boton ? `<button type="button" class="btn btn--oro" data-ir="${esc(z.boton.ir)}">${esc(z.boton.texto)}</button>` : ''}</div>`;
-      }
+      // sin «Ver fechas de {nombre}» (Patricia, 2026-12-15): el motor es uno solo; solo queda el botón propio de la zona
+      if (z.boton) s += `<div class="seccion__acc"><button type="button" class="btn btn--oro" data-ir="${esc(z.boton.ir)}">${esc(z.boton.texto)}</button></div>`;
       panel.innerHTML = s + '</div>';
     };
     // la misma zona puede salir en el plano y en un lado (la terraza común): se encienden las dos

@@ -769,7 +769,8 @@
   "origen": "patricia/2026-12-13-terraza-comun-horizontal.jpg",
   "ancho_origen": 1600,
   "alto_origen": 1200,
-  "huella": "88f1dfbb6098"
+  "huella": "88f1dfbb6098",
+  "vista": "e245ced18db09ad6d6f04685669c21180e889b89b63c80742c532c9234621461"
  },
  {
   "nombre": "terraza-detalle",
@@ -1422,19 +1423,21 @@
   "vista": "fe4e7fbb97ed87fc8f7d13bf58fd52bd12b612d6216f732df699e4997c8b7c69"
  },
  {
-  "nombre": "fuente-piedra",
+  "nombre": "escalera-banco",
   "anchos": [
    480,
    800,
-   1200
+   1200,
+   1600,
+   2200
   ],
-  "ancho": 1200,
-  "alto": 900,
-  "origen": "booking/14672918.jpg",
-  "ancho_origen": 1200,
-  "alto_origen": 900,
-  "huella": "cb1027d16612",
-  "vista": "03b30b930b9b170f1e4d1d143fb37039f24eee690e4c9cebb439c37470dd6ccd"
+  "ancho": 2200,
+  "alto": 1467,
+  "origen": "patricia/2026-12-15-escalera-banco.jpg",
+  "ancho_origen": 3888,
+  "alto_origen": 2592,
+  "huella": "18677b704a17",
+  "vista": "88fb41f343f343f350f718772737e13fc93b913b806f014f03fb00ff00ff007f"
  },
  {
   "nombre": "terraza-banco",

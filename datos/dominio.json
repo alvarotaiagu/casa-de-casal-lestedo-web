@@ -3,7 +3,7 @@
   "origen": "https://www.casadecasal.com",
   "ensayo": "https://ensayo.casadecasal.com",
   "idiomas": ["es", "en", "fr"],
-  "https_condicion": "%{HTTP:X-Forwarded-Proto} !=https",
+  "https_condicion": "%{SERVER_PORT} !=443",
   "htaccess": { "omitir": [] },
   "conservar": [],
   "analitica": { "token": null }

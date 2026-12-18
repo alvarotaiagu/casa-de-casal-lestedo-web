@@ -775,7 +775,7 @@ function ponerAnalitica(ctx) {
      .htaccess, después los HTML y al final el .htaccess (así una página nueva
      nunca pide un CSS que aún no está);
    - borrar: solo lo que estaba en esa subida y ya no está. Lo que nunca vino
-     de una subida (.well-known/, cgi-bin/, lo que pone Dinahosting) no sale.
+     de una subida (.well-known/, cgi-bin/, lo que pone Ionos) no sale.
    `lineas` es lo que imprime construir.mjs: un fichero por línea, y ningún
    nombre de fichero de la web en los títulos. */
 const RE_SHA256 = /^[0-9a-f]{64}$/;

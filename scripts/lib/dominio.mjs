@@ -4,7 +4,7 @@
        "origen": "https://www.casadecasal.com",
        "ensayo": "https://ensayo.casadecasal.com",
        "idiomas": ["es", "en", "fr"],
-       "https_condicion": "%{HTTP:X-Forwarded-Proto} !=https",
+       "https_condicion": "%{SERVER_PORT} !=443",
        "htaccess": { "omitir": [] },
        "conservar": [],
        "analitica": { "token": null } }
@@ -14,7 +14,7 @@
      - idiomas no empieza por "es", repite alguno, tiene uno que no existe o
        uno que no está activo en datos/idiomas.json (los activos, de
        scripts/lib/idiomas.mjs, spec 004);
-     - https_condicion no es una de las dos de HTTPS_CONDICIONES;
+     - https_condicion no es una de las tres de HTTPS_CONDICIONES;
      - htaccess.omitir tiene «reescritura» o un nombre que no es de un bloque
        de §3.3 (BLOQUES_HTACCESS);
      - una entrada de conservar no es una ruta de fichero que empieza por «/»,
@@ -33,9 +33,11 @@ export const CARPETA_CONSERVAR = 'conservar';
    «reescritura» no se puede omitir. */
 export const BLOQUES_HTACCESS = ['basico', 'tipos', 'reescritura', 'seguridad', 'cache', 'compresion'];
 const NO_SE_OMITE = 'reescritura';
-/* La condición de «no es HTTPS» de la versión única (§3.1): detrás del proxy,
-   la primera; la segunda, si el ensayo dice que Apache ve el HTTPS. */
-export const HTTPS_CONDICIONES = ['%{HTTP:X-Forwarded-Proto} !=https', '%{HTTPS} !=on'];
+/* La condición de «no es HTTPS» de la versión única (§3.1, D-030): la web va
+   en Ionos, que documenta la del puerto (la primera, la de dominio.json). Si
+   en el ensayo da bucle o no redirige, la segunda; la tercera, si Ionos pone
+   un proxy delante. */
+export const HTTPS_CONDICIONES = ['%{SERVER_PORT} !=443', '%{HTTPS} !=on', '%{HTTP:X-Forwarded-Proto} !=https'];
 
 const CLAVES = ['origen', 'ensayo', 'idiomas', 'https_condicion', 'htaccess', 'conservar', 'analitica'];
 const RE_ORIGEN = /^https:\/\/(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;

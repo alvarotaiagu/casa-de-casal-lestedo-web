@@ -12,12 +12,16 @@
      agentes, fechas ni referentes. No escribe nada en disco. El registro se
      baja a %USERPROFILE%\copias-clientes\casa-de-casal\registros\, se pasa
      por aquí y se borra en cuanto está hecho (§3.12).
+   - El registro de Ionos (D-030) es el combinado con campos de más al final
+     (el X-Forwarded-For): se aceptan y nunca se imprimen. Y viene en .gz
+     (access.log.<semana>.gz): se descomprime en memoria, sin escribir nada.
    - Una línea que no es del formato combinado hace fallar todo, con su
      número de línea; no se pega la línea (llevaría una IP). Sale con 1 si
      falla y con 2 si falta el fichero. */
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
+import zlib from 'node:zlib';
 
 const uso = 'Uso: node scripts/registro-404.mjs <fichero del registro de accesos>';
 const fichero = process.argv[2];
@@ -27,9 +31,11 @@ if (!fs.existsSync(fichero) || !fs.statSync(fichero).isFile()) { console.error(`
 /* Formato combinado de Apache:
    %h %l %u %t "%r" %>s %b "%{Referer}i" "%{User-Agent}i"
    Apache escapa las comillas y la barra invertida dentro de los campos entre
-   comillas (\" y \\). Solo se guarda la petición y el estado. */
+   comillas (\" y \\). Solo se guarda la petición y el estado. Detrás del
+   agente puede haber más campos (Ionos añade el X-Forwarded-For): se
+   aceptan sin leerlos. */
 const CAMPO = String.raw`"((?:[^"\\]|\\.)*)"`;
-const RE_COMBINADO = new RegExp(String.raw`^\S+ \S+ \S+ \[[^\]]+\] ${CAMPO} (\d{3}) (?:\d+|-) ${CAMPO} ${CAMPO}\s*$`);
+const RE_COMBINADO = new RegExp(String.raw`^\S+ \S+ \S+ \[[^\]]+\] ${CAMPO} (\d{3}) (?:\d+|-) ${CAMPO} ${CAMPO}(?:\s.*)?$`);
 // la petición: «GET /ruta HTTP/1.1»; otra cosa (basura de un escáner, «-») no es una visita
 const RE_PETICION = /^[A-Z]+ (\/\S*)(?: HTTP\/\d(?:\.\d)?)?$/;
 
@@ -55,7 +61,19 @@ function esRuido(ruta) {
 
 const visitas = new Map();
 let lineas = 0, cuatrocientos = 0, ruido = 0;
-const lector = readline.createInterface({ input: fs.createReadStream(fichero, { encoding: 'utf8' }), crlfDelay: Infinity });
+/* Un .gz se lee a través de gunzip, en memoria. Si no es un gzip de verdad,
+   falla sin enseñar nada de dentro. */
+let entrada = fs.createReadStream(fichero);
+if (/\.gz$/i.test(fichero)) {
+  const gunzip = zlib.createGunzip();
+  gunzip.on('error', () => {
+    console.error(`${path.basename(fichero)} acaba en .gz pero no se puede descomprimir: ¿está entero? Bájalo otra vez, o descomprímelo y pasa el fichero sin .gz.`);
+    process.exit(1);
+  });
+  entrada = entrada.pipe(gunzip);
+}
+entrada.setEncoding('utf8');
+const lector = readline.createInterface({ input: entrada, crlfDelay: Infinity });
 for await (const linea of lector) {
   lineas++;
   if (!linea.trim()) continue;

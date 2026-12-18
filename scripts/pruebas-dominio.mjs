@@ -28,6 +28,7 @@ import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { leerMapa, estaConstruida } from './lib/mapa-url.mjs';
@@ -52,7 +53,7 @@ const DOMINIO_SPEC = {
   origen: 'https://www.casadecasal.com',
   ensayo: 'https://ensayo.casadecasal.com',
   idiomas: ['es', 'en', 'fr'],
-  https_condicion: '%{HTTP:X-Forwarded-Proto} !=https',
+  https_condicion: '%{SERVER_PORT} !=443',
   htaccess: { omitir: [] },
   conservar: [],
   analitica: { token: null },
@@ -565,7 +566,7 @@ test('005 CA-11 · (vendor/) los cinco ficheros de §3.4 están en vendor/ con e
 
 // T04 · datos/dominio.json y el .gitignore
 
-test('005 CA-1 · datos/dominio.json es el de §4 y la construcción pasa con él (y con «%{HTTPS} !=on» y un conservar que existe); en copias, falla y dice cuál con: origen acabado en /, con http:// o con ruta; ensayo acabado en /; idiomas sin "es" delante, con uno repetido, con uno que no existe o con uno inactivo; https_condicion distinta de las dos; omitir ["reescritura"] o un bloque que no existe; conservar sin / delante o que no está en conservar/; un token de 31 caracteres o que no es hexadecimal', () => {
+test('005 CA-1 · datos/dominio.json es el de §4 y la construcción pasa con él (y con «%{HTTPS} !=on», «%{HTTP:X-Forwarded-Proto} !=https» y un conservar que existe); en copias, falla y dice cuál con: origen acabado en /, con http:// o con ruta; ensayo acabado en /; idiomas sin "es" delante, con uno repetido, con uno que no existe o con uno inactivo; https_condicion distinta de las tres (D-030); omitir ["reescritura"] o un bloque que no existe; conservar sin / delante o que no está en conservar/; un token de 31 caracteres o que no es hexadecimal', () => {
   assert.deepEqual(leerJSON('datos/dominio.json'), DOMINIO_SPEC, 'datos/dominio.json es el de §4');
   const conDominio = (dominio, antes) => {
     const dir = copiaTemporal();
@@ -576,8 +577,10 @@ test('005 CA-1 · datos/dominio.json es el de §4 y la construcción pasa con é
   // los buenos
   let r = conDominio({});
   assert.ok(r.ok, `con el de §4 debería pasar:\n${r.salida}`);
-  r = conDominio({ https_condicion: '%{HTTPS} !=on' });
-  assert.ok(r.ok, `con la otra https_condicion debería pasar:\n${r.salida}`);
+  for (const otra of ['%{HTTPS} !=on', '%{HTTP:X-Forwarded-Proto} !=https']) {
+    r = conDominio({ https_condicion: otra });
+    assert.ok(r.ok, `con la https_condicion ${otra} debería pasar:\n${r.salida}`);
+  }
   r = conDominio({ conservar: ['/google0123456789abcdef.html'] }, (dir) => escribir('conservar/google0123456789abcdef.html', 'google-site-verification: google0123456789abcdef.html\n', dir));
   assert.ok(r.ok, `con un conservar que está en conservar/ debería pasar:\n${r.salida}`);
   // los malos: uno por copia, y el mensaje dice cuál (T04: el texto lo elige la tarea; aquí, el nombre del campo)
@@ -590,6 +593,7 @@ test('005 CA-1 · datos/dominio.json es el de §4 y la construcción pasa con é
     ['idiomas con uno repetido', { idiomas: ['es', 'en', 'en'] }, /idiomas/],
     ['idiomas con uno que no existe', { idiomas: ['es', 'pt'] }, /idiomas[\s\S]*pt|pt[\s\S]*idiomas/],
     ['https_condicion distinta', { https_condicion: '%{HTTPS} off' }, /https_condicion/],
+    ['https_condicion con otro puerto', { https_condicion: '%{SERVER_PORT} 80' }, /https_condicion/],
     ['omitir reescritura', { htaccess: { omitir: ['reescritura'] } }, /reescritura/],
     ['omitir un bloque que no existe', { htaccess: { omitir: ['cabeceras'] } }, /omitir[\s\S]*cabeceras|cabeceras[\s\S]*omitir/],
     ['conservar sin / delante', { conservar: ['google0123456789abcdef.html'] }, /conservar/],
@@ -1134,7 +1138,7 @@ function primerParrafoTras(html, ancla) {
   return m ? textoDe(m[1]) : '';
 }
 
-test('005 CA-14 · cookies ya no tiene las líneas «Google Fonts» ni «Librerías» (en la de Mr Plan, «Google Fonts» sigue), no nombra cdnjs ni jsDelivr, tiene el párrafo «Las letras y los programas de la web…» y su description es la de §3.6; en privacidad, «Con quién se comparten» empieza por «Con Dinahosting, que aloja esta web…»; accesibilidad no nombra el «Real Decreto 1112/2018» (tampoco en su description) y empieza por «Casa de Casal quiere que todo el mundo pueda usar esta web»', () => {
+test('005 CA-14 · cookies ya no tiene las líneas «Google Fonts» ni «Librerías» (en la de Mr Plan, «Google Fonts» sigue), no nombra cdnjs ni jsDelivr, tiene el párrafo «Las letras y los programas de la web…» y su description es la de §3.6; en privacidad, «Con quién se comparten» empieza por «Con IONOS, que aloja esta web, y con Dinahosting, que aloja el correo…» (D-030); accesibilidad no nombra el «Real Decreto 1112/2018» (tampoco en su description) y empieza por «Casa de Casal quiere que todo el mundo pueda usar esta web»', () => {
   const cookies = leer(paginaDe('/cookies/', 'es'));
   assert.doesNotMatch(cookies, /<li>\s*<b>Google Fonts<\/b>/, 'fuera la línea de Google Fonts');
   assert.doesNotMatch(cookies, /<b>Librerías<\/b>/, 'fuera la línea de Librerías');
@@ -1143,7 +1147,7 @@ test('005 CA-14 · cookies ya no tiene las líneas «Google Fonts» ni «Librer�
   assert.ok(plano(cookies).includes('Las letras y los programas de la web (GSAP, Lenis y Three.js), el relieve y la foto aérea del IGN están en esta misma web: no se piden a otros servidores.'), 'el párrafo nuevo');
   assert.equal(descripcionDe(cookies), DESCRIPCION_COOKIES, 'la description de §3.6 (C-56.1)');
   const privacidad = leer(paginaDe('/privacidad/', 'es'));
-  assert.match(primerParrafoTras(privacidad, /<h2>Con quién se comparten<\/h2>/), /^Con Dinahosting, que aloja esta web y el correo de Casa de Casal\./);
+  assert.match(primerParrafoTras(privacidad, /<h2>Con quién se comparten<\/h2>/), /^Con IONOS, que aloja esta web, y con Dinahosting, que aloja el correo de Casa de Casal\. Los dos tratan esos datos por nuestra cuenta, como encargados del tratamiento\./);
   const accesibilidad = leer(paginaDe('/accesibilidad/', 'es'));
   // C-56.3 (decidido, (a)): la description tampoco lo nombra
   assert.doesNotMatch(accesibilidad, /Real Decreto 1112\/2018/, 'ni en el texto ni en la description');
@@ -1519,6 +1523,37 @@ test('005 §5 · registro-404.mjs: sin ruido, sin IP, falla con otro formato; sa
   assert.doesNotMatch(conControl.salida, /[\u0000-\u0008\u000b-\u001f\u007f]/, 'ningún carácter de control en bruto');
   assert.ok(conControl.salida.includes('/vieja\\x1b[31m-roja/') && conControl.salida.includes('/vieja\\x7f-borrada/'), `salen como \\xhh:\n${conControl.salida}`);
   assert.doesNotMatch(leer('scripts/registro-404.mjs'), /writeFile|createWriteStream|appendFile/, 'no escribe en disco');
+});
+
+test('005 §5 · registro-404.mjs: el registro de Ionos (D-030), con el X-Forwarded-For al final y en .gz, sale igual y sin IP; una línea rota sigue fallando', () => {
+  const dir = carpetaTemporal('casal-registro-ionos-');
+  // Ionos anonimiza la IP de la línea y añade el X-Forwarded-For al final (IP de documentación, PD-11)
+  const ionos = (n, ruta, estado) => `${lineaRegistro(`192.0.2.0`, ruta, estado)} 203.0.113.${n}`;
+  const lineas = [ionos(1, '/vieja-pagina/', 404), ionos(2, '/vieja-pagina/', 404), ionos(3, '/', 200), ionos(4, '/wp-login.php', 404),
+    `${lineaRegistro('192.0.2.0', '/otra-vieja/', 404)} "203.0.113.5, 198.51.100.6"`];
+  const plano = path.join(dir, 'access.log');
+  fs.writeFileSync(plano, lineas.join('\n') + '\n');
+  const gz = path.join(dir, 'access.log.51.gz');
+  fs.writeFileSync(gz, zlib.gzipSync(lineas.join('\n') + '\n'));
+  for (const f of [plano, gz]) {
+    const r = ejecutar(RAIZ, 'scripts/registro-404.mjs', [f]);
+    assert.equal(r.estado, 0, `${path.basename(f)}:\n${r.salida}`);
+    assert.match(r.salida, /\b2\D*\/vieja-pagina\//, `${path.basename(f)}: las dos de /vieja-pagina/`);
+    assert.ok(r.salida.includes('/otra-vieja/'), `${path.basename(f)}: también con dos IP entre comillas`);
+    assert.doesNotMatch(r.salida, /wp-login|192\.0\.2\.|203\.0\.113\.|198\.51\.100\.|NavegadorDePrueba/, `${path.basename(f)}: ni ruido, ni IP, ni agentes`);
+  }
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['access.log', 'access.log.51.gz'], 'no escribe nada en disco (tampoco al descomprimir)');
+  // una línea rota sigue haciéndolo fallar, también dentro del .gz
+  fs.writeFileSync(gz, zlib.gzipSync(lineas[0] + '\n192.0.2.0 - - esto no es del combinado 203.0.113.9\n'));
+  const rota = ejecutar(RAIZ, 'scripts/registro-404.mjs', [gz]);
+  assert.notEqual(rota.estado, 0);
+  assert.match(rota.salida, /línea 2/);
+  assert.doesNotMatch(rota.salida, /192\.0\.2\.|203\.0\.113\./, 'sin pegar la línea');
+  // un .gz que no es gzip falla sin enseñar nada
+  fs.writeFileSync(gz, lineas[0] + '\n');
+  const noGz = ejecutar(RAIZ, 'scripts/registro-404.mjs', [gz]);
+  assert.notEqual(noGz.estado, 0);
+  assert.doesNotMatch(noGz.salida, /192\.0\.2\.|203\.0\.113\./);
 });
 
 /* 7-Zip: el del PATH o el de Program Files (PD-11). */

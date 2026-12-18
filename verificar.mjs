@@ -184,9 +184,9 @@ if (!ESTATICAS) {
 }
 
 const fallos = [];
-let nOk = 0;
+let nOk = 0, nOk004 = 0;   // nOk004: las de la 004 (empiezan por «004»), para CA-35
 const mal = (m) => { fallos.push(m); console.log('  FALLO  ' + m); };
-const ok = (m) => { nOk++; console.log('  ok     ' + m); };
+const ok = (m) => { nOk++; if (/^004 /.test(m)) nOk004++; console.log('  ok     ' + m); };
 const comprobar = (cond, m, detalle) => (cond ? ok(m) : mal(m + (detalle !== undefined ? ' → ' + JSON.stringify(detalle) : '')));
 /* criterio de la spec 001 que aún no se comprueba: no suma a los fallos salvo con --final */
 const pendientes = [];
@@ -374,17 +374,32 @@ const MEDIR = (sel) => {
 console.log('\n0. Archivos');
 /* Las páginas (spec 002 CA-20): de datos/mapa-url.json, las «pagina» y «nueva»
    construidas (estaConstruida: existe su fuente), en el orden del mapa, y el
-   404. Ninguna lista escrita a mano: una página nueva entra sola. */
+   404. Ninguna lista escrita a mano: una página nueva entra sola.
+   Con la 004 (delta a la 002 CA-20), también sus `rutas` en cada idioma activo
+   (en/…, fr/…). PAGINAS_ES son las castellanas y el 404: las que recorren las
+   pasadas del navegador de la 001-003 (secciones 8, 9, 15 y 18), porque «no
+   se recorren las 84 páginas en el navegador» (004 §10); en inglés y en
+   francés se miran las que tienen JS propio (secciones 21 y 22). */
 const MAPA = leerMapa(RAIZ);
-const SALIDA_DE = (ruta) => (ruta === '/' ? 'index.html' : ruta.endsWith('/') ? ruta.slice(1) + 'index.html' : ruta.slice(1));   // '/entorno/' → 'entorno/index.html'
-const PAGINAS = [...MAPA.filter((e) => (e.accion === 'pagina' || e.accion === 'nueva') && estaConstruida(e.ruta, RAIZ, MAPA)).map((e) => SALIDA_DE(e.ruta)), '404.html'];
+const IDIOMAS = cargarIdiomas(RAIZ);
+const OTROS_ACTIVOS = OTROS.filter((i) => IDIOMAS[i].activo === true);
+const SALIDA_DE = (ruta) => (ruta === '/' ? 'index.html' : ruta.endsWith('/') ? ruta.slice(1) + 'index.html' : ruta.slice(1));   // '/entorno/' → 'entorno/index.html', '/en/rooms/' → 'en/rooms/index.html'
+const CONSTRUIDAS = MAPA.filter((e) => (e.accion === 'pagina' || e.accion === 'nueva') && estaConstruida(e.ruta, RAIZ, MAPA));
+const PAGINAS_ES = [...CONSTRUIDAS.map((e) => SALIDA_DE(e.ruta)), '404.html'];
+const PAGINAS = [...PAGINAS_ES, ...OTROS_ACTIVOS.flatMap((i) => CONSTRUIDAS.filter((e) => e.rutas && e.rutas[i]).map((e) => SALIDA_DE(e.rutas[i])))];
 const URL_DE = (f) => f.replace(/index\.html$/, '');   // 'entorno/index.html' → 'entorno/'
+// el idioma de una página por su carpeta (en/…, fr/…), y el lang de su <html>
+const IDIOMA_DE = (f) => OTROS.find((i) => f.startsWith(i + '/')) || 'es';
+// la ruta de una página castellana del mapa en el idioma `i` ('/reserva-aqui/' → '/en/book/')
+const RUTA_EN = (ruta, i) => (i === 'es' ? ruta : MAPA.find((e) => e.ruta === ruta).rutas[i]);
 {
-  // y no queda ninguna página generada fuera de la lista (una vieja que ya es 301, una sin entrada en el mapa)
-  const sueltas = fs.readdirSync(RAIZ, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && !d.name.startsWith('.') && d.name !== 'node_modules' && fs.existsSync(path.join(RAIZ, d.name, 'index.html')))
-    .map((d) => d.name + '/index.html').filter((f) => !PAGINAS.includes(f));
-  comprobar(PAGINAS[0] === 'index.html' && PAGINAS.length > 2 && sueltas.length === 0, `CA-20 · las ${PAGINAS.length} páginas salen de mapa-url.json (las construidas y el 404) y no hay ninguna generada fuera de la lista`, { sueltas });
+  // y no queda ninguna página generada fuera de la lista (una vieja que ya es 301, una sin entrada en el mapa, una de en/ o fr/ sin su ruta)
+  const generadas = (dir) => fs.readdirSync(path.join(RAIZ, dir), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith('.') && d.name !== 'node_modules' && fs.existsSync(path.join(RAIZ, dir, d.name, 'index.html')))
+    .map((d) => (dir ? dir + '/' : '') + d.name + '/index.html');
+  const sueltas = [...generadas(''), ...OTROS.filter((i) => fs.existsSync(path.join(RAIZ, i))).flatMap((i) => [...generadas(i), ...fs.readdirSync(path.join(RAIZ, i)).filter((n) => n.endsWith('.html')).map((n) => i + '/' + n)])]
+    .filter((f) => !PAGINAS.includes(f));
+  comprobar(PAGINAS[0] === 'index.html' && PAGINAS.length > 2 && sueltas.length === 0, `CA-20 · las ${PAGINAS.length} páginas salen de mapa-url.json (las construidas, sus rutas en ${OTROS_ACTIVOS.length ? OTROS_ACTIVOS.join(' y ') : 'ningún otro idioma'} y el 404) y no hay ninguna generada fuera de la lista`, { sueltas });
   // la otra mitad de CA-20: pruebas-build.mjs no lleva escritas las cuentas de la 001 (9 «301», 18 líneas, «En la web»)
   const pb = fs.readFileSync(path.join(RAIZ, 'scripts', 'pruebas-build.mjs'), 'utf8');
   const viejas = [/En la web/, /\b(?:9|18|47)\s+(?:`?301`?|l[ií]neas|entradas|redirecciones)\b/].filter((re) => re.test(pb)).map(String);
@@ -394,7 +409,7 @@ for (const f of PAGINAS) {
   if (!fs.existsSync(path.join(RAIZ, f))) { mal(`${f}: no existe (¿falta node construir.mjs?)`); continue; }
   const s = fs.readFileSync(path.join(RAIZ, f), 'utf8');
   // el charset, lo primero del head (tras algún comentario) y en los primeros 1024 bytes
-  comprobar(/^<!DOCTYPE html>\s*<html lang="es"[^>]*>\s*<head>\s*(?:<!--[\s\S]*?-->\s*)*<meta charset="utf-8">/.test(s) && Buffer.byteLength(s.slice(0, s.indexOf('<meta charset'))) < 1024, `${f}: el charset es lo primero del head`);
+  comprobar(new RegExp(`^<!DOCTYPE html>\\s*<html lang="${IDIOMA_DE(f) === 'es' ? 'es' : IDIOMAS[IDIOMA_DE(f)].lang}"[^>]*>\\s*<head>`).test(s) && /^<!DOCTYPE html>\s*<html\b[^>]*>\s*<head>\s*(?:<!--[\s\S]*?-->\s*)*<meta charset="utf-8">/.test(s) && Buffer.byteLength(s.slice(0, s.indexOf('<meta charset'))) < 1024, `${f}: el charset es lo primero del head`);
   comprobar(/<meta name="robots" content="noindex,nofollow/.test(s), `${f}: noindex,nofollow`);
   comprobar(!/<!--svg:|<!--panel:|<!--mapa:|<!-- @incluye|\{\{|data-foto="[^"]+"\s[^>]*>(?!<\/picture>)/.test(s.replace(/<picture data-foto="[^"]+">/g, '')), `${f}: sin marcadores de construir.mjs sin expandir`);
   const ids = [...s.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
@@ -536,7 +551,8 @@ comprobar(!/\b100dvh\b/.test(css.replace(/\.menu-movil \{[^}]*\}/, '')), 'dvh so
   /* spec 002 CA-4, la parte que no necesita navegador: ningún enlace interno
      de ninguna página lleva a una dirección 301, pendiente o no construida
      (la de las peticiones va en las secciones 9 y 15). */
-  const porRuta = new Map(MAPA.map((e) => [e.ruta, e]));
+  // con las rutas de los idiomas activos (en/…, fr/…): sus enlaces también se miran (004)
+  const porRuta = new Map([...MAPA.map((e) => [e.ruta, e]), ...MAPA.flatMap((e) => OTROS_ACTIVOS.filter((i) => e.rutas && e.rutas[i]).map((i) => [e.rutas[i], e]))]);
   const malos = [];
   for (const f of PAGINAS) {
     for (const m of fs.readFileSync(path.join(RAIZ, f), 'utf8').matchAll(/<a\b[^>]*\shref="([^"]+)"/g)) {
@@ -676,11 +692,12 @@ console.log('\n2. Portada');
   await page.mouse.up();
   await page.waitForTimeout(500);
   comprobar(await i() === 1, 'arrastrar con el ratón hacia la izquierda pasa a la siguiente foto');
-  comprobar(await page.evaluate(() => document.getElementById('gablete-pie').textContent === 'El Pico Sacro, a 1,4 km' && document.querySelectorAll('#gablete-puntos [aria-current="true"]').length === 1), 'el pie y los puntos siguen a la foto');
+  comprobar(await page.evaluate(() => document.getElementById('gablete-pie').textContent === document.querySelector('.gablete__foto[data-i="1"] figcaption').textContent && document.querySelectorAll('#gablete-puntos [aria-current="true"]').length === 1), 'el pie y los puntos siguen a la foto');
   await page.focus('#gablete');
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
   comprobar(await i() === 3, 'teclado (→ →) avanza');
-  await page.click('.gablete__btn[data-dir="1"]');
+  const nFotos = await page.evaluate(() => document.querySelectorAll('.gablete__foto').length);
+  for (let k = 3; k < nFotos; k++) await page.click('.gablete__btn[data-dir="1"]');
   comprobar(await i() === 0, 'el botón › da la vuelta al principio');
   await page.click('#gablete-puntos button[data-ir="2"]');
   comprobar(await i() === 2, 'los puntos llevan a su foto');
@@ -827,12 +844,13 @@ async function conCasa(ctx, cambiar, ruta = '/') {
   return () => cambiado;
 }
 /* La portada con el reloj del navegador a las 12:00 de `dia` (AAAA-MM-DD),
-   puesto antes del goto, y, con `casa`, el datos-casa cambiado. */
-async function calendario(dia, { buscar = '', casa = null, op = {}, script = sinCookies, mrplan = 'cortar' } = {}) {
+   puesto antes del goto, y, con `casa`, el datos-casa cambiado. Con `ruta`
+   ('en/', 'fr/'), la portada de ese idioma (spec 004). */
+async function calendario(dia, { buscar = '', casa = null, op = {}, script = sinCookies, mrplan = 'cortar', ruta = '' } = {}) {
   const { ctx, page } = await nueva(op, { script, mrplan });
-  const cambiado = casa ? await conCasa(ctx, casa) : () => false;
+  const cambiado = casa ? await conCasa(ctx, casa, '/' + ruta) : () => false;
   await page.clock.install({ time: new Date(`${dia}T12:00:00`) });
-  await aLaPortada(page, buscar);
+  await aLaPortada(page, buscar, ruta);
   return { ctx, page, cambiado };
 }
 
@@ -1251,12 +1269,12 @@ for (const [w, h] of [[360, 640], [390, 844], [1440, 900]]) {
   // cada página (las de mapa-url.json y el 404) se abre con su h1 y no desborda, en los dos móviles y en escritorio (spec 002 T18)
   const { ctx, page } = await nueva(w < 1000 ? { ...MOVIL, viewport: { width: w, height: h } } : {}, { script: sinCookies });
   const malas = {};
-  for (const f of PAGINAS) {
+  for (const f of PAGINAS_ES) {
     await page.goto(BASE + URL_DE(f));
     const d = await page.evaluate(() => ({ h1: !!document.querySelector('h1'), ancho: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), vw: innerWidth }));
     if (!d.h1 || d.ancho > d.vw) malas[URL_DE(f) || '/'] = d;
   }
-  comprobar(Object.keys(malas).length === 0, `${w}×${h}: las ${PAGINAS.length} páginas se abren y no desbordan`, malas);
+  comprobar(Object.keys(malas).length === 0, `${w}×${h}: las ${PAGINAS_ES.length} páginas se abren y no desbordan`, malas);
   comprobar(page._errores.length === 0, `${w}×${h}: sin errores al abrirlas`, page._errores);
   await ctx.close();
 }
@@ -1277,7 +1295,7 @@ for (const [nombre, pre] of PASADAS) {
     const fuera = [];
     page.on('request', (r) => { const u = new URL(r.url()); if (u.origin === ORIGEN && !u.pathname.startsWith(pre)) fuera.push(u.pathname); });
     const malas = {};
-    for (const f of PAGINAS.filter((x) => x !== '404.html')) {
+    for (const f of PAGINAS_ES.filter((x) => x !== '404.html')) {
       page._errores.length = 0; fuera.length = 0;
       const r = await page.goto(ORIGEN + pre + URL_DE(f));
       await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }));
@@ -1285,7 +1303,7 @@ for (const [nombre, pre] of PASADAS) {
       const e = soloEstados(page._errores);
       if (r.status() !== 200 || e.length || fuera.length) malas[pre + URL_DE(f)] = { estado: r.status(), errores: e, fueraDelPrefijo: [...fuera] };
     }
-    comprobar(Object.keys(malas).length === 0, `CA-3 y CA-4 · ${nombre}: las ${PAGINAS.length - 1} páginas dan 200, ninguna petición da 404 y nada se pide fuera del prefijo`, malas);
+    comprobar(Object.keys(malas).length === 0, `CA-3 y CA-4 · ${nombre}: las ${PAGINAS_ES.length - 1} páginas dan 200, ninguna petición da 404 y nada se pide fuera del prefijo`, malas);
   }
   // CA-2 bis: la 404 de una subcarpeta, con sus estilos y su logo, y «Volver a la portada» a la portada buena
   const r = await page.goto(ORIGEN + pre + 'tu-habitacion/no-existe');
@@ -1635,7 +1653,7 @@ console.log('\n15. Consola de cada página');
        #mrplan-cesta (con el widget simulado dentro, en la sección 20). */
   const { ctx, page } = await nueva({}, { script: sinCookies });
   const malas = {}, estados = {}, aMrPlan = {}, campos = {};
-  for (const f of PAGINAS) {
+  for (const f of PAGINAS_ES) {
     page._errores.length = 0;
     const pedidas = ctx._mrplan.length;
     const r = await page.goto(BASE + URL_DE(f));
@@ -1650,11 +1668,11 @@ console.log('\n15. Consola de cada página');
     const fuera = await page.evaluate(() => [...document.querySelectorAll('form, input, select, textarea')].filter((x) => !x.closest('#cookies, #mrplan, #mrplan-cesta')).map((x) => x.outerHTML.slice(0, 80)));
     if (fuera.length) campos[URL_DE(f) || '/'] = fuera;
   }
-  comprobar(Object.keys(estados).length === 0, `CA-3 y CA-4 · sin prefijo: las ${PAGINAS.length} páginas dan 200 y ninguna petición da 404, bajando hasta el pie`, estados);
-  comprobar(Object.keys(malas).length === 0, `CA-25 (001) y CA-21 (002) · las ${PAGINAS.length} páginas, con JS y movimiento reducido: cero errores en la consola al cargarlas y bajar hasta el pie`, malas);
-  comprobar(PAGINAS.includes('reserva-aqui/index.html') && PAGINAS.includes('confirmacion.html') && Object.keys(aMrPlan).length === 0,
-    `003 CA-9 · las ${PAGINAS.length} páginas (la portada, /reserva-aqui/ y confirmacion.html sin la marca, incluidas): ninguna petición a mrplan.es, mrplan.io, ruralgest.net ni youtube.com al cargarlas ni al bajar hasta el pie`, aMrPlan);
-  comprobar(Object.keys(campos).length === 0, `003 CA-20 · las ${PAGINAS.length} páginas, ya pintadas: ningún <form>, <input>, <select> ni <textarea> fuera del aviso de cookies y de #mrplan o #mrplan-cesta (002 §8, con la 003)`, campos);
+  comprobar(Object.keys(estados).length === 0, `CA-3 y CA-4 · sin prefijo: las ${PAGINAS_ES.length} páginas dan 200 y ninguna petición da 404, bajando hasta el pie`, estados);
+  comprobar(Object.keys(malas).length === 0, `CA-25 (001) y CA-21 (002) · las ${PAGINAS_ES.length} páginas, con JS y movimiento reducido: cero errores en la consola al cargarlas y bajar hasta el pie`, malas);
+  comprobar(PAGINAS_ES.includes('reserva-aqui/index.html') && PAGINAS_ES.includes('confirmacion.html') && Object.keys(aMrPlan).length === 0,
+    `003 CA-9 · las ${PAGINAS_ES.length} páginas (la portada, /reserva-aqui/ y confirmacion.html sin la marca, incluidas): ninguna petición a mrplan.es, mrplan.io, ruralgest.net ni youtube.com al cargarlas ni al bajar hasta el pie`, aMrPlan);
+  comprobar(Object.keys(campos).length === 0, `003 CA-20 · las ${PAGINAS_ES.length} páginas, ya pintadas: ningún <form>, <input>, <select> ni <textarea> fuera del aviso de cookies y de #mrplan o #mrplan-cesta (002 §8, con la 003)`, campos);
   await ctx.close();
 }
 
@@ -1802,7 +1820,7 @@ console.log('\n18. Sin JavaScript, las páginas interiores');
   const { ctx, page } = await nueva({ javaScriptEnabled: false });
   const malas = {};
   let conSigue = 0;
-  for (const f of PAGINAS.filter((x) => x !== 'index.html')) {
+  for (const f of PAGINAS_ES.filter((x) => x !== 'index.html')) {
     await page.goto(BASE + URL_DE(f));
     const d = await page.evaluate(() => {
       const visto = (el) => {
@@ -1831,7 +1849,7 @@ console.log('\n18. Sin JavaScript, las páginas interiores');
     // todos sus enlaces a la vista (lo que lleva dentro lo miran las pruebas de construcción)
     if (d.js || d.ocultos.length || d.sigueOcultos || (f !== '404.html' && d.pie === 0) || d.pieOcultos.length) malas[URL_DE(f) || '/'] = d;
   }
-  comprobar(Object.keys(malas).length === 0 && conSigue > 0, `CA-24 · sin JS, las ${PAGINAS.length - 1} páginas que no son la portada enseñan todo su texto, su «Sigue leyendo» (${conSigue} lo llevan) y los enlaces del pie`, malas);
+  comprobar(Object.keys(malas).length === 0 && conSigue > 0, `CA-24 · sin JS, las ${PAGINAS_ES.length - 1} páginas que no son la portada enseñan todo su texto, su «Sigue leyendo» (${conSigue} lo llevan) y los enlaces del pie`, malas);
   await page.goto(BASE + 'pico-sacro-v2/');
   const ley = await page.evaluate(() => {
     const hojas = [...document.querySelectorAll('#leyendas-hojas .leyendas__hoja')];
@@ -1910,9 +1928,8 @@ let cortinaEnPortada = false;
 }
 
 /* ================= 20. reservar: /reserva-aqui/ y confirmacion.html (spec 003 §3.3, §3.4) ================= */
-if (toca(20)) {
-console.log('\n20. Reservar: /reserva-aqui/ y confirmacion.html');
-/* Siempre con Mr Plan simulado (PD-8): 'falso' pinta un texto y un <input>
+/* Ayudas de /reserva-aqui/ y confirmacion.html: las usan la sección 20 y la 21.
+   Siempre con Mr Plan simulado (PD-8): 'falso' pinta un texto y un <input>
    dentro del contenedor, con una copia de los atributos del widget en data-;
    'caido' corta el script; 'vacio' responde un script que no pinta nada;
    'tarde', el falso a los 20 s. Las fechas, con el reloj del navegador
@@ -1985,6 +2002,9 @@ async function abrir(page, ruta) {
   await page.waitForSelector('.mrplan__zona', { state: 'attached' });
   return r;
 }
+
+if (toca(20)) {
+console.log('\n20. Reservar: /reserva-aqui/ y confirmacion.html');
 {
   // CA-9, CA-32 («Abrir el buscador»), CA-20 y CA-19 en /reserva-aqui/ sin marca ni fechas: nada de Mr Plan hasta pulsar, y al pulsar el script una sola vez
   const { ctx, page } = await reservar('reserva-aqui/', { dia: '2027-03-01' });
@@ -2334,6 +2354,381 @@ for (const [w, h] of [[360, 640], [390, 844], [1280, 800]]) {
 
 }
 
+/* ================= 21. idiomas: reservas y selector (spec 004, T16) ================= */
+if (toca(21)) {
+console.log('\n21. Idiomas: reservas y selector (004)');
+/* Los criterios «navegador» de T16 de la 004 (§3.5, §3.6 y §3.8), con Mr Plan
+   simulado (003 PD-8). Ninguna ruta en inglés o francés escrita aquí: salen de
+   las `rutas` de mapa-url.json (RUTA_EN). Los textos que se esperan, del
+   diccionario (traducciones/en.json y fr.json); en castellano, la clave. Se
+   recorren los idiomas activos; en castellano, lo que pide cada criterio. */
+const DIC = Object.fromEntries(OTROS_ACTIVOS.map((i) => [i, cargarDiccionario(i, RAIZ)]));
+const tr = (i, k) => (i === 'es' ? k : DIC[i][k]);
+const IDS = ['es', ...OTROS_ACTIVOS];
+const LANG = (i) => (i === 'es' ? 'es' : IDIOMAS[i].lang);
+const RT = (ruta, i) => RUTA_EN(ruta, i).slice(1);   // sin la barra del principio: 'en/book/'
+const sinEtiquetas = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const NOTA_CLAVE = 'Al pulsar, se abre el buscador de reservas de Mr Plan. Guarda datos en tu navegador y carga YouTube, que instala cookies para medir visitas y personalizar publicidad. <a class="enlace" href="{cookies}">Más información</a>';
+const FECHAS = '?llegada=2027-07-10&noches=3';
+/* Los meses de una temporada { desde, hasta } con Intl en `lang`, dentro de la
+   frase «de {desde} a {hasta}» de su idioma: en minúscula en castellano y en
+   francés, con mayúscula en inglés (004 §3.4 y PD-11). Y los cortos del
+   rótulo («nov–mar»). Se calcula en la página, con el Intl del navegador. */
+const mesesDe = (page, i, temporada) => page.evaluate(([lang, frase, { desde, hasta }]) => {
+  const largo = new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' }), corto = new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' });
+  const fecha = (mmdd) => Date.UTC(2001, Number(mmdd.slice(0, 2)) - 1, 15);
+  const mes = (mmdd) => { const m = largo.format(fecha(mmdd)); return /^(es|fr)\b/i.test(lang) ? m.toLocaleLowerCase(lang) : m; };
+  const c = (mmdd) => corto.format(fecha(mmdd)).replace(/\.$/, '');
+  return { larga: frase.replace('{desde}', mes(desde)).replace('{hasta}', mes(hasta)), corta: `${c(desde)}–${c(hasta)}` };
+}, [LANG(i), tr(i, 'de {desde} a {hasta}'), temporada]);
+{
+  /* CA-22 (reloj a 01-03-2027): en la portada de cada idioma, el calendario
+     con los meses y los días de la semana de Intl en su lang y sus textos
+     traducidos; del 10 al 13 de julio, el botón lleva a la página de reservas
+     de su idioma con las fechas y deja cdc-mrplan.
+     CA-14: el JS del calendario dice los mismos meses que la página (la
+     entradilla, de la construcción), los de Intl (003 CA-30, por idioma).
+     CA-25: la nota de consentimiento, idéntica en la portada, en la página de
+     reservas (sin fechas y con fechas) y en confirmacion.html de cada idioma,
+     la del diccionario, y su enlace a las cookies de su idioma. */
+  const notas = {};
+  for (const i of IDS) {
+    const portada = RT('/', i), reservas = RT('/reserva-aqui/', i);
+    const { ctx, page } = await calendario('2027-03-01', { ruta: portada, buscar: '?tipo=torre#reserva' });
+    const cal = await page.evaluate((lang) => {
+      const mayus = (s) => s[0].toLocaleUpperCase(lang) + s.slice(1);
+      const fMes = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' });
+      const fSem = new Intl.DateTimeFormat(lang, { weekday: 'narrow', timeZone: 'UTC' });
+      return {
+        tit: [...document.querySelectorAll('#motor .mes__tit')].map((h) => h.textContent),
+        titIntl: [new Date(2027, 2, 1, 12), new Date(2027, 3, 1, 12)].map((d) => mayus(fMes.format(d))),
+        sem: [...document.querySelector('#motor .mes').querySelectorAll('.dsem')].map((s) => s.textContent),
+        semIntl: Array.from({ length: 7 }, (x, k) => fSem.format(Date.UTC(2001, 0, 1 + k))),
+        ley: [...document.querySelectorAll('#motor .motor__ley span')].map((s) => s.textContent.trim()),
+        ver: document.getElementById('motor-ver').textContent.trim(),
+        avisos: document.getElementById('motor-avisos').textContent.replace(/\s+/g, ' '),
+      };
+    }, LANG(i));
+    const textos = [tr(i, 'Tu estancia'), tr(i, 'Cerrada'), tr(i, 'Bajo petición')];
+    comprobar(cal.tit.join() === cal.titIntl.join() && cal.sem.join() === cal.semIntl.join() && cal.ley.join() === textos.join() && cal.ver === tr(i, 'Ver disponibilidad y precio') && cal.avisos.includes(tr(i, 'Elige el día de llegada en el calendario.')),
+      `004 CA-22 · /${portada} (reloj a 01-03-2027): el calendario con los meses y los días de la semana de Intl en ${LANG(i)} («${cal.titIntl[0]}», ${cal.semIntl.join(' ')}) y sus textos en su idioma («${textos.join('», «')}», «${tr(i, 'Ver disponibilidad y precio')}»)`, cal);
+    notas[i] = { portada: await NOTA_DE(page, '#motor-ver') };
+    // CA-14: una estancia de marzo enseña el mensaje de la casa entera y la línea de La Torre
+    const entera = await mesesDe(page, i, CASA_DATOS.temporadas.entera), habs = await mesesDe(page, i, CASA_DATOS.temporadas.habitaciones);
+    await pulsar(page, '2027-03-10', '2027-03-12');
+    const js = await page.evaluate(() => ({
+      entradilla: document.querySelector('#reserva .sec-cab .suave').textContent.replace(/\s+/g, ' '),
+      entera: (document.querySelector('#motor-avisos .motor__entera')?.textContent || '').replace(/\s+/g, ' ').trim(),
+      avisos: document.getElementById('motor-avisos').textContent.replace(/\s+/g, ' '),
+      modo: document.getElementById('motor-modo').textContent.trim(),
+    }));
+    const modo = tr(i, 'Casa entera, bajo petición · {meses}').replace('{meses}', entera.corta);
+    comprobar(js.entradilla.toLowerCase().includes(entera.larga.toLowerCase()) && js.entradilla.includes(habs.larga) && js.entera.toLowerCase().startsWith(entera.larga.toLowerCase() + ',') && js.avisos.includes(habs.larga) && js.modo === modo,
+      `004 CA-14 · /${portada}: el JS del calendario (el mensaje de la casa entera, la línea de La Torre y el rótulo «${modo}») y la entradilla de la página dicen los mismos meses, los de Intl: «${entera.larga}» y «${habs.larga}»`, { ...js, esperado: { entera, habs, modo } });
+    // CA-22: del 10 al 13 de julio, el botón lleva a la página de reservas de su idioma
+    await aLaPortada(page, '', portada);
+    await irMes(page, 6);
+    await pulsar(page, '2027-07-10', '2027-07-13');
+    await page.click('#motor-ver');
+    await page.waitForURL((u) => u.pathname === '/' + reservas, { timeout: 8000 }).catch(() => {});
+    const u = new URL(page.url());
+    const marca = await page.evaluate(() => { try { return sessionStorage.getItem('cdc-mrplan'); } catch (e) { return 'sin sessionStorage'; } });
+    comprobar(u.pathname + u.search + u.hash === '/' + reservas + FECHAS + '#buscador' && marca === '1',
+      `004 CA-22 · /${portada}: del 10 al 13 de julio, el botón lleva a /${reservas}${FECHAS}#buscador y deja la marca cdc-mrplan = 1`, { url: u.pathname + u.search + u.hash, marca });
+    // CA-25: los otros tres botones de su idioma, sin la marca
+    await page.evaluate(() => { try { sessionStorage.removeItem('cdc-mrplan'); } catch (e) {} });
+    await abrir(page, reservas);
+    notas[i].abrir = await NOTA_DE(page, '.mrplan__pedir button');
+    await abrir(page, reservas + FECHAS);
+    notas[i].buscar = await NOTA_DE(page, '.mrplan__pedir button');
+    await abrir(page, RT('/confirmacion.html', i));
+    notas[i].ver = await NOTA_DE(page, '.mrplan__pedir button');
+    comprobar(page._errores.length === 0, `004 CA-14, CA-22 y CA-25 · /${portada}, /${reservas} y /${RT('/confirmacion.html', i)}: sin errores`, page._errores);
+    await ctx.close();
+  }
+  for (const i of IDS) {
+    const n = notas[i], texto = sinEtiquetas(tr(i, NOTA_CLAVE)), cookies = RUTA_EN('/cookies/', i);
+    const botones = { portada: 'Ver disponibilidad y precio', abrir: 'Abrir el buscador', buscar: 'Buscar estas fechas', ver: 'Ver tu reserva' };
+    const malas = Object.entries(botones).filter(([k, b]) => !n[k] || n[k].boton !== tr(i, b) || n[k].texto !== texto || !n[k].antes || n[k].enlace !== cookies).map(([k]) => ({ k, ...n[k] }));
+    comprobar(malas.length === 0 && (i === 'es' ? texto === NOTA : texto !== NOTA),
+      `004 CA-25 · ${i}: la nota de consentimiento es idéntica en los cuatro botones (la portada, «${tr(i, 'Abrir el buscador')}», «${tr(i, 'Buscar estas fechas')}» y «${tr(i, 'Ver tu reserva')}»), la del diccionario, antes en el documento y con su enlace a ${cookies}`, { malas, texto });
+  }
+}
+{
+  /* CA-23: con la marca y fechas, el widget simulado de cada idioma lleva su
+     TEws_id_idioma (es 0, en 1, fr 3) y una url_confirmacion absoluta a la
+     confirmacion.html de su idioma; con el prefijo del escaparate, también. */
+  const ESPERADO = { es: '0', en: '1', fr: '3' };
+  for (const i of IDS) {
+    const reservas = RT('/reserva-aqui/', i), conf = RUTA_EN('/confirmacion.html', i);
+    const { ctx, page } = await reservar(reservas + FECHAS, { dia: '2027-03-01', marca: true });
+    const leer = async () => { await page.waitForSelector('#mrplan .mrplan-falso', { timeout: 8000 }).catch(() => {}); const z = await ZONA(page); return { idioma: z.widget?.tews_id_idioma, url: z.widget?.url_confirmacion, visto: z.falso?.datos || {} }; };
+    const z = await leer();
+    await abrir(page, ORIGEN + PREFIJO + reservas + FECHAS);
+    const pre = await leer();
+    const bien = (x, url) => x.idioma === ESPERADO[i] && x.idioma === String(MP.idiomas[i]) && x.url === url && x.visto.tews_id_idioma === x.idioma && x.visto.url_confirmacion === x.url;
+    comprobar(bien(z, ORIGEN + conf) && bien(pre, ORIGEN + PREFIJO + conf.slice(1)) && ctx._mrplan.every((q) => q === MP.buscador.script),
+      `004 CA-23 · /${reservas} con Mr Plan simulado: TEws_id_idioma="${ESPERADO[i]}" y url_confirmacion absoluta a ${conf} (con el prefijo del escaparate, a ${PREFIJO}${conf.slice(1)})`, { z, pre });
+    comprobar(page._errores.length === 0, `004 CA-23 · /${reservas}: sin errores`, page._errores);
+    await ctx.close();
+  }
+}
+for (const i of OTROS_ACTIVOS) {
+  /* CA-24 (navegador): la confirmacion.html de su idioma, con la marca, carga
+     el confirmacion.script simulado al llegar, sin botón; sin selector ni
+     hreflang, con noindex, y sin pedir Lenis (C-26).
+     CA-38: sin la marca, su página de reservas y su confirmacion.html no piden
+     nada a Mr Plan, RuralGest ni YouTube al cargar ni al bajar hasta el pie
+     (003 CA-9), ni GSAP, Three.js, Lenis, Google Maps ni Open-Meteo (003 CA-19). */
+  const conf = RT('/confirmacion.html', i), reservas = RT('/reserva-aqui/', i);
+  {
+    const { ctx, page } = await reservar(conf, { marca: true });
+    await page.waitForSelector('#mrplan-cesta .mrplan-falso', { timeout: 8000 }).catch(() => {});
+    const z = await ZONA(page);
+    const pag = await page.evaluate(() => ({ selector: !!document.querySelector('.idiomas'), hreflang: document.querySelectorAll('link[hreflang]').length, robots: document.querySelector('meta[name="robots"]')?.content || '', lang: document.documentElement.lang }));
+    const lenis = page._pedidas.filter((u) => /lenis/i.test(u));
+    comprobar(!z.boton && z.falso?.dentro === 'mrplan-cesta' && ctx._mrplan.length === 1 && ctx._mrplan[0] === MP.confirmacion.script && !pag.selector && pag.hreflang === 0 && /^noindex/.test(pag.robots) && pag.lang === IDIOMAS[i].lang && lenis.length === 0,
+      `004 CA-24 · /${conf} con la marca cdc-mrplan: carga el confirmacion.script simulado al llegar (la cesta en #mrplan-cesta, sin botón), con noindex y sin selector, hreflang ni Lenis`, { boton: z.boton, falso: z.falso, pedidas: ctx._mrplan, ...pag, lenis });
+    comprobar(page._errores.length === 0, `004 CA-24 · /${conf}: sin errores`, page._errores);
+    await ctx.close();
+  }
+  const malas = {};
+  for (const ruta of [reservas, conf]) {
+    const { ctx, page } = await reservar(ruta);
+    await bajarTodo(page);
+    const z = await ZONA(page);
+    const noCargan = page._pedidas.filter((u) => NO_CARGAN.test(u));
+    if (ctx._mrplan.length || noCargan.length || !z.boton || page._errores.length) malas['/' + ruta] = { mrplan: ctx._mrplan, noCargan, boton: z.boton, errores: page._errores };
+    await ctx.close();
+  }
+  comprobar(Object.keys(malas).length === 0, `004 CA-38 · /${reservas} y /${conf} sin la marca, bajando hasta el pie: ninguna petición a mrplan.es, mrplan.io, ruralgest.net ni youtube.com, ni a GSAP, Three.js, Lenis, Google Maps ni Open-Meteo (sale su botón, sin errores)`, malas);
+}
+if (OTROS_ACTIVOS.includes('en') && OTROS_ACTIVOS.includes('fr')) {
+  /* CA-18: desde /en/book/ con fechas y ancla, «FR» lleva a /fr/reserver/ con
+     la misma consulta y el ancla. Sin JavaScript, los tres selectores
+     (cabecera, menú móvil y pie) van a /fr/reserver/ sin consulta. */
+  const ida = RT('/reserva-aqui/', 'en') + FECHAS + '#buscador', destino = RUTA_EN('/reserva-aqui/', 'fr');
+  const { ctx: c0, page: p0 } = await nueva({ javaScriptEnabled: false });
+  await p0.goto(BASE + ida);
+  const sinJs = await p0.$$eval('.idiomas a[hreflang="fr"]', (as) => as.map((a) => { const u = new URL(a.href); return u.pathname + u.search + u.hash; }));
+  await c0.close();
+  comprobar(sinJs.length === 3 && sinJs.every((x) => x === destino), `004 CA-18 · sin JavaScript, en /${ida} los tres «FR» (cabecera, menú y pie) van a ${destino}, sin consulta`, sinJs);
+  const { ctx, page } = await nueva({}, { script: sinCookies, mrplan: 'falso' });
+  await page.clock.install({ time: new Date('2027-03-01T12:00:00') });
+  await abrir(page, ida);
+  const clic = await page.click('#cab .idiomas a[hreflang="fr"]', { timeout: 8000 }).then(() => null, (e) => e.message.split('\n')[0]);
+  await page.waitForURL((u) => u.pathname === destino, { timeout: 8000 }).catch(() => {});
+  const u = new URL(page.url());
+  comprobar(!clic && u.pathname + u.search + u.hash === destino + FECHAS + '#buscador' && ctx._mrplan.length === 0,
+    `004 CA-18 · desde /${ida}, pulsar «FR» lleva a ${destino}${FECHAS}#buscador (y sin la marca, no pide Mr Plan)`, { url: u.pathname + u.search + u.hash, clic, mrplan: ctx._mrplan });
+  comprobar(page._errores.length === 0, '004 CA-18 · sin errores', page._errores);
+  await ctx.close();
+}
+if (OTROS_ACTIVOS.includes('fr')) {
+  /* CA-19: con el navegador en francés (locale y Accept-Language fr-FR), /
+     se queda en castellano, sin redirigir. Pulsar «FR» no deja nada nuevo en
+     cookies, localStorage ni sessionStorage. */
+  const { ctx, page } = await nueva({ locale: 'fr-FR', extraHTTPHeaders: { 'Accept-Language': 'fr-FR,fr;q=0.9' } }, { script: sinCookies });
+  let cabecera = null;
+  page.on('request', (q) => { if (q.isNavigationRequest() && cabecera === null) cabecera = q.headers()['accept-language'] || ''; });
+  const r = await page.goto(BASE);
+  await esperarCortina(page, 1000);
+  const seQueda = await page.evaluate(() => ({ ruta: location.pathname, lang: document.documentElement.lang, navegador: navigator.language }));
+  comprobar(r.status() === 200 && seQueda.ruta === '/' && seQueda.lang === 'es' && seQueda.navegador === 'fr-FR' && /^fr-FR/.test(cabecera || ''),
+    '004 CA-19 · con el navegador en fr-FR (locale y Accept-Language), / se queda en castellano, sin redirigir', { estado: r.status(), ...seQueda, cabecera });
+  const guardado = async () => ({ cookies: (await ctx.cookies()).map((c) => c.name + '=' + c.value).sort(), ...(await page.evaluate(() => ({ local: Object.entries(localStorage).sort(), sesion: Object.entries(sessionStorage).sort() }))) });
+  const antes = await guardado();
+  const destino = RUTA_EN('/', 'fr');
+  const clic = await page.click('#cab .idiomas a[hreflang="fr"]', { timeout: 8000 }).then(() => null, (e) => e.message.split('\n')[0]);
+  await page.waitForURL((u) => u.pathname === destino, { timeout: 8000 }).catch(() => {});
+  await esperarCortina(page, 1000);
+  const despues = await guardado();
+  comprobar(!clic && new URL(page.url()).pathname === destino && JSON.stringify(antes) === JSON.stringify(despues),
+    `004 CA-19 · pulsar «FR» lleva a ${destino} y no deja nada nuevo en cookies, localStorage ni sessionStorage`, { clic, url: page.url(), antes, despues });
+  comprobar(page._errores.length === 0, '004 CA-19 · sin errores', page._errores);
+  await ctx.close();
+}
+{
+  /* CA-36: la 404 servida con el prefijo del escaparate: la línea de cada
+     idioma activo, con su lang y data-idioma, enlaza a su portada con el
+     prefijo (el script de la 404 lo pone), y el enlace lleva allí. */
+  const { ctx, page } = await nueva({}, { script: sinCookies });
+  const r = await page.goto(ORIGEN + PREFIJO + 'no-existe/');
+  const lineas = await page.$$eval('.no__idioma', (ps) => ps.map((p) => ({ idioma: p.dataset.idioma, lang: p.getAttribute('lang'), href: p.querySelector('a')?.getAttribute('href') || null })));
+  const esperadas = OTROS_ACTIVOS.map((i) => ({ idioma: i, lang: i, href: PREFIJO + RT('/', i) }));
+  let llega = null;
+  if (OTROS_ACTIVOS.length) {
+    await page.click(`.no__idioma[data-idioma="${OTROS_ACTIVOS[0]}"] a`);
+    await page.waitForURL((u) => u.pathname === PREFIJO + RT('/', OTROS_ACTIVOS[0]), { timeout: 8000 }).catch(() => {});
+    llega = await page.evaluate(() => ({ ruta: location.pathname, lang: document.documentElement.lang }));
+  }
+  comprobar(r.status() === 404 && JSON.stringify(lineas) === JSON.stringify(esperadas) && (!llega || (llega.ruta === PREFIJO + RT('/', OTROS_ACTIVOS[0]) && llega.lang === IDIOMAS[OTROS_ACTIVOS[0]].lang)),
+    `004 CA-36 · la 404 servida con el prefijo ${PREFIJO}: una línea por idioma activo (${OTROS_ACTIVOS.join(', ')}), con su lang y data-idioma, y su enlace lleva el prefijo y llega a su portada`, { estado: r.status(), lineas, esperadas, llega });
+  // el único 404 es el de la propia página, que Chrome también apunta en la consola («Failed to load resource»)
+  const estados = soloEstados(page._errores), consola = page._errores.filter((e) => !estados.includes(e));
+  comprobar(estados.join() === '404 ' + ORIGEN + PREFIJO + 'no-existe/' && consola.every((e) => /^consola: Failed to load resource: .*\b404\b/.test(e)) && consola.length <= 1,
+    '004 CA-36 · sin errores (salvo el 404 de la propia página)', page._errores);
+  await ctx.close();
+}
+{
+  /* CA-37: al pulsar «Ver el mapa» en la página de contacto de cada idioma, el
+     iframe lleva hl=en o hl=fr; en /contactar/, sin hl. */
+  const { ctx, page } = await nueva({}, { script: sinCookies });
+  const vistos = {};
+  for (const i of IDS) {
+    const ruta = RT('/contactar/', i);
+    await page.goto(BASE + ruta);
+    await bajarA(page, '#mapa', 120);
+    const clic = await page.click('#mapa-btn', { timeout: 8000 }).then(() => null, (e) => e.message.split('\n')[0]);
+    await page.waitForSelector('#mapa iframe', { state: 'attached', timeout: 8000 }).catch(() => {});
+    const src = await page.evaluate(() => document.querySelector('#mapa iframe')?.getAttribute('src') || null);
+    vistos[i] = { ruta: '/' + ruta, clic, src, hl: src ? new URL(src).searchParams.get('hl') : undefined };
+  }
+  const malos = IDS.filter((i) => vistos[i].clic || !vistos[i].src || vistos[i].hl !== (i === 'es' ? null : i));
+  comprobar(malos.length === 0, `004 CA-37 · al pulsar «Ver el mapa», el iframe lleva hl= del idioma en ${OTROS_ACTIVOS.map((i) => '/' + RT('/contactar/', i)).join(' y ')}, y en /contactar/ no lleva hl`, vistos);
+  comprobar(page._errores.length === 0, '004 CA-37 · sin errores', page._errores);
+  await ctx.close();
+}
+
+}
+
+/* ================= 22. idiomas: que quepa y sin errores (spec 004, T17) ================= */
+if (toca(22)) {
+console.log('\n22. Idiomas: que quepa y sin errores (004)');
+const RT = (ruta, i) => RUTA_EN(ruta, i).slice(1);   // sin la barra del principio: 'en/book/'
+/* Las páginas con JS propio (004 §10): la portada, reservas,
+   confirmacion.html, el Pico, el entorno y contacto. Sus rutas en cada
+   idioma salen de mapa-url.json (RUTA_EN). */
+const CON_JS = ['/', '/reserva-aqui/', '/confirmacion.html', '/pico-sacro-v2/', '/entorno/', '/contactar/'];
+/* Lo que se sale de lado: el ancho del documento frente al de la ventana
+   (body lleva overflow-x: clip, que pasa a la ventana como hidden, así que
+   scrollWidth sigue contando lo que se sale). Para el detalle, los elementos
+   visibles cuyo borde derecho pasa del ancho, fuera de los que recortan. */
+const DE_LADO = () => {
+  const cw = document.documentElement.clientWidth;
+  const sw = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+  const fuera = sw <= cw ? [] : [...document.querySelectorAll('body *')].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.right > cw + 1 && getComputedStyle(el).visibility === 'visible';
+  }).slice(0, 6).map((el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.classList.length ? '.' + [...el.classList].join('.') : ''} → ${Math.round(el.getBoundingClientRect().right)}`);
+  return { sw, cw, fuera };
+};
+{
+  /* CA-27: a 390 × 844 y a 1280 × 800, en las páginas con JS propio en inglés
+     y en francés:
+     - nada se sale de lado (y, a 390 en la portada, tampoco el menú móvil
+       abierto, que es fijo y no cuenta en el ancho del documento);
+     - a 1280, la cabecera cabe en una línea: los hijos visibles de .cab__in
+       están en la misma fila (sus cajas comparten una línea horizontal; como
+       van centrados en alto, el offsetTop de cada uno depende de su altura,
+       así que lo que se compara es que se crucen) y ninguno de sus textos
+       parte en dos renglones;
+     - en la portada, las etiquetas del plano de la finca (.plano__rot) no se
+       pisan: sus cajas de getBBox, llevadas al sistema del SVG con su
+       transform (CAMINO va girada), no se cruzan.
+     Con las letras de verdad (miden el texto). */
+  const ANCHOS = [['390 × 844', MOVIL], ['1280 × 800', { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }]];
+  const lado = {}, cabecera = {}, etiquetas = {}, menu = {}, errores = {};
+  let vistas = 0;
+  for (const [nombre, op] of ANCHOS) {
+    const { ctx, page } = await nueva(op, { script: sinCookies, letras: 'reales' });
+    for (const i of OTROS_ACTIVOS) for (const ruta of CON_JS) {
+      const url = RT(ruta, i), donde = `${nombre} /${url}`;
+      page._errores.length = 0;
+      await page.goto(BASE + url);
+      await page.waitForLoadState('load');
+      if (ruta === '/') await esperarCortina(page, 200);
+      await page.evaluate(() => document.fonts.ready);
+      await bajarTodo(page);
+      vistas++;
+      const l = await page.evaluate(DE_LADO);
+      if (l.sw > l.cw) lado[donde] = l;
+      if (op === MOVIL && ruta === '/') {
+        await page.click('#menu-btn');
+        await page.waitForFunction(() => getComputedStyle(document.getElementById('menu-movil')).opacity === '1', null, { timeout: 4000 }).catch(() => {});
+        const m = await page.evaluate(() => {
+          const mm = document.getElementById('menu-movil'), lista = mm.querySelector('.menu-movil__lista');
+          const fuera = [...mm.querySelectorAll('*')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map((el) => el.textContent.trim().slice(0, 30));
+          return { abierto: document.body.classList.contains('menu'), sw: Math.max(mm.scrollWidth, lista.scrollWidth), cw: mm.clientWidth, fuera };
+        });
+        if (!m.abierto || m.sw > m.cw || m.fuera.length) menu[donde] = m;
+        await page.keyboard.press('Escape');
+      }
+      if (op !== MOVIL) {
+        const c = await page.evaluate(() => {
+          const cab = document.querySelector('.cab__in');
+          const vis = (el) => { const s = getComputedStyle(el), r = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; };
+          const hijos = [...cab.children].filter(vis).map((el) => { const r = el.getBoundingClientRect(); return { el: el.className || el.tagName, top: el.offsetTop, arriba: r.top, abajo: r.bottom }; });
+          // los textos de la cabecera: cada uno, en un solo renglón (sus trozos, a la misma altura)
+          const partidos = [];
+          const w = document.createTreeWalker(cab, NodeFilter.SHOW_TEXT);
+          for (let n = w.nextNode(); n; n = w.nextNode()) {
+            if (!n.textContent.trim() || !vis(n.parentElement) || n.parentElement.closest('.vh')) continue;
+            const g = document.createRange(); g.selectNodeContents(n);
+            const tops = new Set([...g.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+            if (tops.size > 1) partidos.push(n.textContent.trim());
+          }
+          return { hijos, partidos, sw: cab.scrollWidth, cw: cab.clientWidth };
+        });
+        const fila = Math.max(...c.hijos.map((h) => h.arriba)) < Math.min(...c.hijos.map((h) => h.abajo));
+        if (!fila || c.partidos.length || c.sw > c.cw) cabecera[donde] = c;
+      }
+      if (ruta === '/') {
+        const e = await page.evaluate(() => {
+          const svg = document.querySelector('.plano__rot')?.ownerSVGElement;
+          if (!svg) return { cajas: [], cruces: ['no hay .plano__rot'] };
+          const aSvg = svg.getCTM().inverse();
+          const cajas = [...svg.querySelectorAll('.plano__rot')].map((t) => {
+            const b = t.getBBox(), m = aSvg.multiply(t.getCTM());
+            const ps = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+            const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
+            return { texto: t.textContent, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+          });
+          const cruces = [];
+          for (let a = 0; a < cajas.length; a++) for (let b = a + 1; b < cajas.length; b++) {
+            const p = cajas[a], q = cajas[b];
+            if (p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1) cruces.push(`${p.texto} × ${q.texto}`);
+          }
+          return { cajas: cajas.map((x) => x.texto), cruces };
+        });
+        if (e.cajas.length < 5 || e.cruces.length) etiquetas[donde] = e;
+      }
+      if (page._errores.length) errores[donde] = [...page._errores];
+    }
+    await ctx.close();
+  }
+  const paginas = OTROS_ACTIVOS.flatMap((i) => CON_JS.map((r) => '/' + RT(r, i))).join(', ');
+  comprobar(vistas === ANCHOS.length * OTROS_ACTIVOS.length * CON_JS.length && Object.keys(lado).length === 0,
+    `004 CA-27 · a 390 × 844 y a 1280 × 800, nada se sale de lado (scrollWidth ≤ clientWidth, bajando hasta el pie) en ${paginas}`, lado);
+  comprobar(Object.keys(menu).length === 0, `004 CA-27 · a 390 × 844, el menú móvil abierto de ${OTROS_ACTIVOS.map((i) => '/' + RT('/', i)).join(' y ')} no se sale de lado`, menu);
+  comprobar(Object.keys(cabecera).length === 0, `004 CA-27 · a 1280 × 800, la cabecera cabe en una línea en las ${OTROS_ACTIVOS.length * CON_JS.length} páginas: los hijos visibles de .cab__in en la misma fila, ningún texto partido y nada fuera de .cab__in`, cabecera);
+  comprobar(Object.keys(etiquetas).length === 0, `004 CA-27 · en ${OTROS_ACTIVOS.map((i) => '/' + RT('/', i)).join(' y ')}, a los dos anchos, las etiquetas del plano de la finca no se pisan (cajas de getBBox, con su giro)`, etiquetas);
+  comprobar(Object.keys(errores).length === 0, '004 CA-27 · sin errores', errores);
+}
+{
+  /* CA-28: cero errores de consola al cargar cada página de en/ y fr/ a
+     1280 × 800, con Mr Plan simulado (nueva(): la ruta de PD-8 de la 003,
+     siempre puesta) y sin pintar el 3D (Three.js no se descarga). Al cargar:
+     hasta el load y la red quieta; bajar hasta el pie ya lo hace la consola
+     de las castellanas (sección 15) y CA-27 en las de JS propio. Y cada una
+     da 200. */
+  const OTRAS = PAGINAS.filter((f) => IDIOMA_DE(f) !== 'es');
+  const { ctx, page } = await nueva({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }, { script: sinCookies });
+  const malas = {};
+  for (const f of OTRAS) {
+    page._errores.length = 0;
+    const r = await page.goto(BASE + URL_DE(f));
+    await page.waitForLoadState('load');
+    await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
+    if (r.status() !== 200 || page._errores.length) malas['/' + URL_DE(f)] = { estado: r.status(), errores: [...page._errores] };
+  }
+  comprobar(OTRAS.length === OTROS_ACTIVOS.length * CONSTRUIDAS.filter((e) => e.rutas).length && Object.keys(malas).length === 0,
+    `004 CA-28 · las ${OTRAS.length} páginas de ${OTROS_ACTIVOS.map((i) => i + '/').join(' y ')} a 1280 × 800, con Mr Plan simulado y sin el 3D: dan 200 y cero errores de consola al cargarlas`, malas);
+  await ctx.close();
+}
+
+}
+
 /* ================= Mr Plan simulado en toda la pasada (spec 003 PD-8, CA-28) ================= */
 console.log('\nMr Plan simulado');
 /* Ninguna petición a Mr Plan, RuralGest o YouTube ha tenido una respuesta que
@@ -2366,22 +2761,19 @@ comprobar(MRPLAN_RED.aLaRed.length === 0 && MRPLAN_RED.enRuta <= MRPLAN_RED.vist
 /* spec 004 (Inglés y francés): los criterios «navegador» de la tabla de
    specs/004-idiomas/tasks.md. T16 y T17 los convierten en comprobaciones y
    quitan su línea. Lo de construcción va en scripts/pruebas-idiomas.mjs;
-   CA-29 lo mide scripts/rendimiento.mjs (T18). */
-// T16 · reservas y selector
-pendiente('004 CA-14', '(navegador) el JS del calendario dice lo mismo que la página en los tres idiomas (003 CA-30)');
-pendiente('004 CA-18', 'desde /en/book/?llegada=2027-07-10&noches=3#buscador, pulsar «FR» lleva a /fr/reserver/?llegada=2027-07-10&noches=3#buscador; sin JavaScript, el href es /fr/reserver/');
-pendiente('004 CA-19', 'con el navegador en fr-FR (locale y Accept-Language), / se queda en castellano; pulsar el selector no deja nada nuevo en cookies, localStorage ni sessionStorage');
-pendiente('004 CA-22', '(reloj a 01-03-2027) en /en/, el calendario con los meses y los días de Intl en en-GB y sus textos en inglés; del 10 al 13 de julio lleva a /en/book/?llegada=2027-07-10&noches=3#buscador y deja cdc-mrplan; en francés, a /fr/reserver/…');
-pendiente('004 CA-23', '(Mr Plan simulado) TEws_id_idioma 1 y url_confirmacion absoluta a /en/confirmacion.html en /en/book/; 3 y /fr/confirmacion.html en /fr/reserver/; 0 y la de la raíz en /reserva-aqui/');
-pendiente('004 CA-24', '(navegador) /en/confirmacion.html y /fr/confirmacion.html, con la marca cdc-mrplan, cargan el confirmacion.script simulado');
-pendiente('004 CA-25', 'la nota de consentimiento de Mr Plan es idéntica en todas las páginas de un mismo idioma (003 CA-32, por idioma)');
-pendiente('004 CA-36', '(navegador) la 404 servida con el prefijo del escaparate: los enlaces a /en/ y /fr/ llevan el prefijo');
-pendiente('004 CA-37', 'en /en/contact/ y /fr/contact/, al pulsar «Ver el mapa», el iframe lleva hl=en o hl=fr; en /contactar/, sin hl');
-pendiente('004 CA-38', 'en /en/book/, /fr/reserver/ y las dos confirmacion.html traducidas, sin la marca: ninguna petición a mrplan.es, mrplan.io, ruralgest.net ni youtube.com, y sin GSAP, Three.js, Lenis, Google Maps ni Open-Meteo');
-// T17 · que quepa y sin errores
-pendiente('004 CA-27', 'a 390 × 844 y 1280 × 800, en las páginas con JS propio en inglés y en francés: nada se sale de lado, la cabecera en una línea a 1280 y las etiquetas del plano de la finca sin cruzarse');
-pendiente('004 CA-28', 'cero errores de consola al cargar cada página de en/ y fr/ a 1280 × 800, con Mr Plan simulado y sin pintar el 3D');
-pendiente('004 CA-35', '(navegador) siguen en verde todas las comprobaciones de la 001, la 002 y la 003, con los deltas de la 004 §11 aplicados');
+   CA-29 lo mide scripts/rendimiento.mjs (T18). Los de T16 (CA-14, CA-18,
+   CA-19, CA-22 a CA-25 y CA-36 a CA-38) están en la sección 21, y el delta a
+   la 002 CA-20 (PAGINAS con las rutas de los idiomas activos) en la 0. Los
+   de T17: CA-27 y CA-28 en la 22, y CA-35 aquí abajo. Ya no queda ninguno. */
+
+/* 004 CA-35 (navegador): el castellano no cambia fuera de lo que trae la 004:
+   las comprobaciones de la 001, la 002 y la 003 de esta pasada (todas las que
+   no empiezan por «004», con los deltas de su §11 ya aplicados en ellas)
+   siguen en verde. Solo en la pasada entera: con --solo faltarían. */
+if (!SOLO) {
+  const ajenos = fallos.filter((f) => !/^004 /.test(f));
+  comprobar(ajenos.length === 0, `004 CA-35 · las ${nOk - nOk004} comprobaciones de la 001, la 002 y la 003 de la pasada entera siguen en verde con la 004`, ajenos.length);
+}
 
 console.log(`\n${nOk} bien, ${fallos.length} mal, ${pendientes.length} pendientes${FINAL ? ' (con --final cuentan como fallo)' : ''}${SOLO ? ` · solo las secciones ${[...SOLO].join(', ')}: la pasada buena es la entera` : ''}`);
 if (fallos.length) { console.log(fallos.map((f) => ' - ' + f).join('\n')); process.exit(1); }

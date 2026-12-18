@@ -296,7 +296,7 @@ const ldDeTipo = (html, tipo) => jsonLDs(html).find((x) => [].concat(x['@type'])
 /* Los <script src> de una página, en orden, sin ?v=: [{ src, defer }]. */
 const scriptsDe = (html) => etiquetas(html, 'script').filter((t) => 'src' in t.atrs).map((t) => ({ src: t.atrs.src.replace(/\?.*$/, ''), conV: /\?v=/.test(t.atrs.src), defer: 'defer' in t.atrs }));
 /* El HTML sin el contenido de los <script> (JS y JSON incrustado), que no son etiquetas de la página. */
-const sinScripts = (html) => html.replace(/(<script[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2');
+const sinScripts = (html) => html.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2');
 /* Los enlaces <a href> de una página, con sus atributos. */
 const enlacesDe = (html) => etiquetas(sinScripts(html), 'a').filter((t) => 'href' in t.atrs);
 /* Las rutas de recursos de una página: CSS, JS, fotos y marca (src, srcset, <link href> que no es alternate, og:image). */

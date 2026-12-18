@@ -1,8 +1,9 @@
 /* LCP y peso en un móvil de gama media (Pixel 7 emulado, 4G lento, CPU ×4).
    Uso: node scripts/rendimiento.mjs [ruta …]   (3 pasadas por página; GSAP y Lenis desde copia local)
-   Sin rutas mide las de RUTAS: la portada (spec 001 CA-22 bis), las dos
-   interiores de la spec 002 (CA-23) y /reserva-aqui/ antes de pulsar (spec
-   003 CA-25). Sale con 1 si una pasada no cumple:
+   Sin rutas mide las de RUTAS: la portada (spec 001 CA-22 bis), la de cada
+   idioma activo (spec 004 CA-29: /en/ y /fr/, de las rutas de
+   datos/mapa-url.json), las dos interiores de la spec 002 (CA-23) y
+   /reserva-aqui/ antes de pulsar (spec 003 CA-25). Sale con 1 si una pasada no cumple:
    LCP > 2,5 s; una petición a Mr Plan, RuralGest o YouTube (003 CA-25: sin
    pulsar no se carga nada de Mr Plan; aquí nunca sale a la red, se corta);
    en la portada, una foto del carrusel de estancias que no es la
@@ -17,11 +18,16 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { RE_MRPLAN } from './lib/mrplan.mjs';
+import { leerMapa } from './lib/mapa-url.mjs';
+import { cargarIdiomas, OTROS } from './lib/idiomas.mjs';
 
 const require = createRequire('C:/Users/alvar/Desktop/WEBS NEGOCIOS/alvarotaiagu.github.io/');
 const { chromium } = require('playwright');
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RUTAS = ['/', '/casa-pequena-do-casal/', '/pazo-de-oca-v2/', '/reserva-aqui/'];
+// las portadas: la castellana y la de cada idioma activo (004 CA-29), con su ruta del mapa (ninguna escrita a mano)
+const IDIOMAS = cargarIdiomas(RAIZ);
+const PORTADAS = ['/', ...OTROS.filter((i) => IDIOMAS[i].activo === true).map((i) => leerMapa(RAIZ).find((e) => e.ruta === '/').rutas[i])];
+const RUTAS = [...PORTADAS, '/casa-pequena-do-casal/', '/pazo-de-oca-v2/', '/reserva-aqui/'];
 // Mr Plan y lo que carga (spec 003 §3.1, plan PD-8): desde un script nunca sale a la red; si se pide, se corta y es un fallo
 const LCP_MAX = 2500;
 // «index.html», «/index.html» o «entorno/» valen igual que «/» y «/entorno/»
@@ -46,9 +52,9 @@ for (const ruta of rutas) {
   const f = fichero(ruta);
   if (!fs.existsSync(f)) throw new Error(`No existe ${path.relative(RAIZ, f)} (¿falta node construir.mjs?)`);
   const html = fs.readFileSync(f, 'utf8');
-  if (ruta === '/') {
+  if (PORTADAS.includes(ruta)) {
     const estancias = [...html.matchAll(/<figure class="estancias__foto[^"]*"[^>]*><picture data-foto="([^"]+)"/g)].map((m) => m[1]);
-    if (!estancias.length) throw new Error('No encuentro las fotos de estancias en index.html');
+    if (!estancias.length) throw new Error(`No encuentro las fotos de estancias en ${path.relative(RAIZ, f)}`);
     vigiladas[ruta] = { portada: true, vigila: estancias, vale: [estancias[0]] };
   } else {
     const portadilla = /<figure class="portadilla__foto[^"]*"><picture data-foto="([^"]+)"/.exec(html);

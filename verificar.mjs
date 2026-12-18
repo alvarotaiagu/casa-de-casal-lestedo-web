@@ -1147,6 +1147,44 @@ for (const [w, h] of [[360, 640], [375, 667], [390, 844], [768, 1024]]) {
   await ctx.close();
 }
 {
+  /* La tabla «de un vistazo» de /tu-habitacion/ (auditoría del 2026-12-18; WCAG 2.1.1 y 1.4.10): el
+     título va fuera de la zona que se desplaza y se lee entero; la zona es una región con foco y con
+     nombre; por debajo de 600 px la tabla se apila (cada dato con la etiqueta de su columna) y no se
+     corta nada; en escritorio sigue siendo tabla. En castellano y en francés (las etiquetas más largas). */
+  const { ctx, page } = await nueva(MOVIL, { script: sinCookies });
+  const medir = () => page.evaluate(() => {
+    const tit = document.getElementById('tabla-habs-tit'), zona = document.querySelector('.tabla-envoltura'), tabla = zona.querySelector('table');
+    const z = zona.getBoundingClientRect();
+    const celdas = [...tabla.querySelectorAll('tbody td')];
+    return {
+      tituloFuera: !!tit && !zona.contains(tit) && tit.nextElementSibling === zona,
+      tituloEntero: tit.scrollWidth <= tit.clientWidth + 1 && tit.getBoundingClientRect().right <= innerWidth + 0.5,
+      region: zona.getAttribute('role') === 'region' && zona.tabIndex === 0 && zona.getAttribute('aria-labelledby') === tit.id && tabla.getAttribute('aria-labelledby') === tit.id,
+      sinCaption: !tabla.querySelector('caption'),
+      desborda: zona.scrollWidth - zona.clientWidth,
+      apilada: getComputedStyle(celdas[0]).display !== 'table-cell',
+      cortadas: celdas.filter((c) => { const r = c.getBoundingClientRect(); return r.width < 1 || r.left < z.left - 0.5 || r.right > z.right + 0.5; }).length,
+      etiquetas: celdas.slice(0, 3).map((c) => getComputedStyle(c, '::before').content),
+    };
+  });
+  for (const ruta of ['tu-habitacion/', 'fr/chambres/']) {
+    await page.goto(BASE + ruta);
+    await page.waitForLoadState('load');
+    await page.focus('.tabla-envoltura');
+    const foco = await page.evaluate(() => document.activeElement.classList.contains('tabla-envoltura'));
+    const m = await medir();
+    comprobar(m.tituloFuera && m.tituloEntero && m.sinCaption && m.region && foco, `/${ruta}, 390 px: el título de la tabla va fuera de la zona que se desplaza y se lee entero; la zona es una región con foco y con su nombre`, { ...m, foco });
+    comprobar(m.apilada && m.desborda <= 1 && m.cortadas === 0 && m.etiquetas.every((e) => /^"[^"]+"/.test(e)), `/${ruta}, 390 px: la tabla apilada, sin nada cortado ni que desplazar, y cada dato con la etiqueta de su columna`, m);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(BASE + 'tu-habitacion/');
+  await page.waitForLoadState('load');
+  const esc = await medir();
+  comprobar(!esc.apilada && esc.desborda <= 1 && esc.tituloFuera, '/tu-habitacion/, 1280 px: en escritorio sigue siendo tabla, sin desplazamiento', esc);
+  comprobar(page._errores.length === 0, '/tu-habitacion/ y /fr/chambres/: sin errores', page._errores);
+  await ctx.close();
+}
+{
   // la barra del navegador del móvil sube y baja: nada se rehace ni salta
   const { ctx, page } = await nueva(MOVIL, { movimiento: true, script: () => { try { localStorage.setItem('casal-cookies', 'si'); } catch (e) {} window.__refrescos = 0; addEventListener('DOMContentLoaded', () => { const t = setInterval(() => { if (window.ScrollTrigger) { ScrollTrigger.addEventListener('refresh', () => window.__refrescos++); clearInterval(t); } }, 20); }); } });
   await page.goto(BASE);
@@ -1552,7 +1590,6 @@ console.log('\n14. Contraste de lo nuevo');
     ['tu-habitacion/', '.cita', 'la cita de /tu-habitacion/'],
     ['pazo-de-ortigueira-v2/', '.cita', 'la cita de /pazo-de-ortigueira-v2/'],
     ['entorno/', '.pie', 'el pie con sus grupos'],
-    ['tus-rincones-favoritos/', '[data-pendiente]', 'el bloque pendiente de /tus-rincones-favoritos/'],
     // el menú del móvil solo se abre en el móvil: sus grupos y la franja del teléfono, abierto
     ['entorno/', '.menu-movil', 'el menú del móvil abierto, con sus grupos y la franja del teléfono', { menu: true }],
   ];
@@ -1712,6 +1749,41 @@ for (const pagina of ['entorno/', '']) {
   const cerrado = await page.evaluate(() => ({ clase: document.body.classList.contains('menu'), expandido: document.getElementById('menu-btn').getAttribute('aria-expanded'), oculto: document.getElementById('menu-movil').getAttribute('aria-hidden'), vis: getComputedStyle(document.getElementById('menu-movil')).visibility, foco: document.activeElement?.id || document.activeElement?.tagName }));
   comprobar(!cerrado.clase && cerrado.expandido === 'false' && cerrado.oculto === 'true' && cerrado.vis === 'hidden' && cerrado.foco === 'menu-btn', `CA-25 · ${nombre}: Escape cierra el menú y el foco vuelve al botón`, cerrado);
   comprobar(page._errores.length === 0, `CA-25 · ${nombre}: sin errores`, page._errores);
+  await ctx.close();
+}
+for (const [op, como] of [[MOVIL, 'móvil, 390 × 844'], [{ viewport: { width: 640, height: 400 }, deviceScaleFactor: 1 }, 'escritorio con zoom al 200 % (1280 × 800 → 640 × 400)']]) {
+  /* Auditoría del 2026-12-18 (WCAG 2.4.3 y 2.4.11): con el menú abierto, el tabulador da la vuelta
+     entera sin salir del menú ni de la cabecera que queda encima (el botón que lo cierra), y todo lo
+     que recibe el foco se ve, sin nada que lo tape. Lo de detrás lleva inert. Escape lo sigue cerrando. */
+  const { ctx, page } = await nueva(op, { script: sinCookies });
+  await page.goto(BASE + 'entorno/');
+  await page.waitForLoadState('load');
+  await page.focus('#menu-btn');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.body.classList.contains('menu') && getComputedStyle(document.getElementById('menu-movil')).opacity === '1', null, { timeout: 4000 }).catch(() => {});
+  const n = await page.evaluate(() => document.querySelectorAll('#menu-movil a, #menu-movil button, #cab a, #cab button').length);
+  const vistos = [];
+  for (let k = 0; k < n + 6; k++) {
+    await page.keyboard.press('Tab');
+    vistos.push(await page.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return { donde: 'body' };
+      const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const encima = cx >= 0 && cy >= 0 && cx <= innerWidth && cy <= innerHeight ? document.elementFromPoint(cx, cy) : null;
+      return {
+        donde: e.closest('#menu-movil') ? 'menú' : e.closest('#cab') ? 'cabecera' : 'detrás',
+        que: (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 40),
+        seVe: r.width > 0 && r.height > 0 && !!encima && (encima === e || e.contains(encima)),
+      };
+    }));
+  }
+  const malos = vistos.filter((v) => v.donde === 'detrás' || (v.donde !== 'body' && !v.seVe));
+  comprobar(malos.length === 0 && vistos.some((v) => v.donde === 'menú'), `menú abierto, ${como}: el tabulador no sale del menú ni de la cabecera y todo lo que enfoca se ve (${vistos.length} pulsaciones)`, malos.length ? malos : undefined);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.body.classList.contains('menu'), null, { timeout: 4000 }).catch(() => {});
+  const tras = await page.evaluate(() => ({ cerrado: !document.body.classList.contains('menu'), foco: document.activeElement && document.activeElement.id, inert: [...document.body.children].filter((x) => x.inert).length }));
+  comprobar(tras.cerrado && tras.foco === 'menu-btn' && tras.inert === 0, `menú, ${como}: Escape lo cierra, el foco vuelve al botón y no queda nada inert`, tras);
+  comprobar(page._errores.length === 0, `menú, ${como}: sin errores`, page._errores);
   await ctx.close();
 }
 

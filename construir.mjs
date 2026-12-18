@@ -124,10 +124,10 @@ import { ponerEnlaces, hrefsAMano } from './scripts/lib/enlaces.mjs';
 import { cargarSitios, ponerSitios, rellenarMinutos } from './scripts/lib/sitios.mjs';
 import { rellenarValores } from './scripts/lib/valores.mjs';
 import { nombresP28, pendientesDe, lineasPendientes } from './scripts/lib/pendientes.mjs';
-import { fotosDePagina, fotosRepetidas } from './scripts/lib/fotos-unicas.mjs';
 import { cargarDominio } from './scripts/lib/dominio.mjs';
 import { comprobarEscaparate, hacerSalida } from './scripts/lib/salida-dominio.mjs';
 import { condicionesDe, ponerCondiciones } from './scripts/lib/condiciones.mjs';
+import { fotosDePagina, fotosRepetidas } from './scripts/lib/fotos-unicas.mjs';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const FOTOS = new Map(JSON.parse(fs.readFileSync(path.join(RAIZ, 'img/fotos/fotos.json'), 'utf8')).map((f) => [f.nombre, f]));

@@ -42,7 +42,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
-<link rel="stylesheet" href="../../css/estilos.css?v=b3d4cb79">
+<link rel="stylesheet" href="../../css/estilos.css?v=129a270d">
 <link rel="icon" href="../../marca/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../../marca/apple-touch-icon.png">
 <link rel="manifest" href="../../manifest.json">
@@ -162,17 +162,20 @@
       </li>
     </ul>
 
+    <!-- el título va fuera de la zona que se desplaza (en el móvil se cortaba a media palabra). Por debajo de 600 px la tabla
+         se apila: cada fila, un bloque con la etiqueta de su columna (data-label). Los role explícitos mantienen la tabla
+         para los lectores de pantalla aunque el CSS cambie su display (Safari la quita con display: block) -->
+    <h3 class="tabla-habs__tit" id="tabla-habs-tit">Les chambres en un coup d’œil</h3>
     <div class="tabla-envoltura" tabindex="0" role="region" aria-labelledby="tabla-habs-tit">
-      <table class="tabla-habs">
-        <caption id="tabla-habs-tit">Les chambres en un coup d’œil</caption>
-        <thead><tr><th scope="col">Type</th><th scope="col">Étage</th><th scope="col">Lits</th><th scope="col">Son atout</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Classiques</th><td>Rez-de-chaussée</td><td>Double</td><td>Sans escaliers ; salle de bains adaptée</td></tr>
-          <tr><th scope="row">Confort</th><td>Premier</td><td>Double de 1,50 m</td><td>Vue sur la vallée de l’Ulla</td></tr>
-          <tr><th scope="row">La Torre</th><td>Premier</td><td>2 lits de 1,05 m (ou un de 2,10 m)</td><td>Balcon ; lit d’appoint</td></tr>
-          <tr><th scope="row">Avec terrasse</th><td>Premier</td><td>Double</td><td>Terrasse privée de 12 m²</td></tr>
-          <tr><th scope="row">Pico Sacro</th><td>Premier</td><td>2 lits doubles</td><td>Familiale, 2 + 2</td></tr>
-          <tr><th scope="row">Casa Pequena</th><td>À part</td><td>Double de 1,60 × 2,00 m</td><td>Cuisine et jardin privés</td></tr>
+      <table class="tabla-habs" role="table" aria-labelledby="tabla-habs-tit">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Type</th><th scope="col" role="columnheader">Étage</th><th scope="col" role="columnheader">Lits</th><th scope="col" role="columnheader">Son atout</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th scope="row" role="rowheader">Classiques</th><td role="cell" data-label="Étage">Rez-de-chaussée</td><td role="cell" data-label="Lits">Double</td><td role="cell" data-label="Son atout">Sans escaliers ; salle de bains adaptée</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Confort</th><td role="cell" data-label="Étage">Premier</td><td role="cell" data-label="Lits">Double de 1,50 m</td><td role="cell" data-label="Son atout">Vue sur la vallée de l’Ulla</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">La Torre</th><td role="cell" data-label="Étage">Premier</td><td role="cell" data-label="Lits">2 lits de 1,05 m (ou un de 2,10 m)</td><td role="cell" data-label="Son atout">Balcon ; lit d’appoint</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Avec terrasse</th><td role="cell" data-label="Étage">Premier</td><td role="cell" data-label="Lits">Double</td><td role="cell" data-label="Son atout">Terrasse privée de 12 m²</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Pico Sacro</th><td role="cell" data-label="Étage">Premier</td><td role="cell" data-label="Lits">2 lits doubles</td><td role="cell" data-label="Son atout">Familiale, 2 + 2</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Casa Pequena</th><td role="cell" data-label="Étage">À part</td><td role="cell" data-label="Lits">Double de 1,60 × 2,00 m</td><td role="cell" data-label="Son atout">Cuisine et jardin privés</td></tr>
         </tbody>
       </table>
     </div>

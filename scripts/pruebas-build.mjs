@@ -879,12 +879,18 @@ test('CA-13 · /tu-habitacion/ tiene las cinco fichas, sin precio, y cada «Ver 
     assert.doesNotMatch(li, /tipo__desde|€/, `${tipo}: sin precio (003 §3.7)`);
   }
   // la tabla sale siempre (no depende de la densidad sobria), sin columna «Desde» (003 §3.7)
-  assert.match(html, /<table class="tabla-habs">\s*<caption[^>]*>Las habitaciones, de un vistazo<\/caption>/);
+  // el título va fuera de la zona que se desplaza, y la tabla y la zona lo usan de nombre (auditoría 2026-12-18)
+  assert.match(html, /<h3 class="tabla-habs__tit" id="tabla-habs-tit">Las habitaciones, de un vistazo<\/h3>\s*<div class="tabla-envoltura"[^>]*>\s*<table class="tabla-habs" role="table" aria-labelledby="tabla-habs-tit">/);
+  assert.doesNotMatch(html, /<caption/, "sin caption: el título está fuera");
   assert.doesNotMatch(html, /solo-sobria/);
-  const tabla = (/<table class="tabla-habs">[\s\S]*?<\/table>/.exec(html) || [''])[0];
-  assert.deepEqual([...((/<thead>([\s\S]*?)<\/thead>/.exec(tabla) || ['', ''])[1]).matchAll(/<th\b[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]), ['Tipo', 'Planta', 'Camas', 'Lo suyo']);
+  const tabla = (/<table class="tabla-habs"[^>]*>[\s\S]*?<\/table>/.exec(html) || [''])[0];
+  assert.deepEqual([...((/<thead\b[^>]*>([\s\S]*?)<\/thead>/.exec(tabla) || ['', ''])[1]).matchAll(/<th\b[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]), ['Tipo', 'Planta', 'Camas', 'Lo suyo']);
   // cada fila, con tantas celdas como columnas
-  for (const [fila] of tabla.matchAll(/<tr>(?:(?!<\/tr>)[\s\S])*<\/tr>/g)) assert.equal((fila.match(/<t[hd]\b/g) || []).length, 4, fila);
+  const filas = [...tabla.matchAll(/<tr\b[^>]*>(?:(?!<\/tr>)[\s\S])*<\/tr>/g)].map((m) => m[0]);
+  assert.equal(filas.length, 7, "la cabecera y seis filas");
+  for (const fila of filas) assert.equal((fila.match(/<t[hd]\b/g) || []).length, 4, fila);
+  // en el móvil la tabla se apila: cada celda lleva la etiqueta de su columna
+  for (const fila of filas.slice(1)) assert.deepEqual([...fila.matchAll(/<td\b[^>]*\bdata-label="([^"]+)"/g)].map((m) => m[1]), ["Planta", "Camas", "Lo suyo"], fila);
   assert.doesNotMatch(tabla, /€|Consultar/, 'la tabla sin precios');
   // «Cada habitación, una leyenda» con las fotos de los nombres
   assert.match(html, /<h2>Cada habitación, una leyenda<\/h2>/);
@@ -2758,7 +2764,7 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
     }
     const hab = leer('tu-habitacion/index.html');
     assert.doesNotMatch(hab, /class="tipo__desde"/, '/tu-habitacion/ sin .tipo__desde');
-    const tabla = (/<table class="tabla-habs">[\s\S]*?<\/table>/.exec(hab) || [''])[0];
+    const tabla = (/<table class="tabla-habs"[^>]*>[\s\S]*?<\/table>/.exec(hab) || [''])[0];
     assert.ok(tabla, '/tu-habitacion/: la tabla sigue');
     assert.doesNotMatch(tabla, /<th\b[^>]*>Desde<\/th>/, 'la tabla sin columna «Desde»');
     assert.doesNotMatch(leer('index.html'), /class="seccion__precio"/, 'el panel sin .seccion__precio');
@@ -3077,6 +3083,49 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
   });
 }
 
+/* P-49 (revisión de accesibilidad antes de publicar). */
+{
+  // todas las páginas construidas, en los tres idiomas (las .html fuera de las carpetas de fuentes y datos)
+  const FUERA = new Set(['.git', 'node_modules', 'pruebas', 'specs', 'scripts', 'parciales', 'paginas', 'img', 'marca', 'js', 'css', 'datos', 'traducciones']);
+  const construidas = [];
+  const andar = (d) => {
+    for (const f of fs.readdirSync(path.join(RAIZ, d), { withFileTypes: true })) {
+      if (FUERA.has(f.name)) continue;
+      const rel = d ? `${d}/${f.name}` : f.name;
+      if (f.isDirectory()) andar(rel);
+      else if (f.name.endsWith('.html') && !f.name.endsWith('.src.html')) construidas.push(rel);
+    }
+  };
+  andar('');
+
+  test('P-49 · cada enlace que abre otra pestaña lo dice dentro del propio enlace (lo oye quien recorre los enlaces), en los tres idiomas', () => {
+    assert.ok(construidas.length > 80, `solo ${construidas.length} páginas construidas`);
+    const malos = [];
+    for (const rel of construidas) {
+      for (const m of leer(rel).matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+        if (/\btarget="_blank"/.test(m[1]) && !/<span class="vh">[^<]+<\/span>\s*$/.test(m[2])) malos.push(`${rel}: ${m[0].slice(0, 120)}`);
+      }
+    }
+    assert.deepEqual(malos, []);
+  });
+
+  test('P-49 · la tabla de /tu-habitacion/ se desplaza con el teclado: región con foco y con nombre (el título, fuera de la zona que se desplaza)', () => {
+    const conTabla = construidas.filter((r) => /<div class="tabla-envoltura"/.test(leer(r)));
+    assert.ok(conTabla.length >= 3, 'la tabla, en castellano, inglés y francés');
+    for (const rel of conTabla) {
+      const html = leer(rel);
+      const div = /<div class="tabla-envoltura"([^>]*)>/.exec(html)[1];
+      assert.match(div, /\btabindex="0"/, `${rel}: tabindex="0"`);
+      assert.match(div, /\brole="region"/, `${rel}: role="region"`);
+      const id = (/\baria-labelledby="([^"]+)"/.exec(div) || [])[1];
+      assert.ok(id && new RegExp(`<h3 class="tabla-habs__tit" id="${id}">[^<]+</h3>\\s*<div class="tabla-envoltura"`).test(html), `${rel}: aria-labelledby a su título, justo antes y fuera de la zona`);
+      // las etiquetas de la tabla apilada, traducidas (las mismas que las cabeceras de columna)
+      const cab = [...((/<thead\b[^>]*>([\s\S]*?)<\/thead>/.exec(html) || ['', ''])[1]).matchAll(/<th\b[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]).slice(1);
+      const etiquetas = new Set([...html.matchAll(/\bdata-label="([^"]+)"/g)].map((m) => m[1]));
+      assert.deepEqual([...etiquetas], cab, `${rel}: data-label = cabeceras de columna`);
+    }
+  });
+}
 /* ==================================================================
    D-029 · Ninguna foto se repite en la web (Patricia, 10-12-2026)
    ==================================================================

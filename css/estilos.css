@@ -467,11 +467,25 @@ html.densidad-sobria #sp-foto { clip-path: none; }
 .pequena__txt .btn { justify-self: start; }
 @media (max-width: 899px) { .pequena { grid-template-columns: 1fr; } }
 
-.tabla-envoltura { margin-top: 60px; overflow-x: auto; }
+/* el título, fuera de la zona que se desplaza: en el móvil se cortaba a media palabra (auditoría 2026-12-18) */
+.tabla-habs__tit { margin: 60px 0 14px; font: 400 2rem/1.1 var(--letra-tit); }
+.tabla-envoltura { overflow-x: auto; }
 .tabla-habs { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .95rem; }
-.tabla-habs caption { text-align: left; font: 400 2rem/1.1 var(--letra-tit); margin-bottom: 14px; }
 .tabla-habs th, .tabla-habs td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--linea-clara); }
 .tabla-habs thead th { font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--oro-claro); }
+/* por debajo de 600 px, apilada: cada habitación es un bloque y cada dato lleva delante la etiqueta de su
+   columna (data-label), así no queda nada que se corte ni que haya que desplazar. Las cabeceras siguen
+   para los lectores de pantalla (ocultas a la vista) y la etiqueta pintada no se lee dos veces (content … / "") */
+@media (max-width: 599px) {
+  .tabla-habs { min-width: 0; }
+  .tabla-habs, .tabla-habs tbody, .tabla-habs tr, .tabla-habs th, .tabla-habs td { display: block; }
+  .tabla-habs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tabla-habs tbody tr { padding: 16px 0; border-bottom: 1px solid var(--linea-clara); }
+  .tabla-habs tbody th, .tabla-habs tbody td { padding: 0; border: 0; }
+  .tabla-habs tbody th { margin-bottom: 8px; font: 400 1.4rem/1.15 var(--letra-tit); }
+  .tabla-habs tbody td { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; padding: 3px 0; }
+  .tabla-habs tbody td::before { content: attr(data-label); content: attr(data-label) / ""; padding-top: .25em; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--oro-claro); }
+}
 
 /* ============ 4. la finca y la mesa ============ */
 .finca { padding: clamp(80px, 10vw, 150px) 0; }

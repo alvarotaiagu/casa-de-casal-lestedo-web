@@ -42,7 +42,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
-<link rel="stylesheet" href="../../css/estilos.css?v=b3d4cb79">
+<link rel="stylesheet" href="../../css/estilos.css?v=129a270d">
 <link rel="icon" href="../../marca/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../../marca/apple-touch-icon.png">
 <link rel="manifest" href="../../manifest.json">
@@ -162,17 +162,20 @@
       </li>
     </ul>
 
+    <!-- el título va fuera de la zona que se desplaza (en el móvil se cortaba a media palabra). Por debajo de 600 px la tabla
+         se apila: cada fila, un bloque con la etiqueta de su columna (data-label). Los role explícitos mantienen la tabla
+         para los lectores de pantalla aunque el CSS cambie su display (Safari la quita con display: block) -->
+    <h3 class="tabla-habs__tit" id="tabla-habs-tit">The rooms at a glance</h3>
     <div class="tabla-envoltura" tabindex="0" role="region" aria-labelledby="tabla-habs-tit">
-      <table class="tabla-habs">
-        <caption id="tabla-habs-tit">The rooms at a glance</caption>
-        <thead><tr><th scope="col">Type</th><th scope="col">Floor</th><th scope="col">Beds</th><th scope="col">What’s special</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Classic</th><td>Ground</td><td>Double</td><td>No stairs; adapted bathroom</td></tr>
-          <tr><th scope="row">Comfort</th><td>First</td><td>150 cm double</td><td>Views of the Ulla valley</td></tr>
-          <tr><th scope="row">La Torre</th><td>First</td><td>Two 105 cm beds (or one 210 cm)</td><td>Balcony; extra bed</td></tr>
-          <tr><th scope="row">With terrace</th><td>First</td><td>Double</td><td>12 m² private terrace</td></tr>
-          <tr><th scope="row">Pico Sacro</th><td>First</td><td>2 doubles</td><td>Family, 2 + 2</td></tr>
-          <tr><th scope="row">Casa Pequena</th><td>Separate</td><td>160 × 200 cm double</td><td>Own kitchen and garden</td></tr>
+      <table class="tabla-habs" role="table" aria-labelledby="tabla-habs-tit">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Type</th><th scope="col" role="columnheader">Floor</th><th scope="col" role="columnheader">Beds</th><th scope="col" role="columnheader">What’s special</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th scope="row" role="rowheader">Classic</th><td role="cell" data-label="Floor">Ground</td><td role="cell" data-label="Beds">Double</td><td role="cell" data-label="What’s special">No stairs; adapted bathroom</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Comfort</th><td role="cell" data-label="Floor">First</td><td role="cell" data-label="Beds">150 cm double</td><td role="cell" data-label="What’s special">Views of the Ulla valley</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">La Torre</th><td role="cell" data-label="Floor">First</td><td role="cell" data-label="Beds">Two 105 cm beds (or one 210 cm)</td><td role="cell" data-label="What’s special">Balcony; extra bed</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">With terrace</th><td role="cell" data-label="Floor">First</td><td role="cell" data-label="Beds">Double</td><td role="cell" data-label="What’s special">12 m² private terrace</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Pico Sacro</th><td role="cell" data-label="Floor">First</td><td role="cell" data-label="Beds">2 doubles</td><td role="cell" data-label="What’s special">Family, 2 + 2</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Casa Pequena</th><td role="cell" data-label="Floor">Separate</td><td role="cell" data-label="Beds">160 × 200 cm double</td><td role="cell" data-label="What’s special">Own kitchen and garden</td></tr>
         </tbody>
       </table>
     </div>

@@ -252,7 +252,7 @@ function leerSinContexto(html) {
 
 export const EN_LINEA = new Set(['a', 'em', 'strong', 'b', 'i', 'span', 'small', 'abbr', 'time', 'q', 'sup', 'sub', 'code', 'tspan']);
 const SIN_TEXTO = new Set(['br', 'wbr', 'img', 'picture', 'svg']);
-const ATRIBUTOS = ['alt', 'aria-label', 'aria-roledescription', 'title', 'placeholder'];
+const ATRIBUTOS = ['alt', 'aria-label', 'aria-roledescription', 'title', 'placeholder', 'data-label'];   // data-label: la etiqueta de cada celda de la tabla apilada de /tu-habitacion/ en el móvil
 const METAS = new Set(['description', 'og:title', 'og:description']);
 
 const RE_HUECO = /\{\{[^{}]*\}\}/g;

@@ -42,7 +42,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
-<link rel="stylesheet" href="../css/estilos.css?v=b3d4cb79">
+<link rel="stylesheet" href="../css/estilos.css?v=129a270d">
 <link rel="icon" href="../marca/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../marca/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.json">
@@ -175,17 +175,20 @@
       </li>
     </ul>
 
+    <!-- el título va fuera de la zona que se desplaza (en el móvil se cortaba a media palabra). Por debajo de 600 px la tabla
+         se apila: cada fila, un bloque con la etiqueta de su columna (data-label). Los role explícitos mantienen la tabla
+         para los lectores de pantalla aunque el CSS cambie su display (Safari la quita con display: block) -->
+    <h3 class="tabla-habs__tit" id="tabla-habs-tit">Las habitaciones, de un vistazo</h3>
     <div class="tabla-envoltura" tabindex="0" role="region" aria-labelledby="tabla-habs-tit">
-      <table class="tabla-habs">
-        <caption id="tabla-habs-tit">Las habitaciones, de un vistazo</caption>
-        <thead><tr><th scope="col">Tipo</th><th scope="col">Planta</th><th scope="col">Camas</th><th scope="col">Lo suyo</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Clásicas</th><td>Baja</td><td>Doble</td><td>Sin escaleras; baño adaptado</td></tr>
-          <tr><th scope="row">Confort</th><td>Primera</td><td>Doble de 1,50 m</td><td>Vistas al valle del Ulla</td></tr>
-          <tr><th scope="row">La Torre</th><td>Primera</td><td>2 camas de 1,05 m (o una de 2,10 m)</td><td>Balcón; supletoria</td></tr>
-          <tr><th scope="row">Con terraza</th><td>Primera</td><td>Doble</td><td>Terraza privada de 12 m²</td></tr>
-          <tr><th scope="row">Pico Sacro</th><td>Primera</td><td>2 de matrimonio</td><td>Familiar, 2 + 2</td></tr>
-          <tr><th scope="row">Casa Pequena</th><td>Aparte</td><td>Doble de 1,60 × 2,00 m</td><td>Cocina y jardín propios</td></tr>
+      <table class="tabla-habs" role="table" aria-labelledby="tabla-habs-tit">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Tipo</th><th scope="col" role="columnheader">Planta</th><th scope="col" role="columnheader">Camas</th><th scope="col" role="columnheader">Lo suyo</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th scope="row" role="rowheader">Clásicas</th><td role="cell" data-label="Planta">Baja</td><td role="cell" data-label="Camas">Doble</td><td role="cell" data-label="Lo suyo">Sin escaleras; baño adaptado</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Confort</th><td role="cell" data-label="Planta">Primera</td><td role="cell" data-label="Camas">Doble de 1,50 m</td><td role="cell" data-label="Lo suyo">Vistas al valle del Ulla</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">La Torre</th><td role="cell" data-label="Planta">Primera</td><td role="cell" data-label="Camas">2 camas de 1,05 m (o una de 2,10 m)</td><td role="cell" data-label="Lo suyo">Balcón; supletoria</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Con terraza</th><td role="cell" data-label="Planta">Primera</td><td role="cell" data-label="Camas">Doble</td><td role="cell" data-label="Lo suyo">Terraza privada de 12 m²</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Pico Sacro</th><td role="cell" data-label="Planta">Primera</td><td role="cell" data-label="Camas">2 de matrimonio</td><td role="cell" data-label="Lo suyo">Familiar, 2 + 2</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Casa Pequena</th><td role="cell" data-label="Planta">Aparte</td><td role="cell" data-label="Camas">Doble de 1,60 × 2,00 m</td><td role="cell" data-label="Lo suyo">Cocina y jardín propios</td></tr>
         </tbody>
       </table>
     </div>

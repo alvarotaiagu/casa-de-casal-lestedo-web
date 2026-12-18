@@ -897,9 +897,9 @@ console.log('\n5. Meses y calendario de reservas');
   // CA-8: un mes fuera de la ventana (julio ya es de 2027) lo dice y el calendario no se mueve
   // el aviso sale justo debajo de los botones (visible), no solo al pie del calendario, que puede quedar fuera de la pantalla
   const jul = await botonMes(page, 6);
-  const avJul = await page.evaluate(() => { const p = document.getElementById('anyo-aviso'), b = document.getElementById('anyo-meses'); const r = p && p.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { txt: p && p.textContent, visible: !!p && !p.hidden && r.height > 0, justoDebajo: !!p && r.top >= rb.bottom - 1 && r.top - rb.bottom < 40 }; });
+  const avJul = await page.evaluate(() => { const p = document.getElementById('anyo-aviso'), b = document.getElementById('anyo-meses'); const r = p && p.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { txt: p && p.textContent, visible: !!p && r.height > 0, justoDebajo: !!p && r.top >= rb.bottom - 1 && r.top - rb.bottom < 40 }; });
   comprobar(avJul.visible && avJul.justoDebajo && /Las fechas de 2027 se abren a reserva el 1 de enero/.test(avJul.txt) && jul.tit[0] === 'Diciembre de 2026', '003 CA-8 · «Jul» (de 2027, fuera de la ventana) enseña el aviso «Las fechas de 2027 se abren…» justo debajo de los botones y el calendario se queda en diciembre', { ...avJul, tit: jul.tit });
-  const avDic = await botonMes(page, 11).then(() => page.evaluate(() => document.getElementById('anyo-aviso').hidden));
+  const avDic = await botonMes(page, 11).then(() => page.evaluate(() => document.getElementById('anyo-aviso').textContent === ''));
   comprobar(avDic, '003 CA-8 · pulsar «Dic» después quita el aviso', avDic);
   await pulsar(page, '2026-12-10');
   comprobar((await MOTOR(page)).ini === '2026-12-10', '003 CA-2 · un día de diciembre de 2026 se elige como llegada');

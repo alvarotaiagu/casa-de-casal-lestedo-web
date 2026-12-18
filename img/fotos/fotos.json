@@ -1084,8 +1084,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "00ae15752f61",
-  "vista": "56ed52b546d766c767c3369fb698721f36b12d216d7574e32cf41f756fe5a587",
-  "p28": true
+  "vista": "56ed52b546d766c767c3369fb698721f36b12d216d7574e32cf41f756fe5a587"
  },
  {
   "nombre": "molinos-canal",
@@ -1100,8 +1099,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "4f118bd56415",
-  "vista": "598f1a4b934fa75d8c1ee8762236026dd06d610965494df98b9c951f8c377973",
-  "p28": true
+  "vista": "598f1a4b934fa75d8c1ee8762236026dd06d610965494df98b9c951f8c377973"
  },
  {
   "nombre": "molinos-sendero",
@@ -1116,8 +1114,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "2e1dc2028406",
-  "vista": "c4ca66ca645a646c63486aaa2a2164b36ed2e61ea59464ac0cb8bb4ebe4e9e8d",
-  "p28": true
+  "vista": "c4ca66ca645a646c63486aaa2a2164b36ed2e61ea59464ac0cb8bb4ebe4e9e8d"
  },
  {
   "nombre": "toxa-fervenza",
@@ -1132,8 +1129,7 @@
   "ancho_origen": 1080,
   "alto_origen": 760,
   "huella": "9ac83c8cb0f0",
-  "vista": "15cb92cb4a77635e6cbe397b19ab8d9f0ddc1d9935973d946d8d6589318d7d8d",
-  "p28": true
+  "vista": "15cb92cb4a77635e6cbe397b19ab8d9f0ddc1d9935973d946d8d6589318d7d8d"
  },
  {
   "nombre": "toxa-picnic",
@@ -1148,8 +1144,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "458c35091d98",
-  "vista": "c266727691f687db0333c1fb607b39311933511bf133a71da87c939f061b216e",
-  "p28": true
+  "vista": "c266727691f687db0333c1fb607b39311933511bf133a71da87c939f061b216e"
  },
  {
   "nombre": "toxa-sendero",
@@ -1164,8 +1159,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "b353daa509e8",
-  "vista": "c49d81cb625f171617179613cf3f6e4e2cf68c5f436d84d682592ccc58eed04d",
-  "p28": true
+  "vista": "c49d81cb625f171617179613cf3f6e4e2cf68c5f436d84d682592ccc58eed04d"
  },
  {
   "nombre": "oca-estanques",
@@ -1180,8 +1174,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "945a5bb88bbc",
-  "vista": "0202000104031007a10fe02fc19f219e829e160c4ee419fe71dae01dc00f8107",
-  "p28": true
+  "vista": "0202000104031007a10fe02fc19f219e829e160c4ee419fe71dae01dc00f8107"
  },
  {
   "nombre": "oca-capilla",
@@ -1196,8 +1189,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "4248dc1d547c",
-  "vista": "bb3b3ff7f7bdfb9cfa7adb741b3b5837cc2eda8c8c80a5a8cdb8c21ee00356b0",
-  "p28": true
+  "vista": "bb3b3ff7f7bdfb9cfa7adb741b3b5837cc2eda8c8c80a5a8cdb8c21ee00356b0"
  },
  {
   "nombre": "oca-laberinto",
@@ -1212,8 +1204,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "3766815f4921",
-  "vista": "a5a44980b6f1260f6700413099231a1c00f78045608688995cda630f23571b19",
-  "p28": true
+  "vista": "a5a44980b6f1260f6700413099231a1c00f78045608688995cda630f23571b19"
  },
  {
   "nombre": "ortigueira-cascadas",
@@ -1228,8 +1219,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "5321919a6381",
-  "vista": "9eef00fe026d0e7c38f81977d9344e59e7373db78966c268e3d87048c86e6cc9",
-  "p28": true
+  "vista": "9eef00fe026d0e7c38f81977d9344e59e7373db78966c268e3d87048c86e6cc9"
  },
  {
   "nombre": "ortigueira-olivos",
@@ -1244,8 +1234,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "77f4b37b9651",
-  "vista": "464e4c1a98f29473ce69cb65b34d27492d9624a608ce184f9435c198c38e90b7",
-  "p28": true
+  "vista": "464e4c1a98f29473ce69cb65b34d27492d9624a608ce184f9435c198c38e90b7"
  },
  {
   "nombre": "ortigueira-molino",
@@ -1260,8 +1249,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "4fc24414a34c",
-  "vista": "e66f161f843686e682c6c1cfc0cfc3f3453061a321d3b8999a180a9d8a919985",
-  "p28": true
+  "vista": "e66f161f843686e682c6c1cfc0cfc3f3453061a321d3b8999a180a9d8a919985"
  },
  {
   "nombre": "carboeiro-fachada",
@@ -1276,8 +1264,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "2c239c2a5802",
-  "vista": "063f031f20cf9b2e330cb95cf94c33cc31d4b5e4f6eb13739b1f9b3a2f98f71b",
-  "p28": true
+  "vista": "063f031f20cf9b2e330cb95cf94c33cc31d4b5e4f6eb13739b1f9b3a2f98f71b"
  },
  {
   "nombre": "carboeiro-nave",
@@ -1292,8 +1279,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "ae2c8f0e22d5",
-  "vista": "7c6579257d216cec6d4c6ccc4cdd66d966d966d964dd64dd255ce4cec2bf03ff",
-  "p28": true
+  "vista": "7c6579257d216cec6d4c6ccc4cdd66d966d966d964dd64dd255ce4cec2bf03ff"
  },
  {
   "nombre": "carboeiro-senda",
@@ -1308,8 +1294,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "e361a6258678",
-  "vista": "76e6d5fd74f53291179c368d64af69a563c53a456c2c6e2c6b872985f2a0fbb0",
-  "p28": true
+  "vista": "76e6d5fd74f53291179c368d64af69a563c53a456c2c6e2c6b872985f2a0fbb0"
  },
  {
   "nombre": "ponte-demo",
@@ -1325,8 +1310,7 @@
   "ancho_origen": 1614,
   "alto_origen": 1080,
   "huella": "9f51c840a994",
-  "vista": "02dd01d943f841fb09f103f424b821b542c7c6efa7e6a5e667e6b366a5978dc7",
-  "p28": true
+  "vista": "02dd01d943f841fb09f103f424b821b542c7c6efa7e6a5e667e6b366a5978dc7"
  },
  {
   "nombre": "pico-capilla-cima",
@@ -1341,8 +1325,7 @@
   "ancho_origen": 1080,
   "alto_origen": 1080,
   "huella": "d7a1134ff596",
-  "vista": "fd7dfff4fdf07ec10f43a36be19ea0669c719ce159e9818b4c3bd91c4c8f19c7",
-  "p28": true
+  "vista": "fd7dfff4fdf07ec10f43a36be19ea0669c719ce159e9818b4c3bd91c4c8f19c7"
  },
  {
   "nombre": "casa-horreo",
@@ -1372,8 +1355,7 @@
   "ancho_origen": 1620,
   "alto_origen": 1080,
   "huella": "4f44d0e9d6eb",
-  "vista": "a38fa3aca38d3383a3f743a2d5b00cb1559155b125302f323e663343e2504a52",
-  "p28": true
+  "vista": "a38fa3aca38d3383a3f743a2d5b00cb1559155b125302f323e663343e2504a52"
  },
  {
   "nombre": "via-sendero",
@@ -1389,8 +1371,7 @@
   "ancho_origen": 1620,
   "alto_origen": 1080,
   "huella": "1a49e7c004dc",
-  "vista": "00de28ca31e431f501db437983fd10fe99fa4d79697968f9a4f9c1f161fa03dc",
-  "p28": true
+  "vista": "00de28ca31e431f501db437983fd10fe99fa4d79697968f9a4f9c1f161fa03dc"
  },
  {
   "nombre": "desayuno-terraza",

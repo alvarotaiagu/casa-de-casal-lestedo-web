@@ -253,13 +253,13 @@ test('§3.1.4 · las fotos llevan la raíz de su página y CSS y JS llevan ?v= t
   }
 });
 
-test('§3.1.6 · el menú tiene los seis enlaces y Reservar, en orden, con aria-current según la página', () => {
+test('§3.1.6 · el menú tiene los siete enlaces (con «Experiencias», Patricia, PR #100) y Reservar, en orden, con aria-current según la página', () => {
   const enlaces = (html, sel) => {
     const nav = new RegExp(`${sel}[\\s\\S]*?</nav>`).exec(html)[0];
     return [...nav.matchAll(/<a href="([^"]*)"( aria-current="page")?>([^<]*)<\/a>/g)].map((m) => [m[1], m[3], !!m[2]]);
   };
   const portada = leer('index.html');
-  const esperado = [['#casa', 'La casa'], ['./tu-habitacion/', 'Habitaciones'], ['#finca', 'La finca'], ['./pico-sacro-v2/', 'El Pico'], ['./entorno/', 'Entorno'], ['#llegar', 'Cómo llegar']];
+  const esperado = [['#casa', 'La casa'], ['./tu-habitacion/', 'Habitaciones'], ['#finca', 'La finca'], ['./pico-sacro-v2/', 'El Pico'], ['./entorno/', 'Entorno'], ['./experiencias/', 'Experiencias'], ['#llegar', 'Cómo llegar']];
   assert.deepEqual(enlaces(portada, '<nav class="cab__nav"'), esperado.map(([h, t]) => [h, t, false]));
   assert.deepEqual(enlaces(portada, '<div class="menu-movil"'), [...esperado, ['#reserva', 'Reservar']].map(([h, t]) => [h, t, false]));
   assert.match(portada, /<a class="btn btn--oro cab__cta" href="#reserva">Reservar<\/a>/);
@@ -1945,7 +1945,8 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
   // §3.4: portadilla y como máximo otras cuatro fotos (sitios: otras dos), en diferido
   for (const slug of NUEVAS) {
     // C-37: /tus-rincones-favoritos/ lleva además las dos fotos de las terrazas nuevas (P-04)
-    const tope = SITIOS.includes(slug) ? 2 : slug === 'tus-rincones-favoritos' ? 6 : 4;
+    // /experiencias/: tres fotos por visita (Pepe Albela y Nordés) y dos del kayak, de Patricia (2026-12-10 y 14)
+    const tope = SITIOS.includes(slug) ? 2 : slug === 'tus-rincones-favoritos' ? 6 : slug === 'experiencias' ? 8 : 4;
     porPagina(slug)(`§3.4 · ${slug} · fotos: la portadilla y como mucho ${tope} más, en diferido (sin contar «Sigue leyendo»)`, () => {
       const html = htmlDe(slug);
       const fotos = fotosDe(html);
@@ -2072,8 +2073,12 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       }
     }
   });
-  test('CA-6 · la cabecera de escritorio es idéntica a la de la 001 (salvo {{raiz}}, aria-current y el selector de idioma) (con la 004)', () => {
-    const ref = normalizar(RE_CABECERA.exec(deGit('index.html'))[0]);
+  test('CA-6 · la cabecera de escritorio es idéntica a la de la 001 (salvo {{raiz}}, aria-current, el selector de idioma y «Experiencias») (con la 004)', () => {
+    // «Experiencias» entra en el menú de arriba detrás de «Entorno» (Patricia, PR #100)
+    const ENTORNO = '      <a href="{raiz}entorno/">Entorno</a>\n';
+    const ref001 = normalizar(RE_CABECERA.exec(deGit('index.html'))[0]);
+    assert.ok(ref001.includes(ENTORNO), 'la cabecera de la 001 tiene «Entorno»');
+    const ref = ref001.replace(ENTORNO, ENTORNO + '      <a href="{raiz}experiencias/">Experiencias</a>\n');
     // con la 004 (§3.5): el selector de idioma va detrás de «Reservar» si hay otro idioma activo
     const sinSelector = (s) => s.replace(/\n[ \t]*<nav class="idiomas"[\s\S]*?<\/nav>(?=\n)/, '');
     for (const rel of paginasGeneradas().filter((r) => r !== '404.html')) {

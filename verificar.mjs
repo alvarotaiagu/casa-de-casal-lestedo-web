@@ -317,6 +317,9 @@ const SALTAR_EN_PUBLICAR = new Map([
   // C-66.1 (a), 2026-12-07: «Arreglos de la revisión» (T13) toca README.md y
   // tasks.md, y no empieza por «docs:».
   ['f01189545bf1b0263fc3d41cf7f1b1feeeb4ecb2', 'C-66.1 (a): solo README.md y tasks.md: nunca al escaparate'],
+  // C-75 (a), 2026-12-18: «la construcción falla si una foto sale dos veces»
+  // (D-029) toca construir.mjs y las fotos, y siete líneas de README.md.
+  ['5dc9f6107295c744598a4363b292514caca76387', 'C-75 (a): código ya en el escaparate; README.md, nunca'],
 ]);
 /* Spec 005 §3.7: los ficheros de credenciales de los clientes de SFTP y FTP
    (los del .gitignore), en cualquier carpeta. Nunca van en git. */

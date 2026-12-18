@@ -59,6 +59,8 @@
   "<a1>La casa</a1> <a2>Habitaciones</a2> <a3>La finca</a3> <a4>El Pico</a4> <a5>Entorno</a5> <a6>Experiencias</a6> <a7>Cómo llegar</a7>": "<a1>La maison</a1> <a2>Chambres</a2> <a3>Le domaine</a3> <a4>Le Pico</a4> <a5>Alentours</a5> <a6>Expériences</a6> <a7>Accès</a7>",
   "<a1>Reservar</a1>": "<a1>Réserver</a1>",
   "Idioma": "Langue",
+  "Idioma, en el menú": "Langue, dans le menu",
+  "Idioma, en el pie": "Langue, dans le pied de page",
   "<span1>Menú</span1><i1/><i2/>": "<span1>Menu</span1><i1/><i2/>",
   "<a1>La casa</a1> <a2>Habitaciones</a2> <a3>La finca</a3> <a4>El Pico</a4> <a5>Entorno</a5> <a6>Experiencias</a6> <a7>Cómo llegar</a7> <a8>Reservar</a8>": "<a1>La maison</a1> <a2>Chambres</a2> <a3>Le domaine</a3> <a4>Le Pico</a4> <a5>Alentours</a5> <a6>Expériences</a6> <a7>Accès</a7> <a8>Réserver</a8>",
   "La casa": "La maison",

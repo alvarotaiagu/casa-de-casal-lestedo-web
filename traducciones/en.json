@@ -60,6 +60,8 @@
   "<a1>La casa</a1> <a2>Habitaciones</a2> <a3>La finca</a3> <a4>El Pico</a4> <a5>Entorno</a5> <a6>Experiencias</a6> <a7>Cómo llegar</a7>": "<a1>The house</a1> <a2>Rooms</a2> <a3>The estate</a3> <a4>Pico Sacro</a4> <a5>Surroundings</a5> <a6>Experiences</a6> <a7>Getting here</a7>",
   "<a1>Reservar</a1>": "<a1>Book</a1>",
   "Idioma": "Language",
+  "Idioma, en el menú": "Language, in the menu",
+  "Idioma, en el pie": "Language, in the footer",
   "<span1>Menú</span1><i1/><i2/>": "<span1>Menu</span1><i1/><i2/>",
   "<a1>La casa</a1> <a2>Habitaciones</a2> <a3>La finca</a3> <a4>El Pico</a4> <a5>Entorno</a5> <a6>Experiencias</a6> <a7>Cómo llegar</a7> <a8>Reservar</a8>": "<a1>The house</a1> <a2>Rooms</a2> <a3>The estate</a3> <a4>Pico Sacro</a4> <a5>Surroundings</a5> <a6>Experiences</a6> <a7>Getting here</a7> <a8>Book</a8>",
   "La casa": "The house",

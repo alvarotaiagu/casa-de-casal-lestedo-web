@@ -362,10 +362,12 @@ function comprobarCA11(dir) {
 const etiquetasMapa = (html) => [...html.matchAll(/<text class="alr-mapa__etq"[^>]*>([\s\S]*?)<\/text>/g)]
   .flatMap((m) => [...m[1].matchAll(/<tspan\b[^>]*>([\s\S]*?)<\/tspan>/g)].map((t) => desentidades(t[1])));
 
-/* Los selectores de idioma de una página (T09: <nav aria-label="Idioma">,
-   «Language», «Langue»; con --pseudo, la etiqueta pseudotraducida). */
+/* Los selectores de idioma de una página (T09: <nav class="idiomas">). Cada uno con su
+   etiqueta: «Idioma», «Idioma, en el menú» e «Idioma, en el pie», traducidas (con
+   --pseudo, pseudotraducidas); dos con la misma no se distinguen (axe landmark-unique). */
 const RE_NAV = /<nav\b[^>]*>[\s\S]*?<\/nav>/g;
-const selectoresDe = (html, etiqueta) => [...html.matchAll(RE_NAV)].map((m) => m[0]).filter((n) => atributos(/^<nav\b[^>]*>/.exec(n)[0])['aria-label'] === etiqueta);
+const ETIQUETAS_SELECTOR = ['Idioma', 'Idioma, en el menú', 'Idioma, en el pie'];
+const selectoresDe = (html) => [...html.matchAll(RE_NAV)].map((m) => m[0]).filter((n) => /^<nav class="idiomas"/.test(n));
 
 /* ======================================================================
    Bloque 2 · Datos y construcción
@@ -1003,19 +1005,20 @@ test('004 CA-16 · (pseudo) la portada de /en/ y la de /fr/ tienen debajo de las
   }
 });
 
-test('004 CA-17 · (pseudo) el selector va en la cabecera, el menú móvil y el pie de todas las páginas salvo las tres confirmacion.html y la 404; en cada una, ES · EN · FR en ese orden, el idioma propio en un span con aria-current="true" y los otros, enlaces a la página equivalente con hreflang y lang; los nombres ocultos llevan su lang; la etiqueta del nav es «Idioma» (con --pseudo, su pseudotraducción)', async () => {
+test('004 CA-17 · (pseudo) el selector va en la cabecera, el menú móvil y el pie de todas las páginas salvo las tres confirmacion.html y la 404; en cada una, ES · EN · FR en ese orden, el idioma propio en un span con aria-current="true" y los otros, enlaces a la página equivalente con hreflang y lang; los nombres ocultos llevan su lang; las etiquetas de los tres nav son «Idioma», «Idioma, en el menú» e «Idioma, en el pie», distintas (con --pseudo, su pseudotraducción)', async () => {
   const dir = conPseudo();
   const pseudo = await pseudoDe();
-  const ETIQUETA = { es: 'Idioma', en: pseudo('Idioma', 'en'), fr: pseudo('Idioma', 'fr') };
+  const ETIQUETAS = (i) => ETIQUETAS_SELECTOR.map((e) => (i === 'es' ? e : pseudo(e, i)));
   const NOMBRE = { es: 'Español', en: 'English', fr: 'Français' };
   const codigo = (lang) => (lang || '').slice(0, 2);
   for (const fila of TABLA) {
     for (const i of IDIOMAS) {
       const rel = salidaDe(fila[i]);
       const html = leer(rel, dir);
-      const navs = selectoresDe(html, ETIQUETA[i]);
+      const navs = selectoresDe(html);
       if (esConfirmacion(fila)) { assert.deepEqual(navs, [], `${rel}: sin selector`); continue; }
       assert.equal(navs.length, 3, `${rel}: cabecera, menú móvil y pie`);   // T09: los tres sitios de §3.5
+      assert.deepEqual(navs.map((n) => atributos(/^<nav\b[^>]*>/.exec(n)[0])['aria-label']), ETIQUETAS(i), `${rel}: una etiqueta distinta en cada uno`);
       for (const nav of navs) {
         // el orden: el span del propio y los enlaces de los otros, por su lang
         const entradas = [...nav.matchAll(/<(span|a)\b([^>]*\b(?:aria-current|hreflang)="[^"]*"[^>]*)>/g)].map((m) => ({ tag: m[1], atrs: atributos(m[0]) }));
@@ -1049,7 +1052,7 @@ test('004 CA-24 · (build, pseudo) /en/confirmacion.html y /fr/confirmacion.html
     const html = leer(rel, dir);
     assert.deepEqual(metaNombre(html, 'robots'), ['noindex,nofollow'], `${rel}: noindex`);
     assert.deepEqual(hreflangs(html), [], `${rel}: sin hreflang`);
-    assert.deepEqual(selectoresDe(html, pseudo('Idioma', i)), [], `${rel}: sin selector`);
+    assert.deepEqual(selectoresDe(html), [], `${rel}: sin selector`);
     assert.ok(!scriptsDe(html).some((s) => /lenis/i.test(s.src)), `${rel}: sin Lenis`);
     const t = capa(html);
     assert.ok(t && plano(t).startsWith(`[${i}]`), `${rel}: la primera capa traducida («${t && plano(t).slice(0, 60)}»)`);   // T03: pseudo() empieza por «[en] »
@@ -1102,7 +1105,7 @@ test('004 PD-5 · con solo el castellano activo (en una copia, sin --pseudo): ni
   assert.ok(r.ok, r.salida);
   for (const rel of paginasGeneradas(dir)) {
     const html = leer(rel, dir);
-    assert.deepEqual(selectoresDe(html, 'Idioma'), [], `${rel}: sin selector`);
+    assert.deepEqual(selectoresDe(html), [], `${rel}: sin selector`);
     assert.deepEqual(hreflangs(html), [], `${rel}: sin hreflang`);
     assert.deepEqual(metaProp(html, 'og:locale:alternate'), [], `${rel}: sin og:locale:alternate`);
   }
@@ -1340,7 +1343,7 @@ test('004 CA-35 · (construcción real) el castellano no cambia fuera de lo que 
   assert.ok(r.ok, r.salida);
   // T09/T15: lo que la 004 añade a las páginas castellanas con otro idioma activo
   const sinLoDeLa004 = (html) => html
-    .replace(RE_NAV, (n) => (/aria-label="Idioma"/.test(n) ? '' : n))
+    .replace(RE_NAV, (n) => (/^<nav class="idiomas"/.test(n) ? '' : n))
     .replace(/<link\b[^>]*\bhreflang="[^"]*"[^>]*>\n?/g, '')
     .replace(/<meta property="og:locale:alternate"[^>]*>\n?/g, '')
     .replace(RE_APARTADO_IDIOMAS, '')

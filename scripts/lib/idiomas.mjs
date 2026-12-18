@@ -257,13 +257,17 @@ function limpiar(html, atr, decidir, nombre) {
    entradas dentro. Así su aria-label es una unidad, que se traduce como las demás,
    y las unidades de la página son las mismas con los idiomas activos o no (§3.3,
    punto 11). Con `con` falso (las confirmacion.html y la 404, §3.5), se quita la
-   directiva y su línea. */
-export const DIRECTIVA_SELECTOR = '<!--idiomas:selector-->';
+   directiva y su línea.
+   La directiva puede llevar su etiqueta: <!--idiomas:selector Idioma, en el menú-->.
+   Sin ella, «Idioma». Cada sitio lleva la suya porque dos navegaciones con el
+   mismo nombre no se distinguen (axe landmark-unique, auditoría del 2026-12-18). */
+export const DIRECTIVA_SELECTOR = '<!--idiomas:selector';
+const RE_DIRECTIVA = /<!--idiomas:selector(?: ([^<>"&]+?))?-->/g;
 const ENTRADAS = '<!--idiomas:entradas-->';
 export function ponerDirectivaSelector(html, { con }) {
   if (!html.includes(DIRECTIVA_SELECTOR)) return html;
-  if (!con) return html.replace(/^[ \t]*<!--idiomas:selector-->[ \t]*\n?/gm, '').replace(/<!--idiomas:selector-->/g, '');
-  return html.replace(/<!--idiomas:selector-->/g, `<nav class="idiomas" aria-label="Idioma" data-con-idiomas>${ENTRADAS}</nav>`);
+  if (!con) return html.replace(/^[ \t]*<!--idiomas:selector(?: [^<>"&]+?)?-->[ \t]*\n?/gm, '').replace(RE_DIRECTIVA, '');
+  return html.replace(RE_DIRECTIVA, (m, etiqueta) => `<nav class="idiomas" aria-label="${(etiqueta || 'Idioma').trim()}" data-con-idiomas>${ENTRADAS}</nav>`);
 }
 
 /* Después de traducir y de llevar los enlaces a su idioma (paso 4):

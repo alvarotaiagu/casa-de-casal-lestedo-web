@@ -37,9 +37,10 @@
         datos/habitaciones.json (T09);
         <!--datos:mrplan--> y <!--datos:tipos--> → <script type="application/json"
         id="datos-mrplan"> y id="datos-tipos" (spec 003 §4, plan PD-4.2);
-        <!--idiomas:selector--> → <nav class="idiomas" aria-label="Idioma"> con la
-        marca de sus entradas, que pone el paso 4 (004 §3.5; fuera en las
-        confirmacion.html y la 404; scripts/lib/idiomas.mjs).
+        <!--idiomas:selector[ etiqueta]--> → <nav class="idiomas" aria-label="Idioma">
+        (o la etiqueta que lleve: cada sitio, la suya) con la marca de sus
+        entradas, que pone el paso 4 (004 §3.5; fuera en las confirmacion.html
+        y la 404; scripts/lib/idiomas.mjs).
         Los números de los datos que van en un texto (minutos y km del mapa
         y de la lista, número de cada habitación) salen como hueco {{v:7}}
         (004 §3.3, punto 5; scripts/lib/valores.mjs);

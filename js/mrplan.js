@@ -194,6 +194,8 @@
       w.setAttribute('TEws_n_noches', String(hayFechas ? params.noches : MP.noches_por_defecto));
       w.setAttribute('TEws_autoload', hayFechas ? '1' : '0');
       w.setAttribute('TEws_id_idioma', String(idId));
+      // dónde pinta Mr Plan los resultados al buscar: sin este atributo, BUSCAR falla con «Cannot set properties of null»
+      w.setAttribute('TEwsResultadoCoreSearch', B.resultados);
       // la confirmacion.html del idioma de la página: la de la raíz en castellano (D-001, D-024)
       w.setAttribute('url_confirmacion', new URL(RI + rutas.confirmacion, location.href).href);
       const res = el('div');

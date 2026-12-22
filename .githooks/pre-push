@@ -3,11 +3,11 @@
 # (sin navegador) sobre los commits que origin/master aún no tiene. Corta el
 # push solo si sale con 1 (algo mal); si no se puede mirar, avisa y deja pasar.
 # --no-verify se lo salta.
-borrado=1
+subidos=""
 while read -r _ref sha _resto; do
-  case "$sha" in 0000000000000000000000000000000000000000) ;; *) borrado=0 ;; esac
+  case "$sha" in 0000000000000000000000000000000000000000) ;; *) subidos="$subidos $sha" ;; esac
 done
-[ "$borrado" = 1 ] && exit 0
+[ -n "$subidos" ] || exit 0
 if ! command -v node >/dev/null 2>&1; then
   echo "AVISO (.githooks/pre-push): no encuentro «node»; no miro los commits." >&2
   exit 0
@@ -19,11 +19,13 @@ if ! git rev-parse --verify --quiet "origin/master^{commit}" >/dev/null; then
   echo "AVISO (.githooks/pre-push): no hay origin/master (¿falta «git fetch»?); no miro los commits." >&2
   exit 0
 fi
-node verificar.mjs --publicar origin/master
-estado=$?
-if [ "$estado" = 1 ]; then
-  echo "pre-push: push cortado. Arregla los commits de arriba (o --no-verify, sabiendo lo que haces)." >&2
-  exit 1
-fi
+peor=0
+for sha in $subidos; do
+  node verificar.mjs --publicar origin/master --hasta "$sha"
+  estado=$?
+  [ "$estado" = 1 ] && { echo "pre-push: push cortado. Arregla lo que dice «FALLO» arriba (o --no-verify, sabiendo lo que haces)." >&2; exit 1; }
+  [ "$estado" -gt "$peor" ] && peor=$estado
+done
+estado=$peor
 [ "$estado" = 0 ] || echo "AVISO (.githooks/pre-push): verificar.mjs --publicar salió con $estado (no es un fallo de commits); no corto el push." >&2
 exit 0

@@ -1359,6 +1359,7 @@ test('C-78.1 · verificar.mjs --publicar <base> falla, y dice cuál, con un comm
   g = conGanchos('push', 'origin', 'master:malas');
   assert.equal(g.estado, 1, `pre-push debería cortar el push con un commit mezclado:\n${g.salida}`);
   assert.match(g.salida, /no es «docs:» y toca documentos: DECISIONES\.md/);
+  assert.equal(conGanchos('push', 'origin', 'base:otra').estado, 0, 'pre-push mira lo que se sube, no HEAD: base está bien aunque HEAD lleve un commit malo');
   assert.equal(conGanchos('push', '--no-verify', 'origin', 'master:malas').estado, 0, '--no-verify se salta el gancho');
   // los ganchos son sh con finales de línea LF (con CRLF no arrancan en Git para Windows)
   for (const h of ['commit-msg', 'pre-push']) assert.doesNotMatch(leer(`.githooks/${h}`), /\r/, `.githooks/${h} con CRLF`);

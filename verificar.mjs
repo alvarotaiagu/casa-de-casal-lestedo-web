@@ -337,13 +337,16 @@ const esCredencial = (f) => {
 if (process.argv.includes('--publicar')) {
   const sig = process.argv[process.argv.indexOf('--publicar') + 1];
   const base = sig && !sig.startsWith('--') ? sig : 'escaparate/master';
+  // --hasta <ref>: hasta dónde mirar los commits (por defecto HEAD); lo usa el gancho pre-push con lo que se sube
+  const hastaArg = process.argv.indexOf('--hasta');
+  const hasta = hastaArg > -1 && process.argv[hastaArg + 1] ? process.argv[hastaArg + 1] : 'HEAD';
   const git = (...a) => execFileSync('git', ['-c', 'core.quotePath=false', ...a], { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const malos = [];
   let n = 0;
   try { git('rev-parse', '--verify', '--quiet', base + '^{commit}'); }
   catch (e) { console.error(`No encuentro «${base}». ¿Falta «git fetch escaparate»?`); process.exit(2); }
-  console.log(`--publicar: commits de ${base} a HEAD`);
-  for (const linea of git('log', '--no-merges', '--format=%H%x09%s', `${base}..HEAD`).split('\n').filter(Boolean)) {
+  console.log(`--publicar: commits de ${base} a ${hasta}`);
+  for (const linea of git('log', '--no-merges', '--format=%H%x09%s', `${base}..${hasta}`).split('\n').filter(Boolean)) {
     const [h, ...resto] = linea.split('\t');
     const asunto = resto.join('\t');
     const ficheros = git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', h).split('\n').filter(Boolean);

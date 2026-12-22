@@ -12,7 +12,7 @@ const tiene = (...a) => { try { git(...a); return true; } catch { return false; 
 
 const mensaje = fs.readFileSync(process.argv[2], 'utf8');
 const asunto = (mensaje.split(/\r?\n/).find((l) => l.trim() && !l.startsWith('#')) || '').trim();
-if (/^Merge\b/.test(asunto) || tiene('rev-parse', '-q', '--verify', 'MERGE_HEAD')) process.exit(0);
+if (tiene('rev-parse', '-q', '--verify', 'MERGE_HEAD')) process.exit(0);
 
 const ficheros = git('diff', '--cached', '--name-only', '--no-renames').split('\n').filter(Boolean);
 const { esDocs, fuera } = ficherosFueraDeSitio(asunto.replace(/^(fixup|squash|amend)! /, ''), ficheros);

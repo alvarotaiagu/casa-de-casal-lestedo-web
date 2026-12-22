@@ -2832,6 +2832,17 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
     for (const m of js.matchAll(/\blocation\.search\b/g)) assert.match(js.slice(Math.max(0, m.index - 40), m.index), /leerParametros\(\s*$/, 'location.search, solo a leerParametros');
   });
 
+  // C-78.2: el arreglo se hizo en el escaparate y no estaba en el taller. Mr Plan va
+  // siempre simulado (D-001), así que sin esto nada ve que el atributo se pierda.
+  test('C-78.2 · js/mrplan.js dice al widget dónde pintar los resultados: TEwsResultadoCoreSearch con buscador.resultados de datos/mrplan.json, que es también el id del contenedor de resultados; no va repetido en buscador.atributos', () => {
+    const js = leer('js/mrplan.js');
+    assert.match(js, /\bw\.setAttribute\('TEwsResultadoCoreSearch', B\.resultados\);/, 'el widget lleva TEwsResultadoCoreSearch');
+    assert.match(js, /\bres\.setAttribute\('id', B\.resultados\);/, 'y el contenedor de resultados, ese mismo id');
+    const B = leerJSON('datos/mrplan.json').buscador;
+    assert.match(B.resultados, /^TEwsResultCoreSearch-[\w-]+$/, 'buscador.resultados');
+    assert.ok(!Object.keys(B.atributos).some((k) => k.toLowerCase() === 'tewsresultadocoresearch'), 'no va también en buscador.atributos');
+  });
+
   // T07 · CA-19 (/reserva-aqui/)
   test('003 CA-19 · /reserva-aqui/ carga solo comun.js, fechas.js y mrplan.js (sin GSAP, Three.js, Lenis, Google Maps ni Open-Meteo), con datos-casa, datos-mrplan y datos-tipos, y sin «Sigue leyendo» ni «¿Te quedas?»; las demás interiores siguen con Lenis', () => {
     const html = leer(RESERVA_AQUI);

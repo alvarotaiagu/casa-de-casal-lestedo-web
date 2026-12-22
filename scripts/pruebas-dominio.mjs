@@ -1285,6 +1285,49 @@ test('005 CA-15 · verificar.mjs --dominio --carpeta <salida> falla y dice qué 
   }
 });
 
+// C-78.1 · la regla de los commits, y el flujo que la mira en cada PR
+
+test('C-78.1 · verificar.mjs --publicar <base> falla, y dice cuál, con un commit que no es «docs:» y toca DECISIONES.md y con uno «docs:» que toca código; con uno de cada, pasa; y el flujo de las PR (.github/workflows/commits.yml) lanza esa orden contra la rama base, con todo el historial', () => {
+  const rep = copiaTemporal();
+  git(rep, 'init', '-q', '-b', 'master');
+  git(rep, 'add', '-A');
+  git(rep, 'commit', '-q', '-m', 'prueba');
+  git(rep, 'branch', 'base');
+  const publicar = () => ejecutar(rep, 'verificar.mjs', ['--publicar', 'base']);
+  const commit = (asunto, ficheros) => {
+    for (const f of ficheros) fs.appendFileSync(path.join(rep, ...f.split('/')), '\n');
+    git(rep, 'add', ...ficheros);
+    git(rep, 'commit', '-q', '-m', asunto);
+  };
+  // uno de cada, separados: pasa
+  commit('fix: un cambio de código', ['robots.txt']);
+  commit('docs: una decisión', ['DECISIONES.md', 'README.md']);
+  let v = publicar();
+  assert.equal(v.estado, 0, `un commit de código y uno «docs:» deberían pasar:\n${v.salida}`);
+  assert.match(v.salida, /2 commits mirados/);
+  // los dos casos de C-78.1: cada uno falla y nombra el commit y el fichero
+  const casos = [
+    ['Visto bueno de prueba', ['robots.txt', 'DECISIONES.md'], /«Visto bueno de prueba»: no es «docs:» y toca documentos: DECISIONES\.md/],
+    ['docs: una nota de prueba', ['DECISIONES.md', 'robots.txt'], /«docs: una nota de prueba»: es «docs:» y toca código: robots\.txt/],
+  ];
+  for (const [asunto, ficheros, re] of casos) {
+    const antes = git(rep, 'rev-parse', 'HEAD');
+    commit(asunto, ficheros);
+    v = publicar();
+    assert.equal(v.estado, 1, `con «${asunto}» (${ficheros.join(' y ')}), --publicar debería salir con 1:\n${v.salida}`);
+    assert.match(v.salida, re);
+    git(rep, 'reset', '-q', '--hard', antes);
+  }
+  // el flujo: en las PR, con el historial entero y la punta de la rama, y la misma orden contra la rama base
+  const flujo = leer('.github/workflows/commits.yml');
+  assert.match(flujo, /^on:\r?\n {2}pull_request:/m, 'se lanza en las PR');
+  assert.match(flujo, /fetch-depth: 0/, 'con todo el historial: sin él no hay «base..HEAD»');
+  assert.match(flujo, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/, 'la punta de la rama, no el merge de prueba');
+  assert.match(flujo, /BASE: \$\{\{ github\.base_ref \}\}/, 'la rama base llega por el entorno, no pegada en la orden');
+  assert.match(flujo, /run: node verificar\.mjs --publicar "origin\/\$BASE"/);
+  assert.doesNotMatch(flujo, /playwright|npm (ci|install)|secrets\./i, 'sin navegador, sin dependencias y sin secretos');
+});
+
 // T11 · verificar.mjs --en-vivo <origen>
 
 const sha256 = (s) => sha('sha256', s).digest('hex');

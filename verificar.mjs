@@ -320,6 +320,13 @@ const SALTAR_EN_PUBLICAR = new Map([
   // C-75 (a), 2026-12-18: «la construcción falla si una foto sale dos veces»
   // (D-029) toca construir.mjs y las fotos, y siete líneas de README.md.
   ['5dc9f6107295c744598a4363b292514caca76387', 'C-75 (a): código ya en el escaparate; README.md, nunca'],
+  // C-78.1 (a), 2026-12-22: el visto bueno de Patricia del 2026-12-19 (PR #120)
+  // toca datos/idiomas.json y DECISIONES.md, y no empieza por «docs:».
+  ['d00778e82909f82056a3bf277dce30f9db989ecf', 'C-78.1 (a): el código pasa a mano; DECISIONES.md, nunca'],
+  // C-78.1 (a), 2026-12-22: la privacidad con la IP anonimizada (PR #121) toca
+  // scripts/legales.mjs, paginas/privacidad.src.html, traducciones/ y las tres
+  // privacidades construidas, y DECISIONES.md.
+  ['6ccfe4df1d504b4da618b828ef19982e86da76f9', 'C-78.1 (a): el código pasa a mano; DECISIONES.md, nunca'],
 ]);
 /* Spec 005 §3.7: los ficheros de credenciales de los clientes de SFTP y FTP
    (los del .gitignore), en cualquier carpeta. Nunca van en git. */

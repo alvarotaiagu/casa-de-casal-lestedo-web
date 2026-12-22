@@ -60,7 +60,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { vaEnDocs, enlacesADocumentos } from './scripts/lib/documentos.mjs';
+import { ficherosFueraDeSitio, enlacesADocumentos } from './scripts/lib/documentos.mjs';
 import { zonasVacias } from './scripts/lib/habitaciones.mjs';
 import { pendientesDeLaWeb, lineasPendientes, pendientesDe, fotosP28 } from './scripts/lib/pendientes.mjs';
 import { leerMapa, estaConstruida, redirecciones } from './scripts/lib/mapa-url.mjs';
@@ -349,8 +349,7 @@ if (process.argv.includes('--publicar')) {
     const ficheros = git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', h).split('\n').filter(Boolean);
     n++;
     if (SALTAR_EN_PUBLICAR.has(h)) { console.log(`  AVISO  ${h.slice(0, 7)} «${asunto}» se salta (${SALTAR_EN_PUBLICAR.get(h)})`); continue; }
-    const esDocs = /^docs:/.test(asunto);
-    const fuera = esDocs ? ficheros.filter((f) => !vaEnDocs(f)) : ficheros.filter(vaEnDocs);
+    const { esDocs, fuera } = ficherosFueraDeSitio(asunto, ficheros);
     if (fuera.length) malos.push(`${h.slice(0, 7)} «${asunto}»: ` + (esDocs ? 'es «docs:» y toca código: ' : 'no es «docs:» y toca documentos: ') + fuera.join(', '));
   }
   console.log(`  ${n} commits mirados`);

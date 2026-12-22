@@ -15,6 +15,14 @@ const casa = (lista) => (f) => lista.some((d) => (d.endsWith('/') ? f.startsWith
 export const esDocumento = casa(DOCUMENTOS);
 export const vaEnDocs = casa(SOLO_EN_DOCS);
 
+/* La regla de los commits (C-25…C-78): uno «docs:» solo toca documentos y uno
+   que no lo es no toca ninguno. Devuelve los ficheros que sobran. La usan
+   verificar.mjs --publicar y el gancho commit-msg (scripts/comprobar-commit.mjs). */
+export function ficherosFueraDeSitio(asunto, ficheros) {
+  const esDocs = /^docs:/.test(asunto);
+  return { esDocs, fuera: esDocs ? ficheros.filter((f) => !vaEnDocs(f)) : ficheros.filter(vaEnDocs) };
+}
+
 /* ¿Una ruta enlazada (href, src, import, url()…) apunta a un documento? */
 const NOMBRES = new Set(['CLAUDE.md', 'SDD.md', 'DECISIONES.md']);
 export function apuntaADocumento(ref) {

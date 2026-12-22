@@ -2,3 +2,6 @@
 # git no les cambia los finales de línea (core.autocrlf), o el sha384 de OFL.txt no cuadraría.
 fuentes/** -text
 vendor/** -text
+
+# Los ganchos los ejecuta el sh de Git: con CRLF fallan (C-78.3 b).
+.githooks/* text eol=lf

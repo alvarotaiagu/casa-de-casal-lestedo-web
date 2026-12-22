@@ -1285,9 +1285,9 @@ test('005 CA-15 · verificar.mjs --dominio --carpeta <salida> falla y dice qué 
   }
 });
 
-// C-78.1 · la regla de los commits, y el flujo que la mira en cada PR
+// C-78.1 · la regla de los commits, y los ganchos de git que la miran en local (C-78.3 b)
 
-test('C-78.1 · verificar.mjs --publicar <base> falla, y dice cuál, con un commit que no es «docs:» y toca DECISIONES.md y con uno «docs:» que toca código; con uno de cada, pasa; y el flujo de las PR (.github/workflows/commits.yml) lanza esa orden contra la rama base, con todo el historial', () => {
+test('C-78.1 · verificar.mjs --publicar <base> falla, y dice cuál, con un commit que no es «docs:» y toca DECISIONES.md y con uno «docs:» que toca código; con uno de cada, pasa; y los ganchos .githooks/commit-msg y pre-push paran el commit mezclado y el push que lo lleva, y dejan pasar los buenos', () => {
   const rep = copiaTemporal();
   git(rep, 'init', '-q', '-b', 'master');
   git(rep, 'add', '-A');
@@ -1318,14 +1318,52 @@ test('C-78.1 · verificar.mjs --publicar <base> falla, y dice cuál, con un comm
     assert.match(v.salida, re);
     git(rep, 'reset', '-q', '--hard', antes);
   }
-  // el flujo: en las PR, con el historial entero y la punta de la rama, y la misma orden contra la rama base
-  const flujo = leer('.github/workflows/commits.yml');
-  assert.match(flujo, /^on:\r?\n {2}pull_request:/m, 'se lanza en las PR');
-  assert.match(flujo, /fetch-depth: 0/, 'con todo el historial: sin él no hay «base..HEAD»');
-  assert.match(flujo, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/, 'la punta de la rama, no el merge de prueba');
-  assert.match(flujo, /BASE: \$\{\{ github\.base_ref \}\}/, 'la rama base llega por el entorno, no pegada en la orden');
-  assert.match(flujo, /run: node verificar\.mjs --publicar "origin\/\$BASE"/);
-  assert.doesNotMatch(flujo, /playwright|npm (ci|install)|secrets\./i, 'sin navegador, sin dependencias y sin secretos');
+  // C-78.3 (b): los ganchos de .githooks/, con commits de verdad en un repo temporal
+  const conGanchos = (...a) => {
+    const r = spawnSync('git', ['-c', 'user.name=prueba', '-c', 'user.email=prueba@ejemplo.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=.githooks', '-c', 'core.autocrlf=false', ...a], { cwd: rep, encoding: 'utf8' });
+    return { estado: r.status, salida: String(r.stdout || '') + String(r.stderr || '') };
+  };
+  const preparar = (ficheros) => { for (const f of ficheros) fs.appendFileSync(path.join(rep, ...f.split('/')), '\n'); git(rep, 'add', ...ficheros); };
+  git(rep, 'reset', '-q', '--hard', 'base');
+  // commit-msg: el mezclado se rechaza y dice qué sobra; el de código y el «docs:» pasan
+  preparar(['robots.txt', 'DECISIONES.md']);
+  let g = conGanchos('commit', '-q', '-m', 'Visto bueno de prueba');
+  assert.equal(g.estado, 1, `commit-msg debería parar un commit que no es «docs:» y toca DECISIONES.md:\n${g.salida}`);
+  assert.match(g.salida, /no es «docs:» y toca documentos: DECISIONES\.md/);
+  assert.equal(git(rep, 'rev-parse', 'HEAD'), git(rep, 'rev-parse', 'base'), 'el commit parado no se crea');
+  g = conGanchos('commit', '-q', '-m', 'docs: una nota de prueba');
+  assert.equal(g.estado, 1, `commit-msg debería parar un «docs:» que toca código:\n${g.salida}`);
+  assert.match(g.salida, /es «docs:» y toca código: robots\.txt/);
+  git(rep, 'restore', '--staged', 'DECISIONES.md');
+  g = conGanchos('commit', '-q', '-m', 'fix: un cambio de código');
+  assert.equal(g.estado, 0, `commit-msg debería dejar pasar un commit de código:\n${g.salida}`);
+  preparar(['DECISIONES.md', 'README.md']);
+  g = conGanchos('commit', '-q', '-m', 'docs: una decisión');
+  assert.equal(g.estado, 0, `commit-msg debería dejar pasar un commit «docs:»:\n${g.salida}`);
+  // un merge no se mira (aunque su asunto no sea «docs:» y traiga documentos)
+  git(rep, 'checkout', '-q', '-b', 'lateral', 'base');
+  preparar(['SDD.md']);
+  git(rep, 'commit', '-q', '-m', 'docs: lateral');
+  git(rep, 'checkout', '-q', 'master');
+  g = conGanchos('merge', '--no-ff', '-q', '-m', 'Merge de prueba', 'lateral');
+  assert.equal(g.estado, 0, `commit-msg no debería mirar los merges:\n${g.salida}`);
+  // pre-push: contra origin/master; corta con un commit malo (hecho sin ganchos) y deja pasar con los buenos
+  const remoto = carpetaTemporal('casal-remoto-');
+  execFileSync('git', ['init', '-q', '--bare', remoto]);
+  git(rep, 'remote', 'add', 'origin', remoto);
+  git(rep, 'push', '-q', 'origin', 'base:master');
+  git(rep, 'fetch', '-q', 'origin');
+  g = conGanchos('push', 'origin', 'master:buenas');
+  assert.equal(g.estado, 0, `pre-push debería dejar subir commits buenos:\n${g.salida}`);
+  commit('Visto bueno de prueba', ['robots.txt', 'DECISIONES.md']);   // sin ganchos: un commit que se cuela
+  g = conGanchos('push', 'origin', 'master:malas');
+  assert.equal(g.estado, 1, `pre-push debería cortar el push con un commit mezclado:\n${g.salida}`);
+  assert.match(g.salida, /no es «docs:» y toca documentos: DECISIONES\.md/);
+  assert.equal(conGanchos('push', '--no-verify', 'origin', 'master:malas').estado, 0, '--no-verify se salta el gancho');
+  // los ganchos son sh con finales de línea LF (con CRLF no arrancan en Git para Windows)
+  for (const h of ['commit-msg', 'pre-push']) assert.doesNotMatch(leer(`.githooks/${h}`), /\r/, `.githooks/${h} con CRLF`);
+  assert.match(leer('.gitattributes'), /^\.githooks\/\* text eol=lf$/m);
+  assert.ok(!fs.existsSync(path.join(RAIZ, '.github', 'workflows', 'commits.yml')), 'sin flujo de Actions: GitHub no lo ejecuta (C-78.3)');
 });
 
 // T11 · verificar.mjs --en-vivo <origen>

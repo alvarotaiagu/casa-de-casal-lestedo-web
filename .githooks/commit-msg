@@ -1,0 +1,13 @@
+#!/bin/sh
+# C-78.3 (b): cada commit es de código o «docs:», nunca de los dos.
+# La regla vive en scripts/lib/documentos.mjs (vaEnDocs), la misma de
+# «node verificar.mjs --publicar». Se activa una vez por clon:
+#   git config core.hooksPath .githooks
+# --no-verify se lo salta.
+if ! command -v node >/dev/null 2>&1; then
+  echo "AVISO (.githooks/commit-msg): no encuentro «node»; no miro si el commit mezcla código y documentos." >&2
+  exit 0
+fi
+raiz=$(git rev-parse --show-toplevel) || exit 0
+[ -f "$raiz/scripts/comprobar-commit.mjs" ] || exit 0
+exec node "$raiz/scripts/comprobar-commit.mjs" "$1"

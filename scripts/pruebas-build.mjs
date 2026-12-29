@@ -995,7 +995,7 @@ test('CA-15 · cada data-k del plano y de los dos lados tiene su zona en habitac
   assert.deepEqual(h.zonas.comedor.boton, { texto: 'Ver el desayuno', ir: '#mesa' });
   assert.deepEqual(h.zonas.pequena.boton, { texto: 'Ver la Casa Pequena', ir: '#pequena' });
   assert.deepEqual(h.zonas.casal.boton, { texto: 'Ver sus dos lados', ir: '#fachadas' });
-  assert.match(h.zonas.comedor.planta, /hasta 30 personas/);
+  assert.match(h.zonas.comedor.planta, /^Lado del camino$/);
   // el JSON llega a la página para main.js (PD-8), con los anchos de cada foto (de la zona y de cada habitación)
   const d = datosHabs(html);
   assert.ok(d, 'falta <script id="datos-habitaciones">');
@@ -1134,7 +1134,7 @@ test('§3.4.3 · «La historia» va después de la finca y el desayuno, en S. XV
 test('§3.4.6 · Casa Pequena: su historia en la ficha, sin albornoces, y la foto de la cocina en lugar de la puerta', () => {
   const html = leer('index.html');
   const ficha = /<article class="pequena" id="pequena"[\s\S]*?<\/article>/.exec(html)[0];
-  assert.match(ficha, /<p>Su abuelo deshizo un palomar para poner aquí el lagar\. Después fue el sitio del tractor y la mesa de herramientas de su padre, la bodega con lareira donde se siguió haciendo vino y la sala de juegos\. Hoy es una casita de 50 m² para dos\. La cama de 1,60 duerme bajo la lareira/);
+  assert.match(ficha, /<p>Arturo, el abuelo de Patricia, deshizo un palomar para poner aquí el lagar\. Después fue el sitio del tractor y la mesa de herramientas del padre de Patricia, la bodega con lareira donde se siguió haciendo vino y la sala de juegos\. Hoy es una casita de 50 m² para dos\. La cama de 1,60 duerme bajo la lareira/);
   assert.doesNotMatch(ficha, /albornoc/i);
   assert.match(ficha, /<picture data-foto="pequena-cocina-barra">/);
   assert.doesNotMatch(ficha, /pequena-puerta/, 'la puerta ya no está en la ficha (Patricia, 2026-12-10)');
@@ -1180,10 +1180,10 @@ test('§3.4.7 y §3.4.8 · la finca y el desayuno: sin glicinias, cenas caseras 
 const sinEtiquetas = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const jsonLD = (html) => /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1];
 
-test('CA-9 · el título de la portada es «Boutique rural: habitaciones y apartamentos con alma» y la entradilla la de §3.4.1', () => {
+test('CA-9 · el título de la portada es «Boutique rural: habitaciones y apartamento con alma» y la entradilla la de §3.4.1', () => {
   const html = leer('index.html');
   const h1 = /<h1 class="hero__tit"[^>]*>([\s\S]*?)<\/h1>/.exec(html)[1];
-  assert.equal(h1, 'Boutique rural: habitaciones y apartamentos <em>con alma</em>');
+  assert.equal(h1, 'Boutique rural: habitaciones y apartamento <em>con alma</em>');
   assert.equal(sinEtiquetas(/<p class="hero__sub">([\s\S]*?)<\/p>/.exec(html)[1]), 'Habitaciones con desayuno casero y apartamento independiente para disfrutar del silencio a un paso de Santiago de Compostela.');
   assert.match(html, /<p class="eti">Lestedo · Boqueixón · A 15 minutos de Santiago<\/p>/);
   // las tres notas, de casa.json
@@ -2891,7 +2891,7 @@ import { spawnSync } from 'node:child_process';   // T03 (PD-4.1): el aviso de u
     assert.ok(t.includes('Cómo se paga'), '«Cómo se paga» se ve');
     assert.match(t, /La casa entera, de noviembre a marzo/, '«La casa entera, de noviembre a marzo» se ve');
     assert.match(fuera, LISTA_CONDICIONES, 'las condiciones se ven');
-    assert.deepEqual(faltan(t, ['Para grupos de hasta 22: todas las habitaciones, los salones, el comedor para treinta y la finca. Se pide por teléfono o WhatsApp.']), []);
+    assert.deepEqual(faltan(t, ['Para grupos de hasta 22: todas las habitaciones, los salones, el comedor amplio y la finca. Se pide por teléfono o WhatsApp.']), []);
     // T07: las secciones son <section> con su id; ninguna sale con hidden
     assert.doesNotMatch(fuera, /<section\b[^>]*\bhidden\b/, 'ninguna sección oculta sin JS');
   });

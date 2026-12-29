@@ -1031,6 +1031,8 @@ test('004 CA-17 · (pseudo) el selector va en la cabecera, el menú móvil y el 
           assert.equal(codigo(e.atrs.lang), otro, `${rel}: el enlace a ${otro} con lang`);
           assert.equal(resolver(rel, e.atrs.href).ruta, fila[otro], `${rel}: el enlace a ${otro} va a ${fila[otro]}`);
         }
+        // D-031: una bandera por idioma, en su orden, y ninguna letra a la vista
+        assert.deepEqual([...nav.matchAll(/<span class="bandera bandera--(\w+)" aria-hidden="true"><\/span>/g)].map((m) => m[1]), IDIOMAS, `${rel}: las banderas`);
         for (const c of IDIOMAS) {
           const vh = [...nav.matchAll(/<span class="vh"([^>]*)>([\s\S]*?)<\/span>/g)].find((m) => desentidades(m[2]).trim() === NOMBRE[c]);
           assert.ok(vh && codigo(atributos(`<span${vh[1]}>`).lang) === c, `${rel}: «${NOMBRE[c]}» oculto con lang ${c}`);

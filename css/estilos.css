@@ -299,23 +299,27 @@ body.menu .cab .cab__logo--oro { opacity: 0; } body.menu .cab .cab__logo--blanco
   border-top: 1px solid var(--linea-clara); background: var(--noche); color: var(--cal-3); }
 .menu-movil__tel a { font: inherit; text-decoration: underline; color: var(--cal); }
 
-/* ============ selector de idioma (spec 004 §3.5): ES · EN · FR ============
+/* ============ selector de idioma (spec 004 §3.5): banderas (D-031) ========
    Lo pone la construcción en la cabecera (después de «Reservar»), en el menú
    móvil (encima del teléfono) y en la fila de los legales del pie. Con solo el
-   castellano activo no sale. El idioma de la página no es enlace. */
-.idiomas { display: flex; align-items: center; gap: 6px; font: 600 .78rem/1 var(--letra); letter-spacing: .14em; white-space: nowrap; }
-.idiomas a, .idiomas__propio { display: inline-flex; align-items: center; min-height: 32px; }
-.idiomas a { text-decoration: none; text-underline-offset: .3em; }
-.idiomas a:hover { text-decoration: underline; }
+   castellano activo no sale. El idioma de la página no es enlace y lleva el
+   marco dorado. Las banderas van dibujadas: Windows no pinta los emoji. */
+.idiomas { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.idiomas a, .idiomas__propio { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; }
+.bandera { display: block; width: 24px; height: 16px; border-radius: 2px; background: center / cover no-repeat; box-shadow: 0 0 0 1px rgb(150 150 150 / .7); }
+.bandera--es { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cpath fill='%23c60b1e' d='M0 0h60v40H0z'/%3E%3Cpath fill='%23ffc400' d='M0 10h60v20H0z'/%3E%3C/svg%3E"); }
+.bandera--en { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='7.5 0 45 30'%3E%3Cpath fill='%23012169' d='M0 0h60v30H0z'/%3E%3Cpath stroke='%23fff' stroke-width='6' d='M0 0l60 30M60 0L0 30'/%3E%3Cpath stroke='%23c8102e' stroke-width='2' d='M30.45 14.1l30 15M30.45 15.9l-30 15M29.55 15.9l-30-15M29.55 14.1l30-15'/%3E%3Cpath stroke='%23fff' stroke-width='10' d='M30 0v30M0 15h60'/%3E%3Cpath stroke='%23c8102e' stroke-width='6' d='M30 0v30M0 15h60'/%3E%3C/svg%3E"); }
+.bandera--fr { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cpath fill='%23fff' d='M0 0h60v40H0z'/%3E%3Cpath fill='%23000091' d='M0 0h20v40H0z'/%3E%3Cpath fill='%23e1000f' d='M40 0h20v40H40z'/%3E%3C/svg%3E"); }
+.idiomas__propio .bandera { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (hover: hover) { .idiomas a:hover .bandera { outline: 1px solid currentColor; outline-offset: 3px; } }
 .idiomas__propio { color: var(--oro-claro); }
 .cab.sc.es-clara .idiomas__propio { color: var(--oro-texto); }
 body.menu .cab .idiomas__propio { color: var(--oro-claro); }
-.idiomas__sep { color: var(--cal-3); }
-.cab.sc.es-clara .idiomas__sep { color: var(--tinta-2); }
 @media (max-width: 999px) { .cab .idiomas { display: none; } }
 .menu-movil > .idiomas { display: flex; flex: none; padding: 10px 0; }   /* display: flex gana a «.menu-movil nav { display: grid }» (más específico que .idiomas) */
 .menu-movil .idiomas { gap: 10px; }
-.menu-movil .idiomas a, .menu-movil .idiomas__propio { font: inherit; min-height: 44px; padding-inline: 6px; }
+.menu-movil .idiomas a, .menu-movil .idiomas__propio { min-width: 48px; min-height: 44px; }
+.menu-movil .bandera { width: 33px; height: 22px; }
 
 /* ============ 1. portada ============ */
 .hero { position: relative; background: var(--noche); color: var(--cal); min-height: 100svh; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 64px); align-items: center;
@@ -967,8 +971,7 @@ html.con-movimiento .pie__tejado { transition: transform 1.3s var(--ease), opaci
 .pie__reservar { border-top: 1px solid var(--linea-clara); padding-top: 14px; }
 .pie__legal { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .82rem; border-top: 1px solid var(--linea-clara); padding-top: 22px; }
 .pie__legal a, .pie__legal button { color: var(--cal-3); text-decoration: underline; text-underline-offset: .2em; font-size: inherit; }
-.pie__legal .idiomas { margin-left: auto; letter-spacing: .1em; }
-.pie__legal .idiomas a, .pie__legal .idiomas__propio { min-height: 32px; padding-inline: 4px; }
+.pie__legal .idiomas { margin-left: auto; }
 @media (max-width: 899px) { .pie__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pie__web { grid-column: 1 / -1; } }
 @media (max-width: 699px) { .pie__cols { grid-template-columns: 1fr; } .pie__grupos { gap: 20px; } }
 

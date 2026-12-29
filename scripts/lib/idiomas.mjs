@@ -277,8 +277,8 @@ export function ponerDirectivaSelector(html, { con }) {
      su línea; con otro idioma activo, fuera solo el atributo;
    - en el selector, una entrada por idioma activo, en el orden ES, EN, FR: el de
      la página, un <span aria-current="true">; los otros, un enlace a la misma
-     página en ese idioma (rutas de mapa-url.json), con hreflang y lang. Se ve el
-     `corto` y el `nombre` va en texto oculto (.vh) con su lang. Las entradas no
+     página en ese idioma (rutas de mapa-url.json), con hreflang y lang. Se ve su
+     bandera (D-031, css) y el `nombre` va en texto oculto (.vh) con su lang. Las entradas no
      pasan por el diccionario (llevan translate="no"): los nombres van cada uno
      en su idioma;
    - en la 404 (§3.8, PD-12), fuera cada línea con data-idioma de un idioma
@@ -295,14 +295,13 @@ export function ponerSelector(html, { idiomas, idioma, entrada, nombre = '' }) {
   if (errores.length) throw new Error(errores.map((x) => `${nombre}: ${x}`).join('\n  - '));
   if (!html.includes(ENTRADAS)) return html;
   if (!entrada) throw new Error(`${nombre}: la página no es una entrada «pagina» ni «nueva» de datos/mapa-url.json y su selector de idioma no sabe adónde llevar (spec 004 §3.5)`);
-  const separador = '<span class="idiomas__sep" aria-hidden="true">·</span>';
   const entradas = lista.map((c) => {
     const i = idiomas[c];
-    const dentro = `<span aria-hidden="true">${escaparHtml(i.corto)}</span><span class="vh" lang="${c}">${escaparHtml(i.nombre)}</span>`;
+    const dentro = `<span class="bandera bandera--${c}" aria-hidden="true"></span><span class="vh" lang="${c}">${escaparHtml(i.nombre)}</span>`;
     return c === idioma
       ? `<span class="idiomas__propio" aria-current="true" translate="no">${dentro}</span>`
       : `<a href="{{raiz}}${rutaEn(entrada, c).slice(1)}" hreflang="${c}" lang="${c}" translate="no">${dentro}</a>`;
-  }).join(separador);
+  }).join('');
   return html.split(ENTRADAS).join(entradas);
 }
 

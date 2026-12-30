@@ -1168,15 +1168,15 @@ console.log('\n5. Meses y calendario de reservas');
   // reloj a 18-11-2026: la ventana (CA-2), los meses (CA-8), las flechas y ?tipo= sin estancia (CA-7)
   const { ctx, page } = await calendario('2026-11-18');
   const ini = await MOTOR(page);
-  // la sección ya no tiene el anillo: solo los doce botones de los meses (el de este mes, pulsado) y la nota
+  // la sección ya no tiene el anillo: solo los doce botones de los meses (el de este mes, pulsado), sin la nota
   const sec = await page.evaluate(() => ({
     anillo: ['anyo-rueda', 'anyo-mes', 'anyo-modo', 'anyo-finca'].filter((id) => document.getElementById(id)),
     botones: [...document.querySelectorAll('#anyo-meses button')].map((b) => b.textContent),
     pulsado: document.querySelector('#anyo-meses button[aria-pressed="true"]')?.getAttribute('aria-label'),
     nota: !!document.querySelector('#reserva .anyo__nota'),
   }));
-  comprobar(sec.anillo.length === 0 && sec.botones.join() === 'Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic' && sec.pulsado === 'Noviembre' && sec.nota,
-    '«Dos casas en una» sin el anillo: los doce botones de los meses (noviembre pulsado) y la nota de las épocas', sec);
+  comprobar(sec.anillo.length === 0 && sec.botones.join() === 'Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic' && sec.pulsado === 'Noviembre' && !sec.nota,
+    '«Dos casas en una» sin el anillo: los doce botones de los meses (noviembre pulsado) y sin la nota de las épocas (D-032)', sec);
   // las flechas: «Mes anterior» apagada en el primer mes; «Mes siguiente» avanza y «Mes anterior» vuelve
   const flechas0 = await page.evaluate(() => ({ prev: document.getElementById('motor-prev').disabled, next: document.getElementById('motor-next').disabled }));
   await page.click('#motor-next');

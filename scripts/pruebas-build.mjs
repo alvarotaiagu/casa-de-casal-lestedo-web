@@ -1170,9 +1170,9 @@ test('§3.4.7 y §3.4.8 · la finca y el desayuno: sin glicinias, cenas caseras 
   assert.doesNotMatch(finca, /Molino de agua|Hórreo y lagar/);
   assert.match(finca, /«Desayuno excepcional», dicen los huéspedes\./);
   assert.match(finca, /<p class="suave">Para cenar, alrededor hay buenos restaurantes, de menú del día a O Balado, con estrella verde Michelin\. En O Balado hay que reservar con al menos dos meses de antelación\.<\/p>/);
-  // los meses de «Dos casas en una»: sin el anillo (2026-12-10), con la nota de las épocas
+  // los meses de «Dos casas en una»: sin el anillo (2026-12-10) ni su nota de las épocas (D-032)
   assert.doesNotMatch(html, /id="anyo-(rueda|mes|modo|finca)"/, 'sin el anillo del año');
-  assert.match(html, /<p class="anyo__nota">Camelias y hortensias, según su web; las épocas de los frutales son las habituales en Galicia\.<\/p>/);
+  assert.doesNotMatch(html, /según su web/, 'la nota era del anillo, que ya no está (D-032)');
 });
 
 // T12 · titular, opiniones, llegar, pie y barrido

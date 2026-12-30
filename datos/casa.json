@@ -7,7 +7,7 @@
   },
   "reservas": {
     "_nota": "Lo configura Patricia en Mr Plan; la web solo lo cuenta (spec 003 §3.2).",
-    "solo_anyo_en_curso": true,
+    "solo_anyo_en_curso": false,
     "abre_online": null,
     "cerrada": ["12-24", "12-25", "12-31"],
     "noches_max": 90

@@ -1152,6 +1152,9 @@ async function calendario(dia, { buscar = '', casa = null, op = {}, script = sin
   return { ctx, page, cambiado };
 }
 
+// datos-casa con la ventana de «solo el año en curso», que la web sabe hacer aunque hoy no la use (D-036)
+const soloEsteAnyo = (c) => { c.reservas.solo_anyo_en_curso = true; };
+
 /* ================= 5. dos casas en una: los meses y el calendario (spec 003 §3.2) ================= */
 if (toca(5)) {
 console.log('\n5. Meses y calendario de reservas');
@@ -1170,7 +1173,8 @@ console.log('\n5. Meses y calendario de reservas');
    de la portada con un route (PD-9). */
 {
   // reloj a 18-11-2026: la ventana (CA-2), los meses (CA-8), las flechas y ?tipo= sin estancia (CA-7)
-  const { ctx, page } = await calendario('2026-11-18');
+  // con solo_anyo_en_curso: true en el datos-casa (hoy es false, D-036)
+  const { ctx, page } = await calendario('2026-11-18', { casa: soloEsteAnyo });
   const ini = await MOTOR(page);
   // la sección ya no tiene el anillo: solo los doce botones de los meses (el de este mes, pulsado), sin la nota
   const sec = await page.evaluate(() => ({
@@ -1238,6 +1242,30 @@ console.log('\n5. Meses y calendario de reservas');
   comprobar(torre.avisos.includes('La Torre se reserva de abril a octubre. Las fechas de 2027 se abren a reserva el 1 de enero. Mientras, por teléfono o WhatsApp.') && !/Has elegido/.test(torre.avisos),
     '003 CA-7 · reloj a 18-11-2026, ?tipo=torre sin estancia: «La Torre se reserva de abril a octubre. Las fechas de 2027 se abren a reserva el 1 de enero…» y no «Has elegido»', torre.avisos);
   comprobar(page._errores.length === 0, '003 CA-7 · reloj a 18-11-2026: sin errores', page._errores);
+  await ctx.close();
+}
+{
+  // D-036, reloj a 30-12-2026 y los datos de hoy: se elige cualquier mes de los doce que vienen; lo que hay libre lo dice Mr Plan
+  const { ctx, page } = await calendario('2026-12-30');
+  const doce = [];
+  for (let m = 0; m < 12; m++) {
+    const c = await botonMes(page, m);
+    const abiertos = (await DIAS(page)).filter((x) => !x.off && x.k.slice(5, 7) === String(m + 1).padStart(2, '0')).length;
+    const avisos = await page.evaluate(() => document.getElementById('anyo-aviso').textContent + [...document.querySelectorAll('#motor .mes__aviso')].map((p) => p.textContent).join(''));
+    doce.push({ tit: c.tit[0], abiertos, avisos });
+  }
+  const NOMBRES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  comprobar(doce.every((x, m) => x.tit === `${NOMBRES[m]} de ${m === 11 ? 2026 : 2027}` && x.abiertos > 0 && !x.avisos), 'D-036 · reloj a 30-12-2026: los doce botones llevan cada uno a su mes, con días que se pueden elegir y sin el aviso del 1 de enero', doce);
+  await botonMes(page, 3);
+  await pulsar(page, '2027-04-03', '2027-04-07');
+  const abr = await MOTOR(page);
+  await page.click('#motor-ver');
+  await page.waitForURL((u) => u.pathname === '/reserva-aqui/', { timeout: 8000 }).catch(() => {});
+  const u = new URL(page.url());
+  const fechas = await page.waitForSelector('.mrplan__fechas', { timeout: 8000 }).then((e) => e.textContent()).catch(() => '');
+  comprobar(abr.ini === '2027-04-03' && abr.fin === '2027-04-07' && abr.ver === 'false' && !abr.msg && u.search === '?llegada=2027-04-03&noches=4' && /3 de abril de 2027 al .+ 7 de abril de 2027 · 4 noches/.test(fechas),
+    'D-036 · del 3 al 7 de abril de 2027 se elige ya en diciembre de 2026 y llega a /reserva-aqui/ con sus fechas', { ...abr, url: u.search, fechas });
+  comprobar(page._errores.length === 0, 'D-036 · sin errores', page._errores);
   await ctx.close();
 }
 {
@@ -2426,7 +2454,7 @@ console.log('\n20. Reservar: /reserva-aqui/ y confirmacion.html');
   // CA-12, la salida más allá del último día de la ventana más uno: sin la noche cerrada del 31 (datos-casa cambiado, PD-9),
   // del 30 de diciembre, 2 noches (sale el 1 de enero) vale y 3 noches (sale el 2) no
   const { ctx, page } = await nueva({}, { script: sinCookies, mrplan: 'falso' });
-  const cambiado = await conCasa(ctx, (c) => { c.reservas.cerrada = c.reservas.cerrada.filter((x) => x !== '12-31'); }, '/reserva-aqui/');
+  const cambiado = await conCasa(ctx, (c) => { soloEsteAnyo(c); c.reservas.cerrada = c.reservas.cerrada.filter((x) => x !== '12-31'); }, '/reserva-aqui/');
   await page.clock.install({ time: new Date('2027-03-01T12:00:00') });
   await abrir(page, 'reserva-aqui/?llegada=2027-12-30&noches=2');
   const dos = await ZONA(page);

@@ -40,7 +40,7 @@
      ultimoMes  último mes que se enseña (AAAA-MM). Con solo_anyo_en_curso,
                 este mismo mes del año siguiente (D-035): los del año que
                 viene se ven apagados con su aviso, y así cada botón de mes
-                tiene adónde ir; si no, el último de los doce meses. */
+                tiene adónde ir; si no, el último mes que se puede elegir. */
   function ventana(hoy, casa) {
     const h = deClave(hoy);
     let hasta, ultimoMes;
@@ -48,7 +48,7 @@
       hasta = clave(new Date(h.getFullYear() + 1, 0, 0, 12));          // el día 0 de enero: el último del año
       ultimoMes = `${h.getFullYear() + 1}-${pad(h.getMonth() + 1)}`;
     } else {
-      hasta = clave(new Date(h.getFullYear(), h.getMonth() + 12, 0, 12)); // fin del mes once después de este: doce meses
+      hasta = clave(new Date(h.getFullYear(), h.getMonth() + 13, 0, 12)); // fin de este mismo mes, el año que viene: los doce botones de mes llevan a días que se pueden elegir (D-036)
       ultimoMes = hasta.slice(0, 7);
     }
     return { desde: hoy, hasta, salidaMax: mas(hasta, 1), ultimoMes };

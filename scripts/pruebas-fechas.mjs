@@ -72,13 +72,16 @@ test('003 CA-2 · hoy 2027-01-02: el 10 de julio de 2027 se puede elegir', () =>
   assert.equal(plano(F.validarEstancia('2027-07-10', 3, hoy, CASA)).ok, true);
 });
 
-test('003 CA-2 · con solo_anyo_en_curso: false, la ventana es de doce meses', () => {
+test('003 CA-2 · con solo_anyo_en_curso: false, la ventana llega al final de este mes del año siguiente (D-036)', () => {
   const doce = casa({ reservas: { solo_anyo_en_curso: false } });
-  assert.deepEqual(plano(F.ventana('2026-11-18', doce)), { desde: '2026-11-18', hasta: '2027-10-31', salidaMax: '2027-11-01', ultimoMes: '2027-10' });
+  assert.deepEqual(plano(F.ventana('2026-11-18', doce)), { desde: '2026-11-18', hasta: '2027-11-30', salidaMax: '2027-12-01', ultimoMes: '2027-11' });
   assert.equal(F.estadoDia('2027-01-15', '2026-11-18', doce), 'entera', 'enero ya se puede elegir');
   assert.equal(F.estadoDia('2027-10-31', '2026-11-18', doce), 'libre');
-  assert.equal(F.estadoDia('2027-11-01', '2026-11-18', doce), 'fuera');
-  assert.deepEqual(plano(F.ventana('2027-03-01', doce)), { desde: '2027-03-01', hasta: '2028-02-29', salidaMax: '2028-03-01', ultimoMes: '2028-02' }, 'año bisiesto');
+  assert.equal(F.estadoDia('2027-12-01', '2026-11-18', doce), 'fuera');
+  assert.deepEqual(plano(F.ventana('2027-02-10', doce)), { desde: '2027-02-10', hasta: '2028-02-29', salidaMax: '2028-03-01', ultimoMes: '2028-02' }, 'año bisiesto');
+  // lo que abrió Patricia el 30-12-2026: del 3 al 7 de abril de 2027
+  assert.deepEqual(plano(F.validarEstancia('2027-04-03', 4, '2026-12-30', doce)), { ok: true, motivo: null, salida: '2027-04-07', entera: false, habitaciones: true });
+  assert.equal(plano(F.ventana('2026-12-30', doce)).hasta, '2027-12-31', 'diciembre también cambia de año bien');
 });
 
 /* ---------- CA-3 · noches cerradas ---------- */
@@ -149,7 +152,7 @@ test('003 CA-12 · leerParametros: con fechas y tipo válidos, los devuelve rehe
 
 test('003 CA-12 · leerParametros: cada valor malo de la lista se ignora y zzq7x no sale en lo devuelto', () => {
   const hoy = '2027-03-01';
-  const doce = casa({ reservas: { solo_anyo_en_curso: false } });          // ventana hasta el 29-02-2028
+  const doce = casa({ reservas: { solo_anyo_en_curso: false } });          // ventana hasta el 31-03-2028
   const sinFechas = { llegada: null, noches: null, salida: null, tipo: null };
   const casos = [
     // [consulta, motivo, casa]
@@ -173,8 +176,8 @@ test('003 CA-12 · leerParametros: cada valor malo de la lista se ignora y zzq7x
     ['?llegada=2028-01-10&noches=3', 'siguiente'],                        // la llegada del año siguiente: el aviso del 1 de enero (C-32.2)
     ['?llegada=2027-12-30&noches=5', 'siguiente', casa({ reservas: { cerrada: ['12-24', '12-25'] } })], // empieza este año y sale después del 1 de enero
     ['?llegada=2029-06-01&noches=3', 'fuera'],                            // dos años después: sin ese aviso
-    ['?llegada=2028-03-10&noches=3', 'fuera', doce],                      // del año siguiente, pero sin solo_anyo_en_curso
-    ['?llegada=2028-02-28&noches=3', 'fuera', doce],                      // la salida, más allá del último día + 1
+    ['?llegada=2028-04-10&noches=3', 'fuera', doce],                      // del año siguiente, pero sin solo_anyo_en_curso
+    ['?llegada=2028-03-30&noches=3', 'fuera', doce],                      // la salida, más allá del último día + 1
   ];
   for (const [q, motivo, c = CASA] of casos) {
     for (const tipo of ['', '&tipo=zzq7x', '&tipo=%3Cscript%3E', '&tipo=__proto__', '&tipo=constructor', '&tipo=TORRE']) {
@@ -185,7 +188,7 @@ test('003 CA-12 · leerParametros: cada valor malo de la lista se ignora y zzq7x
     }
   }
   // la salida justo el día siguiente al último de la ventana, sí
-  assert.equal(plano(F.leerParametros('?llegada=2028-02-28&noches=2', hoy, doce, TIPOS)).salida, '2028-03-01');
+  assert.equal(plano(F.leerParametros('?llegada=2028-03-30&noches=2', hoy, doce, TIPOS)).salida, '2028-04-01');
   // nada de la URL, ni siquiera con un tipo válido, se cuela en lo devuelto
   assert.deepEqual(plano(F.leerParametros('?llegada=2027-07-10&noches=3&tipo=torre&zzq7x=1&x=zzq7x', hoy, CASA, TIPOS)), { llegada: '2027-07-10', noches: 3, salida: '2027-07-13', tipo: 'torre', motivo: null });
   // un % mal escrito no deja pasar el segundo valor: el primero manda, como en URLSearchParams

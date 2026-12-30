@@ -1152,8 +1152,9 @@ test('005 CA-14 · cookies ya no tiene las líneas «Google Fonts» ni «Librer�
   // C-56.3 (decidido, (a)): la description tampoco lo nombra
   assert.doesNotMatch(accesibilidad, /Real Decreto 1112\/2018/, 'ni en el texto ni en la description');
   assert.match(primerParrafoTras(accesibilidad, /<\/h1>/), /^Casa de Casal quiere que todo el mundo pueda usar esta web\. No está obligada por ley/);
-  // y la línea «PENDIENTE» de accesibilidad se queda hasta P-49 (PD-15)
-  assert.match(accesibilidad, /data-pendiente="P-49"/);
+  // hasta la revisión a mano (P-49), la declaración dice que no está hecha, sin «PENDIENTE» a la vista (D-037)
+  assert.doesNotMatch(accesibilidad, /data-pendiente|PENDIENTE/);
+  assert.ok(plano(accesibilidad).includes('La revisión completa a mano, con teclado y lector de pantalla, aún no está hecha'));
 });
 
 test('005 §3.6 · la description de cookies, 149 caracteres: la de §3.6 en scripts/legales.mjs y en /cookies/ construida (C-56.1)', () => {

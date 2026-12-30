@@ -60,7 +60,7 @@ test('003 CA-2 · hoy 2026-11-18: el 17 pasado; noviembre y diciembre elegibles 
   for (const k of ['2026-12-24', '2026-12-25', '2026-12-31']) assert.equal(F.estadoDia(k, hoy, CASA), 'cerrada', k);
   for (const k of ['2026-11-30', '2026-12-01', '2026-12-23', '2026-12-26', '2026-12-30']) assert.equal(F.estadoDia(k, hoy, CASA), 'entera', k);
   for (const k of ['2027-01-01', '2027-01-15', '2027-01-31', '2027-07-10']) assert.equal(F.estadoDia(k, hoy, CASA), 'fuera', k);
-  assert.deepEqual(plano(F.ventana(hoy, CASA)), { desde: hoy, hasta: '2026-12-31', salidaMax: '2027-01-01', ultimoMes: '2027-01' }, 'enero de 2027 se enseña, apagado');
+  assert.deepEqual(plano(F.ventana(hoy, CASA)), { desde: hoy, hasta: '2026-12-31', salidaMax: '2027-01-01', ultimoMes: '2027-11' }, 'hasta noviembre de 2027 se enseña, apagado (D-035)');
 });
 
 test('003 CA-2 · hoy 2027-01-02: el 10 de julio de 2027 se puede elegir', () => {

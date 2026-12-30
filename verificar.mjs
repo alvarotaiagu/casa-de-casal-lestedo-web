@@ -1207,14 +1207,26 @@ console.log('\n5. Meses y calendario de reservas');
   const ene = await MOTOR(page);
   const dEne = (await DIAS(page)).filter((x) => x.k.startsWith('2027-01-'));
   const aviso = await page.evaluate(() => [...document.querySelectorAll('#motor .mes__aviso')].map((p) => p.textContent));
-  const tope = await page.evaluate(() => document.getElementById('motor-next').disabled);
-  comprobar(ene.tit[1] === 'Enero de 2027' && dEne.length === 31 && dEne.every((x) => x.off) && aviso.length === 1 && aviso[0] === 'Las fechas de 2027 se abren a reserva el 1 de enero. Mientras, llama o escribe por WhatsApp al 698 148 323.' && tope,
-    '003 CA-2 · enero de 2027 sale apagado con «Las fechas de 2027 se abren a reserva el 1 de enero…» y la flecha no pasa de ahí', { tit: ene.tit, apagados: dEne.filter((x) => x.off).length, aviso, tope });
-  // CA-8: un mes fuera de la ventana (julio ya es de 2027) lo dice y el calendario no se mueve
+  comprobar(ene.tit[1] === 'Enero de 2027' && dEne.length === 31 && dEne.every((x) => x.off) && aviso.length === 1 && aviso[0] === 'Las fechas de 2027 se abren a reserva el 1 de enero. Mientras, llama o escribe por WhatsApp al 698 148 323.',
+    '003 CA-2 · enero de 2027 sale apagado con «Las fechas de 2027 se abren a reserva el 1 de enero…»', { tit: ene.tit, apagados: dEne.filter((x) => x.off).length, aviso });
+  // CA-8 (D-035): un mes fuera de la ventana (julio ya es de 2027) lo dice y el calendario va a él, apagado y con un solo aviso
   // el aviso sale justo debajo de los botones (visible), no solo al pie del calendario, que puede quedar fuera de la pantalla
   const jul = await botonMes(page, 6);
   const avJul = await page.evaluate(() => { const p = document.getElementById('anyo-aviso'), b = document.getElementById('anyo-meses'); const r = p && p.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { txt: p && p.textContent, visible: !!p && r.height > 0, justoDebajo: !!p && r.top >= rb.bottom - 1 && r.top - rb.bottom < 40 }; });
-  comprobar(avJul.visible && avJul.justoDebajo && /Las fechas de 2027 se abren a reserva el 1 de enero/.test(avJul.txt) && jul.tit[0] === 'Diciembre de 2026', '003 CA-8 · «Jul» (de 2027, fuera de la ventana) enseña el aviso «Las fechas de 2027 se abren…» justo debajo de los botones y el calendario se queda en diciembre', { ...avJul, tit: jul.tit });
+  comprobar(avJul.visible && avJul.justoDebajo && /Las fechas de 2027 se abren a reserva el 1 de enero/.test(avJul.txt) && jul.tit.join(' · ') === 'Julio de 2027 · Agosto de 2027', '003 CA-8 · «Jul» (de 2027, fuera de la ventana) enseña el aviso «Las fechas de 2027 se abren…» justo debajo de los botones y lleva el calendario a julio de 2027', { ...avJul, tit: jul.tit });
+  const dJul = await DIAS(page);
+  const avisosJul = await page.evaluate(() => [...document.querySelectorAll('#motor .mes')].map((m) => m.querySelectorAll('.mes__aviso').length));
+  comprobar(dJul.length === 62 && dJul.every((x) => x.off && x.tab === '-1') && avisosJul.join() === '1,0', '003 CA-8 · julio y agosto de 2027 salen apagados, con el aviso una sola vez', { abiertos: dJul.filter((x) => !x.off).map((x) => x.k), avisosJul });
+  // cada botón lleva a su mes, también el último (octubre de 2027) y el de este mes; desde uno lejano, la flecha retrocede de uno en uno
+  const doce = [];
+  for (let m = 0; m < 12; m++) doce.push((await botonMes(page, m)).tit[0]);
+  const NOMBRES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  comprobar(doce.join() === NOMBRES.map((n, m) => `${n} de ${m >= 10 ? 2026 : 2027}`).join(), '003 CA-8 · los doce botones llevan el calendario cada uno a su mes', doce);
+  await botonMes(page, 9);
+  const topeOct = await page.evaluate(() => document.getElementById('motor-next').disabled);
+  await page.click('#motor-prev');
+  const sep = await MOTOR(page);
+  comprobar(topeOct && sep.tit[0] === 'Septiembre de 2027', '003 CA-8 · en octubre de 2027 «Mes siguiente» está apagada y «Mes anterior» lleva a septiembre', { topeOct, tit: sep.tit });
   const avDic = await botonMes(page, 11).then(() => page.evaluate(() => document.getElementById('anyo-aviso').textContent === ''));
   comprobar(avDic, '003 CA-8 · pulsar «Dic» después quita el aviso', avDic);
   await pulsar(page, '2026-12-10');

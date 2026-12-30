@@ -38,14 +38,15 @@
      hasta      último día elegible como llegada;
      salidaMax  la salida más tardía (el día siguiente a «hasta»);
      ultimoMes  último mes que se enseña (AAAA-MM). Con solo_anyo_en_curso,
-                el enero siguiente, que se ve apagado con su aviso; si no,
-                el último de los doce meses. */
+                este mismo mes del año siguiente (D-035): los del año que
+                viene se ven apagados con su aviso, y así cada botón de mes
+                tiene adónde ir; si no, el último de los doce meses. */
   function ventana(hoy, casa) {
     const h = deClave(hoy);
     let hasta, ultimoMes;
     if (casa.reservas.solo_anyo_en_curso) {
       hasta = clave(new Date(h.getFullYear() + 1, 0, 0, 12));          // el día 0 de enero: el último del año
-      ultimoMes = `${h.getFullYear() + 1}-01`;
+      ultimoMes = `${h.getFullYear() + 1}-${pad(h.getMonth() + 1)}`;
     } else {
       hasta = clave(new Date(h.getFullYear(), h.getMonth() + 12, 0, 12)); // fin del mes once después de este: doce meses
       ultimoMes = hasta.slice(0, 7);

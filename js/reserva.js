@@ -54,7 +54,7 @@
   // los meses, como un número (año × 12 + mes) para comparar y moverse
   const mesDe = (k) => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7)) - 1;
   const minMes = mesDe(hoy), maxMes = mesDe(V.ultimoMes), ultimoAbierto = mesDe(V.hasta);
-  // con solo el año en curso, el mes de después (enero) se ve apagado, con su aviso
+  // con solo el año en curso, los meses del año siguiente se ven apagados, con su aviso
   const avisoAnyo = () => t('Las fechas de {anyo} se abren a reserva el 1 de enero. Mientras, llama o escribe por WhatsApp al 698 148 323.', { anyo: anyoSig });
 
   // el día en que Patricia abre online la temporada de habitaciones, si aún no ha llegado (P-35)
@@ -79,7 +79,9 @@
   const maxNav = () => Math.max(minMes, dosMeses() ? maxMes - 1 : maxMes);
 
   /* ---------- pintar ---------- */
-  function mesHTML(y, m) {
+  // con solo el año en curso, ¿es un mes del año siguiente, que aún no se reserva?
+  const sinAbrir = (y, m) => RESERVAS.solo_anyo_en_curso && y * 12 + m > ultimoAbierto;
+  function mesHTML(y, m, conAviso) {
     const primero = new Date(y, m, 1, 12), dias = new Date(y, m + 1, 0, 12).getDate();
     const off = (primero.getDay() + 6) % 7;
     const nombre = fMesAnno.format(primero);
@@ -106,8 +108,8 @@
       h += `<button type="button" class="${c.join(' ')}" data-k="${k}" aria-label="${et.join(', ')}"${apagado ? ' aria-disabled="true" tabindex="-1"' : ''}${(k === st.ini || k === st.fin) ? ' aria-pressed="true"' : ''}>${d}</button>`;
     }
     h += '</div>';
-    // el mes de después del año en curso: apagado y con el aviso (§3.2 «Qué se ve» 2)
-    if (RESERVAS.solo_anyo_en_curso && `${y}-${pad(m + 1)}-01` > V.hasta) h += `<p class="mes__aviso">${avisoAnyo()}</p>`;
+    // un mes del año siguiente: apagado y con el aviso (§3.2 «Qué se ve» 2)
+    if (conAviso) h += `<p class="mes__aviso">${avisoAnyo()}</p>`;
     return h + '</div>';
   }
 
@@ -175,7 +177,9 @@
     const entera = F.enTemporada(`${st.y}-${pad(st.m + 1)}-15`, T_ENTERA);
     el.modo.classList.toggle('entera', entera);
     el.modo.textContent = entera ? t('Casa entera, bajo petición · {meses}', { meses: meses(T_ENTERA) }) : t('Habitaciones · {meses}', { meses: meses(T_HABS) });
-    el.meses.innerHTML = mesHTML(st.y, st.m) + mesHTML(y2, m2);
+    // el aviso, una sola vez: en el primero de los dos meses que aún no se reserva
+    const a1 = sinAbrir(st.y, st.m), a2 = sinAbrir(y2, m2) && !a1;
+    el.meses.innerHTML = mesHTML(st.y, st.m, a1) + mesHTML(y2, m2, a2);
     navs();
     el.msg.textContent = st.msg;
     const n = noches();
@@ -262,17 +266,18 @@
     pintar();
   }
   // los botones de los meses de «Dos casas en una»: llevan el calendario a ese mes (0-11), el próximo que venga.
-  // Devuelve el aviso si ese mes aún no se reserva ('' si se pudo ir): lo pinta main.js debajo de los botones,
-  // porque el calendario queda más abajo y a veces fuera de la pantalla (antes el aviso salía solo allí y parecía que el botón no hacía nada)
+  // El calendario va siempre a ese mes, aunque aún no se reserve (sale apagado): si se quedaba donde estaba, parecía roto (D-035).
+  // Devuelve el aviso si ese mes aún no se reserva ('' si ya se puede): lo pinta main.js debajo de los botones,
+  // porque el calendario queda más abajo y a veces fuera de la pantalla
   function irMes(m) {
     let y = Number(hoy.slice(0, 4));
     if (y * 12 + m < minMes) y++;
     const destino = y * 12 + m;
-    if (destino > ultimoAbierto) { st.msg = ''; el.msg.textContent = ''; return RESERVAS.solo_anyo_en_curso ? avisoAnyo() : t('Ese mes aún no está abierto a reservas.'); }
     const a = Math.min(destino, maxNav());
     st.y = Math.floor(a / 12); st.m = a % 12; st.msg = '';
     pintar();
-    return '';
+    if (destino <= ultimoAbierto) return '';
+    return RESERVAS.solo_anyo_en_curso ? avisoAnyo() : t('Ese mes aún no está abierto a reservas.');
   }
 
   // «Ver fechas» de /tu-habitacion/ llega con ?tipo=torre#reserva: solo se lee el tipo, validado por

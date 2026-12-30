@@ -346,6 +346,15 @@ test('§3.1.8 bis · existen aviso-legal/, privacidad/, cookies/ y accesibilidad
   for (const rel of paginasGeneradas()) assert.doesNotMatch(leer(rel), /href="[^"]*(aviso-legal|privacidad|cookies|accesibilidad)\.html"/, rel);
 });
 
+test('D-033 · los dos carteles de las ayudas públicas, en el aviso legal, y el pie de cada página los enlaza', () => {
+  const sec = /<section id="ayudas-publicas"[\s\S]*?<\/section>/.exec(leer('aviso-legal/index.html'))[0];
+  const imgs = [...sec.matchAll(/<img [^>]*src="\.\.\/(marca\/[^"]+)"[^>]*alt="([^"]+)"/g)];
+  assert.deepEqual(imgs.map((m) => m[1]), ['marca/ayuda-inega-2025.png', 'marca/ayuda-turismo-2026.png']);
+  for (const [, f] of imgs) assert.ok(existe(f), f);
+  assert.match(imgs[0][2], /IN417Z/); assert.match(imgs[1][2], /TU503A/);
+  for (const rel of paginasGeneradas().filter((x) => /id="pie"/.test(leer(x)))) assert.match(leer(rel), /href="[^"]*\/#ayudas-publicas"/, rel);
+});
+
 test('§3.1.8 bis · las fuentes de los legales son las que genera scripts/legales.mjs', () => {
   // los textos se cambian en legales.mjs: un retoque a mano en paginas/ se perdería
   const dir = copiaTemporal();

@@ -17,3 +17,7 @@
 .legal .aviso { background: var(--cal-2); border-left: 3px solid var(--oro); padding: 14px 18px; }
 .legal .nw { white-space: nowrap; }
 @media (max-width: 599px) { .legal dl { grid-template-columns: 1fr; } }
+/* los carteles de las ayudas públicas (D-033) */
+.ayudas { scroll-margin-top: calc(var(--cab) + 16px); }
+.ayudas a { display: block; margin-top: 20px; }
+.ayudas img { display: block; width: 100%; height: auto; border: 1px solid var(--linea); }

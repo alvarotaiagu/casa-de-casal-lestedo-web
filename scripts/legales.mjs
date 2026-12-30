@@ -44,6 +44,15 @@ const TITULAR = `<dl>
 // of the Spanish text. If in doubt, the Spanish version applies: …»)
 const NOTA = (slug, h1) => `<p class="nota-idioma" data-solo-traducida>Esto es una traducción del texto en castellano. Si hay dudas, vale la versión en castellano: <a href="{{raiz}}${slug}/" translate="no" data-idioma-fijo="es">${h1}</a>.</p>`;
 
+// los carteles de las ayudas, tal como los mandó Patricia (D-033); el pie los enlaza con #ayudas-publicas
+const AYUDAS = `
+<section id="ayudas-publicas" class="ayudas">
+<h2>Ayudas públicas</h2>
+<p>Casa de Casal ha recibido estas ayudas. Toca un cartel para verlo en grande.</p>
+<a href="{{raiz}}marca/ayuda-inega-2025.png"><img src="{{raiz}}marca/ayuda-inega-2025.png" width="790" height="515" loading="lazy" alt="Instituto Enerxético de Galicia. Convocatoria de subvenciones para proyectos de mejora energética dirigida al sector servicios. Programa Bono Enerxía Peme 2025 (IN417Z): «Sustitución de equipamiento en el establecimiento por uno más eficaz para la mejora del gasto energético». Operación cofinanciada por la Xunta de Galicia. Conseguir una economía más limpia y sostenible."></a>
+<a href="{{raiz}}marca/ayuda-turismo-2026.png"><img src="{{raiz}}marca/ayuda-turismo-2026.png" width="1152" height="864" loading="lazy" alt="Xunta de Galicia y Xacobeo 2027. Subvenciones para actuaciones de mejora de las infraestructuras de los establecimientos turísticos de alojamiento y de restauración. Procedimiento TU503A, convocatoria 2026. Actuación subvencionada: actuaciones de renovación y modernización de las instalaciones y digitalización. Organismo concedente: Agencia de Turismo de Galicia, Presidencia de la Xunta de Galicia. Anualidad: 2026. Beneficiaria: Patricia Calvelo Casal. Actuación subvencionada por la Xunta de Galicia."></a>
+</section>`;
+
 // spec 004 §3.7: el apartado «Idiomas» del aviso legal, con su texto literal
 const IDIOMAS = `
 <section id="idiomas" data-con-idiomas>
@@ -71,6 +80,7 @@ ${TITULAR}
 <p>Las distancias, los tiempos de viaje y la hora a la que sale el sol son aproximados. Los enlaces a otras webs (Google Maps, WhatsApp) llevan a servicios de terceros con sus propias condiciones.</p>
 <h2>Ley aplicable</h2>
 <p>Estas condiciones se rigen por la ley española. Para cualquier reclamación, escríbenos o llámanos: buscaremos siempre una solución amistosa.</p>
+${AYUDAS.trim()}
 ${IDIOMAS.trim()}`,
   },
   privacidad: {

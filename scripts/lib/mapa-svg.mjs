@@ -243,16 +243,19 @@ function dibujoMarca(m) {
   return `<circle class="alr-mapa__punto" cx="${x}" cy="${y}" r="${r1(m.r)}"/>`;
 }
 
-export function textoEtiqueta(m, c, nombre, extra = '') {
+export function textoEtiqueta(m, c, nombre, extra = '', clase = 'etq') {
   const L = DISPOSICIONES[nombre].letra;
   const tspans = m.lineas.map((l, i) => `<tspan class="alr-mapa__${l.clase}" x="${r1(c.ax)}" y="${r1(c.ay + i * c.lh)}">${esc(l.texto)}</tspan>`).join('');
-  return `<text class="alr-mapa__etq" font-size="${L}" text-anchor="${c.ancla}"${extra}>${tspans}</text>`;
+  return `<text class="alr-mapa__${clase}" font-size="${L}" text-anchor="${c.ancla}"${extra}>${tspans}</text>`;
 }
 
 function marcaSVG(m, nombre, href) {
   const c = colocar(m, m.etiqueta && m.etiqueta[nombre], nombre);
   const guia = c.guia ? `<path class="alr-mapa__guia" d="M${r1(c.guia[0])} ${r1(c.guia[1])}L${r1(c.guia[2])} ${r1(c.guia[3])}"/>` : '';
-  const cuerpo = guia + dibujoMarca(m) + textoEtiqueta(m, c, nombre);
+  // el nombre de un enlace va subrayado, y el halo de las letras taparía la raya salvo en los
+  // espacios («Pico_Sacro»): su halo es una copia aparte, debajo
+  const halo = href ? textoEtiqueta(m, c, nombre, ' aria-hidden="true"', 'halo') : '';
+  const cuerpo = guia + dibujoMarca(m) + halo + textoEtiqueta(m, c, nombre);
   const cls = `alr-mapa__marca${m.casa ? ' alr-mapa__marca--casa' : ''}${m.borde ? ' alr-mapa__marca--borde' : ''}`;
   if (href) {
     const etq = m.lineas.filter((l) => l.clase === 'nombre').map((l) => l.texto).join(' ') + ', ' + m.lineas[m.lineas.length - 1].texto;

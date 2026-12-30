@@ -829,11 +829,13 @@ html:not(.js) .leyendas__hoja { min-height: 0; }
 .alr-mapa__muro { fill: var(--noche); }
 .alr-mapa__tejado { fill: var(--oro); stroke: var(--cal); stroke-width: 1; stroke-linejoin: round; }
 .alr-mapa__flecha { fill: var(--oro-texto); }
-.alr-mapa__etq { font-family: var(--letra); fill: var(--tinta); paint-order: stroke; stroke: var(--cal-2); stroke-width: 3.5px; stroke-linejoin: round; }
+.alr-mapa__etq, .alr-mapa__halo { font-family: var(--letra); fill: var(--tinta); paint-order: stroke; stroke: var(--cal-2); stroke-width: 3.5px; stroke-linejoin: round; }
+a.alr-mapa__marca .alr-mapa__halo tspan { fill: var(--cal-2); }
+a.alr-mapa__marca .alr-mapa__etq { stroke: none; }   /* su halo es la copia de debajo (mapa-svg.mjs): encima, taparía el subrayado */
 .alr-mapa__nombre, .alr-mapa__casa { font-weight: 600; }
 .alr-mapa__casa { fill: var(--noche); }
 .alr-mapa__min { font-weight: 500; fill: var(--oro-texto); font-variant-numeric: tabular-nums; }
-a.alr-mapa__marca .alr-mapa__nombre { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }   /* más abajo que el halo de las letras, que lo tapaba salvo en los espacios («Pico_Sacro») */
+a.alr-mapa__marca .alr-mapa__etq .alr-mapa__nombre { text-decoration: underline; }
 a.alr-mapa__marca:hover .alr-mapa__punto, a.alr-mapa__marca:focus-visible .alr-mapa__punto { fill: var(--oro-texto); }
 a.alr-mapa__marca:is(:hover, :focus-visible) .alr-mapa__nombre { fill: var(--oro-texto); }
 .alr-mapa__pie { margin-top: 8px; font-size: .8rem; color: var(--tinta-2); }

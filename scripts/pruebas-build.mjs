@@ -1440,6 +1440,8 @@ test('CA-17 · el mapa tiene 12 marcas (la casa y 11 sitios) y la atribución de
     assert.equal(ms.length, 12, 'la casa y 11 sitios');
     assert.deepEqual(ms.map((m) => m.id).sort(), ['0', '1', '10', '2', '3', '4', '5', '6', '7', '8', '9', 'casa']);
     assert.match(svg, /class="alr-mapa__tejado"/, 'la casa con el tejado dorado');
+    // el halo de cada enlace, en una copia debajo del nombre: en el mismo texto taparía el subrayado («Pico_Sacro»)
+    for (const [a] of svg.matchAll(/<a class="alr-mapa__marca[\s\S]*?<\/a>/g)) assert.match(a, /<text class="alr-mapa__halo"[^>]*aria-hidden="true"[\s\S]*<text class="alr-mapa__etq"/);
     // nombre y minutos en cada sitio
     for (const s of leerJSON('datos/alrededores.json').sitios) {
       assert.ok(svg.includes(`>${s.minutos} min`), `${s.nombre}: faltan los minutos`);

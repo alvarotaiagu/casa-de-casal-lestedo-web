@@ -646,6 +646,7 @@ const MEDIR = (sel) => {
   const res = [];
   for (const raizSel of document.querySelectorAll(sel)) for (const el of [raizSel, ...raizSel.querySelectorAll('*')]) {
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    if (el.closest('.alr-mapa__halo')) continue;   // no es un texto: es el halo del nombre que lleva encima
     const r = el.getBoundingClientRect(), s = getComputedStyle(el);
     if (r.width < 3 || r.height < 3 || s.visibility !== 'visible' || el.closest('[hidden]')) continue;
     let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity;
@@ -653,7 +654,10 @@ const MEDIR = (sel) => {
     const enSvg = el instanceof SVGElement;
     const tinta = rgba(enSvg ? s.fill : s.color); tinta[3] *= op;
     let detras;
-    if (enSvg && /^stroke/.test(s.paintOrder) && s.stroke !== 'none' && parseFloat(s.strokeWidth) >= 2) detras = { c: sobre(rgba(s.stroke), fondo(el.closest('svg')).c || [255, 255, 255, 1]) };
+    // el halo: el suyo o, en los enlaces del mapa, el de la copia que va justo debajo
+    const copia = enSvg && el.closest('.alr-mapa__etq')?.previousElementSibling;
+    const h = copia && copia.matches('.alr-mapa__halo') ? getComputedStyle(copia) : s;
+    if (enSvg && /^stroke/.test(h.paintOrder) && h.stroke !== 'none' && parseFloat(h.strokeWidth) >= 2) detras = { c: sobre(rgba(h.stroke), fondo(el.closest('svg')).c || [255, 255, 255, 1]) };
     else detras = fondo(el);
     const texto = el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40);
     if (detras.imagen) { res.push({ texto, imagen: detras.imagen }); continue; }

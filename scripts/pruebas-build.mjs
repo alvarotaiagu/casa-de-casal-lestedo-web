@@ -355,6 +355,10 @@ test('D-033 · los dos carteles de las ayudas públicas, en el aviso legal, y el
   for (const rel of paginasGeneradas().filter((x) => /id="pie"/.test(leer(x)))) assert.match(leer(rel), /href="[^"]*\/#ayudas-publicas"/, rel);
 });
 
+test('D-034 · el pie de cada página dice quién ha hecho la web, con enlace a undertactics.com', () => {
+  for (const rel of paginasGeneradas().filter((x) => /id="pie"/.test(leer(x)))) assert.match(leer(rel), /<p class="pie__credito">[^<]+<a href="https:\/\/undertactics\.com\/" target="_blank" rel="noopener">Undertactics</, rel);
+});
+
 test('§3.1.8 bis · las fuentes de los legales son las que genera scripts/legales.mjs', () => {
   // los textos se cambian en legales.mjs: un retoque a mano en paginas/ se perdería
   const dir = copiaTemporal();

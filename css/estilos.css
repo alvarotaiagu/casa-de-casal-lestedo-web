@@ -976,6 +976,8 @@ html.con-movimiento .pie__tejado { transition: transform 1.3s var(--ease), opaci
 .pie__legal { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .82rem; border-top: 1px solid var(--linea-clara); padding-top: 22px; }
 .pie__legal a, .pie__legal button { color: var(--cal-3); text-decoration: underline; text-underline-offset: .2em; font-size: inherit; }
 .pie__legal .idiomas { margin-left: auto; }
+.pie__credito { margin-top: -32px; font-size: .9rem; color: var(--cal-3); }   /* pegado a la fila de los legales: el pie separa sus bloques 50px */
+.pie__credito a { display: inline-block; padding: 4px 0; color: var(--oro-claro); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 @media (max-width: 899px) { .pie__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pie__web { grid-column: 1 / -1; } }
 @media (max-width: 699px) { .pie__cols { grid-template-columns: 1fr; } .pie__grupos { gap: 20px; } }
 

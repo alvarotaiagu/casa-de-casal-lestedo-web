@@ -1828,7 +1828,7 @@ import { cargarCasa, escritosAMano } from './lib/datos-casa.mjs';
       const lista = CON_LAGAR.includes(slug) ? CA9 : [...CA9, /lagar/i];
       const textos = { 'texto visible': textoVisible(htmlDe(slug)), [`paginas/${slug}.src.html`]: desentidades(fuenteDe002(slug)) };
       const malas = [];
-      for (const [donde, t] of Object.entries(textos)) for (const re of lista) { const m = re.exec(t); if (m) malas.push(`${donde}: «${m[0]}»`); }
+      for (const [donde, t] of Object.entries(textos)) for (const re of lista) { const m = re.exec(t.replaceAll('Bono Enerxía', '')); if (m) malas.push(`${donde}: «${m[0]}»`); }   // el nombre de la ayuda (D-033), no un bono regalo
       assert.deepEqual(malas, []);
     });
   }
